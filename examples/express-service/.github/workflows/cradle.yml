@@ -22,5 +22,9 @@ jobs:
       - uses: P-hinn/cradle-cli@v0.4.0
         with:
           fail-on: high
+          license-policy: license-policy.json
+          require-complete: true
+          sbom-format: both
+          plan: true
           upload-artifact: true
           comment-on-pr: true

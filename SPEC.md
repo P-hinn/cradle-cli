@@ -14,7 +14,7 @@ Designentscheidungen. Bei Widerspruch gilt dieses Dokument.
 - **Binary:** `cradle`
 - **Repo:** `github.com/P-hinn/cradle-cli`
 - **Lizenz:** Apache-2.0
-- **Stand:** 26.09.2026 (Abschnitte 1–12 bis 0.1.3; 13–19 danach)
+- **Stand:** 26.12.2026 (Abschnitt 20 beschreibt Version 1.0)
 
 ---
 
@@ -642,6 +642,7 @@ nichts direkt auf die Platte oder die Konsole. Dateizugriff und Ausgabe passiere
   | `npm-basic` | Scoped Package, transitive Kette, prod/dev-Trennung |
   | `npm-workspaces` | Workspace-Links, automatisch installierter Peer-Dep, Paket ohne Lizenzfeld, privates Root |
   | `npm-duplicates` | Dasselbe Paket zweimal im Baum, verschachtelt unter einem Dependent |
+  | `yarn-classic-workspaces`, `yarn-berry-workspaces` | Gleiche Monorepos mit lokalen Referenzen, getrennten Entwicklungswerkzeugen und gemeinsamem Laufzeitgraphen |
   | `pnpm-basic`, `yarn-classic-basic`, `yarn-berry-basic` | Dieselben Abhängigkeiten wie `npm-basic`, damit die vier Parser gegeneinander geprüft werden können |
   | `npm-edge-cases` | `npm:`-Alias, `git+`, `file:`, `bundledDependencies`, optionale Dep, `overrides`, private Registry, deklariert-aber-nicht-in-der-Lockfile (§15) |
   | `pnpm-edge-cases` | git (Key trägt URL), `file:` (`type: directory`, keine Version), `link:` außerhalb des Workspace, unaufgelöst |
@@ -1215,10 +1216,10 @@ etwas geändert hätte — und dann abgeschaltet.
 Beide Quellen sind über **CVE** geschlüsselt, cradle über GHSA. Ein Finding ohne
 CVE-Alias zeigt **„keine Daten"**, nicht Null: „keine Daten" und „kein Risiko"
 sind verschiedene Antworten. Ausfall einer Quelle wird benannt und der Scan läuft
-weiter. Cache tagesweise neu geschlüsselt, weil beide Quellen es sind. Es
-verlassen **nur CVE-Kennungen** die Maschine — kein Paketname, keine Version,
-nichts über das Projekt. `--no-priority` schaltet beides ab, ohne offline zu
-gehen.
+weiter, sofern der CI-Check die Quelle nicht ausdrücklich benötigt (§20).
+EPSS erhält CVE-Kennungen. Der KEV-Katalog wird vollständig geladen und lokal
+abgeglichen. `--no-priority` schaltet beide Quellen ab. OSV und die öffentliche
+npm-Registry erhalten bei Online-Scans Paketnamen und Versionen.
 
 ### 18.6 SARIF und GitLab
 
@@ -1264,9 +1265,9 @@ SARIF 2.1.0 und FIRSTs drei CVSS-Schemata. Das ist Absicht: ein Test, der ein
 Schema aus dem Netz zieht, fällt aus, wenn die Seite eines Dritten ausfällt.
 
 **Keine Telemetrie.** Unverändert und dauerhaft. Zwei neue Netzziele sind
-hinzugekommen (`api.first.org`, `www.cisa.gov`, §18.5); beide erhalten
-ausschließlich CVE-Kennungen, beide sind in `SECURITY.md` und im README
-verzeichnet, beide sind über `--offline` oder `--no-priority` abschaltbar.
+hinzugekommen (`api.first.org`, `www.cisa.gov`, §18.5). Beide sind in
+`SECURITY.md` und im README verzeichnet und über `--offline` oder
+`--no-priority` abschaltbar.
 
 ### 19.2 Die Regel, die sich durch alles zieht
 
@@ -1308,12 +1309,8 @@ Ausprägungen, jeweils mit Abschnitt:
 
 ### 19.4 Bekannte, bewusst offene Punkte
 
-Vollständige Liste dessen, was nicht gelöst ist:
+Offene Punkte aus dem Stand vor 1.0, siehe auch §20.
 
-* **devDependencies eines Workspace-Mitglieds zählen als Produktion.** Der
-  gemeinsame Graph hat kein Per-Kante-dev-Flag; npm machte es so, pnpm zieht nach
-  (§16, Parität nach §6.1). Fachlich diskutabel — was ein Mitglied für den Build
-  braucht, wird nicht ausgeliefert.
 * **`cradle:expires` bricht die strenge OpenVEX-Validierung** (§16 in CHANGELOG,
   Korrektur in §6.3). Der Trade steht im README; ohne `--expires` validiert die
   Datei exakt.
@@ -1330,3 +1327,119 @@ Vollständige Liste dessen, was nicht gelöst ist:
   Sekundärquellen; EUR-Lex lieferte bei der Recherche HTTP 202. Fristen und
   Meldeweg sind über die Kommissionsseite abgesichert, die Feldinhalte pro Stufe
   sollten fachlich gegengelesen werden.
+
+## 20. Version 1.0 — vom Scan zur Release-Prüfung
+
+Dieser Abschnitt beschreibt den Stand vom 26.12.2026 und aktualisiert die
+Entscheidungen in §§6, 14, 16, 18 und 19. Die vier neuen Befehle `diff`,
+`licenses`, `plan` und `history` liefern Text, Markdown und JSON. Text und
+Markdown unterstützen `--lang en|de`. Das JSON-Schema trägt unabhängig von
+der Sprache die Versionsnummer 1. Die Bibliothek exportiert die Auswertung
+über den ESM-Einstiegspunkt mit TypeScript-Deklarationen.
+
+### 20.1 Einlesen und Vergleichen
+
+`readSbom` erkennt CycloneDX und SPDX 2.3 am JSON-Inhalt. Für CycloneDX wird
+ein benanntes Produkt unter `metadata.component` benötigt. Für SPDX muss das
+Dokument genau ein Produktpaket über `documentDescribes`, `DESCRIBES` oder
+`DESCRIBED_BY` benennen. Die Paketbeziehungen werden als gerichtete Kanten
+eingelesen. Dateilisten und externe Dokumente werden nicht aufgelöst.
+Eine Konvertierung bildet die unterstützten npm-Paketdaten ab. Fremde
+Metadaten können dabei verloren gehen. `scan --from-sbom` schützt die
+Quelldatei vor Überschreiben.
+
+Eine npm-purl und eine Version bestimmen die Identität für die OSV-Abfrage.
+Bei widersprüchlichen Angaben oder mehrdeutigen Referenzen bricht Cradle ab.
+Pakete anderer Ökosysteme, fehlende Identitäten und Verweise auf fehlende
+Pakete erzeugen Hinweise. Ein importierter Workspace darf sein lokales
+Ausgabeverzeichnis nur über ein explizites `--output-dir` erhalten.
+
+`diff <vorher> [nachher]` vergleicht offline. Die zweite Datei ist per
+Vorgabe `.cradle/sbom.cdx.json`. Erst werden gleiche Namen und Versionen
+gepaart. Bleibt für denselben Namen genau eine alte und eine neue Version
+übrig, wird der Versionswechsel klassifiziert. Mehrdeutige Wechsel bleiben
+Zugänge und Abgänge. Lizenzen, Anzahl der Installationen, direkte und
+transitive Beziehungen und Entwicklungsabhängigkeiten werden verglichen.
+Eine abweichende Prüfsumme zählt nur bei gleicher Version als
+`integrity`. `--fail-on` akzeptiert `never`, `any` oder eine kommaseparierte
+Liste der Kategorien aus `CHANGE_KINDS`. `incomplete` umfasst alle
+Auflösungshinweise. `scan --compare` liest den Vorgänger vor dem
+Aktualisieren der Ausgabe und schreibt den Vergleich nach `diff.json`.
+
+### 20.2 Lizenzregeln und CI
+
+`licenses` erstellt ohne Netzwerkzugriff ein Inventar. Eine explizite
+JSON-Datei kann einzelne SPDX-Terme und `UNLICENSED` in `allow` oder `deny`
+aufführen. Bei `AND` und bei mehreren Einträgen gelten alle Teile, bei
+`OR` genügt eine zulässige Alternative. Die Freigabe mit `WITH` oder `+`
+verlangt den exakten Term. Ein Verbot der Basislizenz gilt auch für die
+Variante mit Ausnahme. Fehlende, nicht zuordenbare und ausgelassene Pakete
+folgen der Regel `unknown`. Ohne Richtlinie gibt es einen Prüfhinweis, mit
+Richtlinie gilt standardmäßig `fail`. Die Regel kann auf `warn` gesetzt
+werden. Ungültige Regeln sind Eingabefehler.
+
+`scan --license-policy` dokumentiert. `licenses --policy` und
+`check --license-policy` setzen die Regeln durch. Lizenzverstöße gelten
+unabhängig von der Schwachstellen-Baseline und von `--fail-on never`.
+Bei einem Offline-Lauf bleibt `vulnerabilityStatus` auf `skipped` und
+`diff` ist null. Ein Lizenzverstoß kann den Gesamtstatus trotzdem auf
+`failed` setzen. `--require-complete` bricht bei jedem Auflösungshinweis
+vor dem Schreiben einer Baseline ab.
+
+Für `check`, `diff` und `licenses` bedeutet Exit 1 eine ausgelöste Regel.
+Eingabe- und Werkzeugfehler liefern 2. Es bleiben Baselines des Schemas 1
+gültig. Projekt und Umfang müssen zur Prüfung passen. Ein neuer Befund mit
+CVE-Kennung und einer ausdrücklich verlangten, ausgefallenen EPSS- oder
+KEV-Quelle führt zu Exit 2. OSV-Folgeseiten werden je Anfrage nachgeladen.
+Unvollständige Antworten und wiederholte Seitentoken führen zum Abbruch.
+
+### 20.3 Maßnahmen und Verlauf
+
+`plan` gruppiert aktive Findings je Paketversion. VEX gilt auch hier.
+Eine in der Baseline akzeptierte Schwachstelle bleibt im Plan sichtbar.
+Die Reihenfolge folgt KEV, Schwere und EPSS. Für vorgeschlagene Versionen
+wird OSV bis zu viermal je Paket in aufeinanderfolgenden Runden befragt.
+`checkedTargets` hält die Ergebnisse fest. Einen Installationsbefehl gibt
+es nur bei eindeutiger direkter Abhängigkeit und einer bestätigten, nicht
+abgekündigten Zielversion ohne gemeldete Befunde. Die Befehle pinnen
+Versionen. Cradle führt sie nie aus. Kompatibilität und die neu aufgelösten
+Unterabhängigkeiten müssen anschließend separat geprüft werden.
+
+Einzig `scan --history` erzeugt je Durchlauf einen eigenen lokalen Datensatz
+in `history/` unter dem Ausgabeverzeichnis. Die Datei enthält Produkt,
+Version, Zeit, Umfang, Quelltyp und Summen. Geschrieben wird über eine
+temporäre Datei und atomare Umbenennung. `history` sortiert chronologisch
+und berechnet Deltas gegenüber dem letzten Online-Scan desselben Produkts,
+Umfangs und Quelltyps. Offline-Zeilen bleiben Lücken. Das HTML zeigt bis
+zu zwölf vergleichbare Einträge. `--limit` begrenzt nur die Anzeige.
+
+### 20.4 Workspaces und Berichte
+
+npm und pnpm trennen Entwicklungsabhängigkeiten je Workspace. Yarn Classic
+liest die in `workspaces` angegebenen Pfade aus, Berry die
+`workspace:`-Auflösungen der Lockfile. Paketname, Version und Umfang
+kommen aus den lokalen Manifesten. Der Produktionsgraph enthält nur über
+Laufzeitkanten erreichbare Pakete. Im Gesamtscan mit `--include-dev` sind
+die Entwicklungswerkzeuge aller Mitglieder enthalten. Im Paketscan werden
+nur die eigenen Entwicklungsabhängigkeiten zusätzlich berücksichtigt.
+Die lokale Einordnung eines geteilten Pakets kann vom Gesamtgraphen
+abweichen. CycloneDX erhält je Entwicklungskante eines Mitglieds eine
+Eigenschaft `cradle:devDependency`. SPDX verwendet `DEV_DEPENDENCY_OF`.
+
+Der statische Bericht verknüpft Eltern und Kinder über numerische
+Zeilenanker. Alle Befunde sind auch ohne JavaScript lesbar. Das BSI-Profil
+von `scan` erfordert CycloneDX als Ausgabe. Mit `--sbom-format both` wird
+zusätzlich SPDX geschrieben. Der SARIF-Bericht referenziert bei
+`--from-sbom` das gelieferte Dokument. `--comment-file` schreibt zum selben
+Prüfergebnis einen Markdown-Kommentar für CI.
+
+### 20.5 Auslieferung
+
+Die CI installiert mit `npm run test:package` das gebaute Archiv in einem
+temporären Verbraucherprojekt. Geprüft werden CLI, ESM und TypeScript.
+Der Release-Workflow läuft bei vollständigen Versionstags der Form
+`vX.Y.Z`. Er vergleicht vor dem npm-Publish beide Formate für Produktion
+und Gesamtumfang und hängt vier SBOMs sowie den HTML-Bericht an das
+GitHub-Release. npm verwendet Trusted Publishing mit Provenance.
+Der Action-Alias `v1` löst keine Veröffentlichung aus. Eine exakte
+Release-Version wird nicht umgehängt.

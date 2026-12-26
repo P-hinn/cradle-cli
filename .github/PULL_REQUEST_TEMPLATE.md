@@ -20,13 +20,14 @@ still holds.
 
 ## The gate
 
-All four have to pass. CI runs them on Node 22 and 24 across Linux, macOS and
+CI runs these checks on Node 22 and 24 across Linux, macOS and
 Windows, so a platform-specific failure will surface there rather than here.
 
 - [ ] `npm run lint`
 - [ ] `npm run typecheck`
 - [ ] `npm test`
 - [ ] `npm run build`
+- [ ] `npm run test:package`
 
 ## Checks a reviewer will make
 

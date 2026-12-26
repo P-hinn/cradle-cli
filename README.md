@@ -2,7 +2,7 @@
 
 # cradle
 
-**A CycloneDX SBOM, the vulnerabilities that apply to it, and one HTML report you can send to an auditor — from a single command in any npm project.**
+**See what ships, what changed and which dependencies to upgrade. Generate CycloneDX and SPDX SBOMs, enforce CI policies and share a self-contained HTML report for npm, pnpm and Yarn.**
 
 [![npm](https://img.shields.io/npm/v/cradle-cli?color=1f4e79&label=npm)](https://www.npmjs.com/package/cradle-cli)
 [![ci](https://github.com/P-hinn/cradle-cli/actions/workflows/ci.yml/badge.svg)](https://github.com/P-hinn/cradle-cli/actions/workflows/ci.yml)
@@ -15,7 +15,7 @@
 [![runtime deps](https://img.shields.io/badge/runtime%20deps-4-1f4e79)](#requirements)
 [![telemetry](https://img.shields.io/badge/telemetry-none-1f4e79)](#what-it-does-not-do)
 
-<img src="assets/demo.svg" alt="Terminal session: npx cradle-cli scan reports four components and eight findings with two upgrades that clear them, then npx cradle-cli check exits 1 on the findings above the threshold." width="660">
+<img src="assets/demo.svg" alt="Recorded scan with two checked upgrade suggestions and matching SPDX and CycloneDX inventories." width="660">
 
 </div>
 
@@ -36,14 +36,24 @@ Three files land in `.cradle/`:
 | **`sbom.cdx.json`** | CycloneDX 1.6, with real dependency edges rather than a flat list |
 | **`findings.json`** | Known vulnerabilities, each with the route from your product to it |
 
-Three more appear when you ask for them: `sbom.spdx.json`, `vex.csaf.json`, and
-`vex.json` once you suppress something.
+To try the v1 workflow, run these from the same directory.
 
-No configuration, no account, no sign-up. The only network call is the
-vulnerability lookup, and `--offline` removes that one too.
+```bash
+npx cradle-cli scan --plan --history --sbom-format both
+npx cradle-cli diff .cradle/sbom.spdx.json --fail-on any
+npx cradle-cli licenses --issues-only
+npx cradle-cli check --fail-on high
+```
 
-Works with **npm**, **pnpm**, **Yarn Classic** and **Yarn Berry** — all read from
-the lockfile, all producing the same graph for the same dependencies.
+[Review a release](#reviewing-a-release) · [Plan upgrades](#plan-upgrades) ·
+[License rules](#enforce-a-license-policy) · [History](#track-changes-over-time) ·
+[GitHub Action](#in-ci) · [Upgrade from 0.4](#upgrading-from-04)
+
+Cradle reads **npm**, **pnpm**, **Yarn Classic** and **Yarn Berry** lockfiles
+and workspace manifests. No account or configuration is required. Internet
+access is used for advisory lookups, prioritization and registry metadata.
+`scan --offline` generates an inventory locally. The first `npx` invocation
+may still need to download the CLI. [Network and local data](#what-cradle-does-on-your-machine)
 
 ---
 
@@ -99,6 +109,10 @@ decision down somewhere an auditor can read it.
 | ✅ **A CRA readiness checklist** | The documentation and process questions, not just the packages. Where cradle cannot tell, it says so rather than guessing. |
 | 🎯 **Triage by exploitation, not only severity** | EPSS and the CISA KEV catalogue. A medium somebody is actually exploiting outranks a critical nobody has touched — `check --sort exploit` says so. |
 | 🇩🇪 **Built for the German and EU case** | A BSI TR-03183-2 profile, CSAF, Article 14 drafts and a German report. [See below.](#for-german-and-eu-teams) |
+| **Release comparison** | Compare CycloneDX and SPDX inventories and gate selected differences offline. |
+| **Checked upgrade suggestions** | Follow proposed fixes through OSV, verify published targets and review parent packages. |
+| **License policies** | Check SPDX declarations locally, including compound expressions and exceptions. |
+| **Local history** | Track comparable scans and see how many findings have a fix available. |
 | 🪶 **Four runtime dependencies** | Six including transitives. For a tool about the size of dependency trees, that felt like the minimum standard of care. |
 
 ### What it does not do
@@ -110,16 +124,146 @@ Deliberately, so you know it is a decision and not a gap:
   attestation; cradle signs nothing of yours
 - A web interface or a hosted service
 - Automatic update pull requests — Dependabot and Renovate do that better
-- Licence policy enforcement. Licences are shown, never blocked on
 - Deciding whether a vulnerability is being **actively exploited**, or whether you
   owe anyone a report. cradle shows the signals and drafts the paperwork; the
   determination is yours
 - **Telemetry.** Not now, not later
 
-SPDX **used to be on this list** and no longer is: `--sbom-format spdx` writes
-SPDX 2.3 JSON from the same graph. It is a second rendering, not a second
-opinion — a test counts the dependency edges in both documents and requires them
-to match.
+## Reviewing a release
+
+Start in a directory with a lockfile. This example keeps the first inventory in
+a separate directory, then compares it to a later build. The two files can use
+different formats.
+
+```bash
+npx cradle-cli scan --offline --output-dir evidence/before --sbom-format spdx
+# Update dependencies and run the project's tests.
+npx cradle-cli scan --plan --history --sbom-format both --compare evidence/before/sbom.spdx.json
+npx cradle-cli diff evidence/before/sbom.spdx.json --fail-on downgrade,major,integrity,incomplete
+```
+
+Open `.cradle/report.html` to review the changes, upgrade suggestions and trend.
+In the component table, **Required by** traces a package back to its parents
+and **Requires** follows its dependencies. Selecting a link reveals a hidden
+row even if a filter excluded it. The report works without network access.
+Component details, findings and section links also work without JavaScript.
+
+### Compare SBOMs
+
+```bash
+npx cradle-cli diff before.cdx.json after.spdx.json --format markdown
+npx cradle-cli diff before.cdx.json --format json --fail-on added,license
+```
+
+`diff` runs offline and defaults to `.cradle/sbom.cdx.json` as its second
+input. It groups copies by npm name and version, matches exact versions first,
+then pairs a single remaining old and new version of the same package. Ambiguous
+changes stay separate additions and removals. Document IDs, timestamps and
+installation paths alone do not count as changes.
+
+| `--fail-on` value | What triggers exit 1 |
+| :-- | :-- |
+| `added`, `removed` | A package version appears or disappears |
+| `major`, `minor`, `patch`, `downgrade` | The corresponding change in semantic version |
+| `version` | Other version changes, including non-semver strings and prerelease changes with the same base version |
+| `license`, `copies`, `relationship` | Changed declarations, installation count, dependency edges or production/development status |
+| `integrity` | Changed, missing or newly supplied checksum data for the **same version** |
+| `incomplete` | Either input has resolution notes |
+
+Combine categories with commas. The default `never` reports changes.
+`any` fails on every category in the table. The JSON output includes the
+matching `failures`. Differences in product name or scan scope appear as
+warnings in the human-readable output. Review those before interpreting a diff.
+`scan --compare <file>` adds the comparison to the report and writes `diff.json`.
+It reads the old file before refreshing the scan.
+
+### Plan upgrades
+
+```bash
+npx cradle-cli plan
+npx cradle-cli plan --workspace @acme/api --include-dev --format json
+npx cradle-cli scan --plan --lang de
+```
+
+`plan` groups active findings by package and installed version, including
+findings already accepted in a baseline. It prioritizes known exploitation,
+severity and EPSS. It checks each proposed target against OSV and follows later
+fixes for up to four rounds. The JSON field `checkedTargets` retains each
+version and its advisory IDs.
+
+For an unambiguous direct dependency, Cradle also checks that the exact target
+is published on npm and has no deprecation notice. It can then suggest an npm,
+pnpm or Yarn command. For transitive dependencies it identifies parents to
+review. Supplier inputs, unresolved fixes, unusual declarations and unconfirmed
+registry versions require manual review.
+
+**Cradle never runs the commands.** They pin exact versions and may cross major
+versions. Check release compatibility, regenerate the lockfile, run your tests
+and scan again. The candidate check covers that package version only. The new
+dependency tree becomes known after resolution. `scan --plan` embeds the plan
+and writes `plan.json`. Both forms require an online lookup.
+
+### Enforce a license policy
+
+```bash
+npx cradle-cli licenses
+npx cradle-cli licenses --policy license-policy.json --issues-only
+npx cradle-cli check --offline --license-policy license-policy.json --format json
+```
+
+Start with [the example policy](examples/express-service/license-policy.json)
+and adapt it to your project.
+
+```json
+{
+  "allow": ["MIT", "ISC", "Apache-2.0"],
+  "deny": ["GPL-3.0-only", "UNLICENSED"],
+  "unknown": "fail"
+}
+```
+
+- Without a policy, `licenses` inventories declarations and flags unknowns for
+  review. The command reads local data only. It never writes project files.
+- With a policy, the optional `allow` list restricts permitted identifiers.
+  `deny` blocks a matching identifier, including a denied base license with
+  an exception. To allow `WITH` or `+`, list the exact term. Each rule is a
+  single SPDX term or `UNLICENSED`.
+- All terms of `AND` and separate declarations must pass. For `OR`, one
+  permitted alternative suffices. For example, `MIT OR GPL-3.0-only` passes
+  the policy above while `MIT AND GPL-3.0-only` fails.
+- Missing declarations, unrecognized text and unidentified or unresolved
+  components follow `unknown`. It defaults to `fail` when a policy is supplied.
+  Set it to `warn` to request review. Invalid rules produce exit 2.
+- `--issues-only` filters text and Markdown. JSON retains every decision.
+  The result records declared metadata. It cannot determine legal compatibility
+  or whether a particular distribution meets license obligations.
+
+Use `scan --license-policy <file>` to add `licenses.json` and the report
+section. Use `check --license-policy <file>` or `licenses --policy <file>` to
+enforce the rules. A vulnerability baseline and `--fail-on never` have no
+effect on license decisions. Paths to policy files and supplied SBOMs are
+relative to the current working directory.
+
+### Track changes over time
+
+```bash
+npx cradle-cli scan --history
+npx cradle-cli history --limit 12 --lang de
+npx cradle-cli history --format json
+```
+
+Each opt-in scan saves one JSON record in `.cradle/history/` with the product
+and version, time, scope, source type, component and license counts, open
+readiness checks, and aggregate finding counts. No dependency lists or advisory
+text are stored there. The report shows the last 12 comparable records.
+`history` lists all saved scans by default. It compares active findings with
+the preceding online scan for the same product name, scope and source type,
+even across product versions. Offline scans leave a gap. The `--limit` option
+changes the display only. Keep the directory between CI runs if you want a
+continuous history.
+
+All four review commands support `--format text|markdown|json` and
+`--lang en|de`. The JSON uses `schemaVersion: 1` regardless of language.
 
 ---
 
@@ -157,20 +301,32 @@ For GitLab, [`examples/gitlab-ci.yml`](examples/gitlab-ci.yml) does the same
 three things — evidence, gate, merge-request comment — and feeds the Security
 dashboard through `check --format sarif`.
 
-Pin the exact tag while the project is pre-1.0. The action's default
-`cradle-cli` version is the release it was cut from, so a pinned tag means a
-pinned tool. A moving `v1` will exist once there is a 1.0 worth moving.
+Pin the exact tag to run the corresponding npm release. The major alias
+`P-hinn/cradle-cli@v1` tracks the v1 Action. The optional `version` input
+overrides the tool version.
 
-Exit codes are part of the contract:
-
-| Code | Meaning |
+| Optional Action input | Effect |
 | :-- | :-- |
-| `0` | Nothing new above the threshold |
-| `1` | New findings above the threshold |
-| `2` | cradle could not run |
+| `license-policy` | Read a policy file, report its decisions and fail on blocked entries |
+| `require-complete` | Stop on any inventory resolution note |
+| `fail-on-kev`, `fail-on-epss` | Add KEV or EPSS thresholds for new findings |
+| `no-priority`, `offline` | Disable exploitation feeds or all Cradle network lookups |
+| `sbom-format`, `plan`, `compare` | Choose output formats, check upgrades online or compare a prior SBOM |
+| `lang` | Set the report and PR comment to `en` or `de` |
 
-The difference between `1` and `2` is the point. **A broken tool must never read
-as a security result.**
+The Action uploads the selected scan files only. The comparison is informational.
+Use a separate `diff --fail-on` step for a release change policy. See
+[all inputs and outputs](action.yml).
+
+| CLI exit code | Meaning |
+| :-- | :-- |
+| `0` | Command completed and no enabled gate failed. Offline vulnerability checks are marked skipped |
+| `1` | New findings crossed a threshold, a license rule blocked a component, or a selected SBOM change occurred |
+| `2` | Invalid input, incomplete required evidence or another tool error |
+
+`scan` writes evidence even for projects with findings. `check`, `licenses`
+and `diff` provide the corresponding gates. The Action exposes the check result
+as `exit-code` and the HTML location as `report-path`.
 
 ### Adopting the gate on a project that already has a backlog
 
@@ -200,13 +356,37 @@ The JSON document includes `status` (`passed`, `failed` or `skipped`), `threshol
 and a `failures` array. Each failure pairs a `finding` with its `reasons`
 (`severity`, `kev`, `epss`). The baseline comparison is in `diff.added`,
 `diff.known`, `diff.resolved` and `diff.worsened`. Worsened findings also count
-as added. With `--offline`, the gate is skipped, `diff` is null and the exit
-code is 0. Use an online check to enforce the gate.
+as added. The JSON includes `notes` for resolution issues and
+`priorityUnavailable` for optional feeds that could not be reached.
+With `--offline`, `vulnerabilityStatus` is `skipped` and `diff` is null.
+The overall `status` is then `skipped` unless the license policy fails, in
+which case it is `failed` and the exit code is 1.
 
-A failed gate still writes JSON and exits 1. Tool errors go to stderr and
-exit 2. When writing a baseline, `check --baseline --format json` prints the
-saved baseline document. Combining `--baseline` with `--offline` or
-`--no-baseline` exits 2 and leaves the file untouched.
+A failed gate still writes JSON. Tool errors go to stderr and exit 2. Add
+`--comment-file comment.md` to produce the Markdown summary alongside JSON,
+GitHub annotations or SARIF from the same check. SARIF lists all findings
+and reports inventory and license issues as tool notifications.
+
+### Upgrading from 0.4
+
+- The Node.js requirement, default filenames and baseline schema are unchanged.
+  A valid baseline for the same project and scope remains usable. Use a
+  separate `--output-dir` for `--include-dev` runs. Corrupt baselines, duplicate
+  entries, mismatched products and mismatched online scopes produce exit 2.
+  Use `--no-baseline` to evaluate every finding.
+- `check --baseline --format json` prints the saved baseline document. Run
+  baseline adoption separately from `--offline`, `--no-baseline`,
+  `--license-policy` and `--comment-file`.
+- Workspace inventories now distinguish member development dependencies. An
+  older scan may contain extra packages in production. Compare both reports
+  before accepting a new baseline.
+- `--require-complete` makes every resolution note a tool error. A requested
+  KEV or EPSS gate also exits 2 when its feed is unavailable for new findings
+  with CVE IDs. Without those flags an unavailable feed is reported as an
+  advisory warning.
+- A BSI profile scan requires CycloneDX output. Use `--sbom-format both` to
+  include SPDX. A scan that would overwrite its `--from-sbom` input requires
+  a different `--output-dir`.
 
 ## Suppressing a finding you have actually looked at
 
@@ -281,8 +461,9 @@ renewed, not quietly outlive its reasoning.
 !**/.cradle/baseline.json
 ```
 
-The three exceptions record **decisions**. The rest is output, regenerated on
-every run.
+The three exceptions record **decisions**. Commit your license policy separately
+when you use one. Keep the optional local history outside version control.
+The other reports can be regenerated.
 
 Two details that cost us an afternoon, so they need not cost you anything: the
 negations need `.cradle/*` rather than `.cradle/`, because git cannot re-include
@@ -418,8 +599,9 @@ nobody has touched, which is the opposite of what sorting by severity says.
 **`--fail-on` stays CVSS-based, and is still the default on its own.** A gate
 whose threshold moves daily with somebody else's model goes red overnight for
 reasons nobody on your team changed. `--no-priority` turns the signals off
-without going fully offline, and only CVE identifiers are ever sent — no package
-name, no version, nothing about your project.
+without going fully offline. The exploitation feeds receive no package name,
+no version, nothing about your project. Only EPSS receives CVE identifiers.
+The advisory lookup and npm metadata queries still use package names and versions.
 
 Two opt-in flags add the other dimensions, because severity alone asks the wrong
 question for Article 14 — its 24-hour clock starts on *actively exploited*, not
@@ -462,20 +644,28 @@ cannot describe:
 - **A supplier's component.** Their SBOM is often the only description of it you
   will ever have, and you have no lockfile for it at all.
 
-Both read as CycloneDX JSON and produce the same graph a lockfile does, so
-findings, VEX, the baseline and the report work on them unchanged. `scan` takes
-the flag too, which doubles as a converter: read CycloneDX, write SPDX.
+Supply CycloneDX JSON or SPDX 2.3 JSON to `check`, `scan`, `licenses` or
+`plan`. Cradle detects the format from the document. For example, convert an
+SPDX inventory and check it without a local lockfile.
 
-What the document cannot support is said rather than guessed. A component from
-another ecosystem, or one without a package URL, is counted and then reported as
-a resolution note — cradle only knows npm, and a component count that silently
-shrank would still look complete. Output says `from <file>` where it would
-otherwise name a package manager, because a supplied document claims nothing
-about the tool that installed anything. For the same reason the Article 14 draft
-says *read from the supplied software bill of materials* instead of *resolved
-from the npm lockfile*.
+```bash
+npx cradle-cli scan --from-sbom shipped.spdx.json --offline --output-dir converted
+npx cradle-cli check --from-sbom shipped.spdx.json --require-complete
+npx cradle-cli licenses --from-sbom shipped.spdx.json
+```
 
-SPDX is write-only for now: cradle emits it, and cannot read it back.
+CycloneDX input needs a named `metadata.component`. SPDX input must identify
+one product package via `documentDescribes` or a document relationship.
+Package-level dependency links are imported in both directions. The readers
+cover the npm inventory subset. Files, external documents and unrelated
+metadata are outside the conversion. Cradle never fetches URLs in an SBOM.
+
+Components need an npm package URL and a version for lookup. Unsupported
+ecosystems and unidentifiable components appear as resolution notes. Duplicate
+references or conflicting identities stop the run. A local scan can recover
+the scope and workspace flags stored in Cradle's own exports. External inputs
+cannot supply missing development packages. Select a single imported workspace
+and pass an explicit `--output-dir` when generating its report.
 
 ---
 
@@ -483,7 +673,8 @@ SPDX is write-only for now: cradle emits it, and cannot read it back.
 
 ```
 cradle scan      [path] [--from-sbom <file>] [--include-dev] [--offline] [--no-cache]
-                        [--no-priority]
+                        [--no-priority] [--plan] [--history] [--compare <file>]
+                        [--license-policy <file>]
                         [--spec-version 1.6|1.7] [--sbom-format cyclonedx|spdx|both]
                         [--vex-format openvex|csaf|both] [--lang en|de]
                         [--workspace <name|all>] [--profile bsi-tr-03183]
@@ -491,10 +682,17 @@ cradle scan      [path] [--from-sbom <file>] [--include-dev] [--offline] [--no-c
                         [--output-dir <dir>]
 cradle check     [path] [--from-sbom <file>]
                         [--fail-on <severity>] [--fail-on-kev] [--fail-on-epss <0-1>]
-                        [--baseline | --no-baseline] [--offline]
+                        [--baseline | --no-baseline] [--offline] [--no-cache] [--include-dev]
+                        [--license-policy <file>] [--require-complete] [--comment-file <file>]
                         [--format text|json|github|markdown|sarif] [--sort severity|exploit]
                         [--workspace <name>] [--profile bsi-tr-03183] [--lang en|de]
                         [--artifact-name <name>] [--no-priority] [--output-dir <dir>]
+cradle plan      [path] [--workspace <name>] [--from-sbom <file>] [--include-dev]
+                        [--no-priority] [--no-cache] [--output-dir <dir>]
+cradle diff      <before> [after] [--fail-on <list>]
+cradle licenses  [path] [--policy <file>] [--issues-only] [--include-dev]
+                        [--workspace <name>] [--from-sbom <file>]
+cradle history   [path] [--limit <count>] [--output-dir <dir>]
 cradle suppress  <advisory-id> [path] --justification <category>
                         [--component <purl>] [--note "…"] [--expires <date>]
 cradle notify    <advisory-id> [path] --stage early-warning|notification|final
@@ -523,16 +721,23 @@ that package's directory, so a sibling's backlog no longer reddens your gate.
 `check --workspace all` is deliberately refused: a gate has one exit code and one
 pull-request comment, and neither can honestly speak for several packages.
 
+The workspace graph supports npm, pnpm, Yarn Classic and Yarn Berry. Include
+each member's `package.json` in the checkout. Classic uses the declared
+workspace patterns. Berry uses the workspace paths in its lockfile. The default
+scope includes runtime dependencies. `--include-dev` also follows the selected
+member's own development dependencies. A sibling's development tools stay out
+of its consumers' reports. `plan` and `licenses` accept one workspace name.
+
 ### Reproducible output
 
 ```bash
-npx cradle-cli scan --timestamp 2026-09-26T12:00:00Z --serial-number urn:uuid:…
+npx cradle-cli scan --timestamp 2026-09-26T12:00:00Z --serial-number urn:uuid:11111111-2222-4333-8444-555555555555
 ```
 
-Two runs over the same lockfile with the same values produce byte-identical
-`sbom.cdx.json`, `findings.json` and `report.html`. The defaults stay as they
-are — a report should say when it was made, and a fresh serial number is what
-lets a reader tell two BOMs apart.
+Use the same timestamp, serial number, inputs and tool version for reproducible
+SBOMs. The timestamp needs an explicit time zone. Network responses, VEX
+expiry and the optional scan history can change reports independently of
+the lockfile.
 
 ## Using it as a library
 
@@ -546,6 +751,11 @@ const bom = buildBom(graph, {
   serialNumber: `urn:uuid:${crypto.randomUUID()}`,
 })
 ```
+
+The ESM entry point also exports `readSbom`, `buildSpdx`, `diffSboms`,
+`diffFailures`, `parseLicensePolicy`, `evaluateLicenses`, `planUpgrades`,
+`sliceWorkspace`, `buildHistory`, `failingFindings` and `buildSarif` with
+TypeScript declarations.
 
 Everything under `core/` takes its input as arguments and returns values. It
 reads a lockfile where it must, but never writes files and never prints. File
@@ -575,51 +785,40 @@ npx cradle-cli scan && open .cradle/report.html
 
 ## What cradle does on your machine
 
-Reads your lockfile and `node_modules` manifests, writes to `.cradle/`, and talks
-to `api.osv.dev`, `registry.npmjs.org`, `api.first.org` (EPSS) and `www.cisa.gov`
-(the Known Exploited Vulnerabilities catalogue) — all skipped by `--offline`, and
-the last two by `--no-priority`. The two exploitation sources receive **only CVE
-identifiers**: no package name, no version, nothing about your project. It runs
-`git config --get user.email` once, in `cradle suppress`, to know who is
-recording a decision; `--author` avoids even that. No telemetry.
-[`SECURITY.md`](SECURITY.md) has the full table.
+Cradle reads project metadata and writes results to `.cradle/` by default.
+OSV (`api.osv.dev`) receives npm package names and versions. Scans request
+metadata from `registry.npmjs.org`, and upgrade planning verifies candidate
+versions there. EPSS (`api.first.org`) receives CVE IDs. Cradle downloads the
+public KEV catalogue from `www.cisa.gov` and matches it locally.
+
+Use `--no-priority` to skip EPSS and KEV. Use `scan --offline` or
+`check --offline` to skip all Cradle network requests. `history`, `diff` and
+`licenses` always run offline. `--no-cache` bypasses the advisory cache.
+`cradle suppress` uses `git config --get user.email` when no `--author` is
+supplied. There is no telemetry. See [SECURITY.md](SECURITY.md).
 
 ## Releasing
 
-Tagging is the whole process:
+Add a version section to [CHANGELOG.md](CHANGELOG.md), then run the checks
+in [CONTRIBUTING.md](CONTRIBUTING.md). On a clean branch, `npm version patch`
+(or `minor` or `major`) synchronizes the release references and creates the
+version tag. Push the branch, wait for the CI matrix, then push the exact tag.
 
-```bash
-npm version patch   # or minor - writes package.json and creates the tag
-git push --follow-tags
-```
+The [release workflow](.github/workflows/release.yml) validates the version,
+installs the packed CLI in an isolated project, type-checks a library consumer
+and compares Cradle's CycloneDX and SPDX inventories before publishing.
+GitHub Actions uses npm trusted publishing for `P-hinn/cradle-cli` and
+`release.yml`, with OIDC provenance. The GitHub release includes both formats
+for production and development-inclusive installs, plus the HTML report.
 
-`.github/workflows/release.yml` takes it from there: it refuses a tag that
-disagrees with `package.json`, runs the full gate, publishes to npm **with a
-provenance attestation**, scans cradle with cradle, and opens a GitHub release
-carrying the changelog section for that version and cradle's own SBOM as an
-asset. A tool that asks people to keep an SBOM should ship one.
-
-The attestation is why publishing happens in CI rather than from a laptop: it is
-cryptographic proof that a given tarball was built from a given commit by a given
-workflow. Publishing by hand produces a package that is fine and proves nothing.
-
-**A published version is final; tags do not move.** A re-run skips the publish
-when the version is already on the registry, and compares npm's recorded
-`gitHead` against the commit being built — if they differ it stops rather than
-attaching an SBOM and a report describing one commit to a tarball built from
-another. For a tool whose subject is supply-chain evidence, that is the worst
-available outcome, because it looks green.
-
-**One-time setup** on npmjs.com, under the package's *Settings → Trusted
-Publisher*: GitHub Actions, repository `P-hinn/cradle-cli`, workflow
-`release.yml`. That removes the need for a token entirely — worth doing before
-January 2027, when npm restricts tokens that bypass 2FA. Without it, set an
-`NPM_TOKEN` secret instead; the workflow accepts either.
+**Published versions and exact version tags are immutable.** On a retry, an
+existing npm release must have the same `gitHead` as the tag. Updating the
+major Action alias after a successful release does not trigger a publish.
 
 ## Contributing
 
 Issues and pull requests welcome. [`CONTRIBUTING.md`](CONTRIBUTING.md) has the
-setup, the four commands that make up the gate, and how to add a lockfile
+setup, the commands that make up the gate, and how to add a lockfile
 fixture — which is the most useful contribution there is, because a lockfile
 shape cradle gets wrong is a bug report with a fix attached.
 

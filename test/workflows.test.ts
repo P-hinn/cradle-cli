@@ -336,6 +336,19 @@ describe('the GitLab CI example', () => {
     expect(raw).toContain(`cradle-cli@${placeholder}`)
   })
 
+  it('posts the same decision and allows policy failures only during adoption', () => {
+    const gate = config['cradle-check'] as {
+      script: string[]
+      allow_failure: { exit_codes: number[] }
+      artifacts: { paths: string[] }
+    }
+    expect(gate.script.join(' ')).toContain('--comment-file comment.md')
+    expect(gate.artifacts.paths).toContain('comment.md')
+    expect(gate.allow_failure.exit_codes).toEqual([1])
+    expect(config['cradle-comment']).toMatchObject({ needs: ['cradle-check'] })
+    expect(config['cradle-comment']?.script?.join(' ')).not.toContain('npx')
+  })
+
   it('uses the same comment marker the tool writes', () => {
     // Or the merge request collects one note per push and nobody reads them.
     expect(raw).toContain(COMMENT_MARKER)

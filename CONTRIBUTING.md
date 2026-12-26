@@ -25,15 +25,20 @@ slightly different one.
 
 ## The gate
 
-Four commands, and all four have to pass before a pull request is ready. CI runs
-them on Node 22 and 24 across Linux, macOS and Windows.
+CI runs the following checks on Node 22 and 24 across Linux, macOS and Windows.
 
 ```bash
 npm run lint        # biome check --error-on-warnings .
 npm run typecheck   # tsc --noEmit
 npm test            # vitest run
 npm run build       # tsdown
+npm run test:package
 ```
+
+The package check installs the npm archive outside the checkout with lifecycle
+scripts disabled. npm needs access to its registry or cache. The test scans
+the example offline, compares both SBOMs, exercises license decisions and
+checks the ESM entry point and declarations as an external TypeScript consumer.
 
 `npm run lint:fix` applies what Biome can fix on its own. Warnings are errors
 here: a lint warning that nobody has to act on is a lint warning nobody reads.

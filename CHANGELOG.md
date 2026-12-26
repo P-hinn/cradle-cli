@@ -1,7 +1,64 @@
 # Changelog
 
-Notable changes, newest first. Versions follow [semantic versioning](https://semver.org);
-while the project is pre-1.0, a minor bump may still change behaviour.
+Notable changes, newest first. Versions follow [semantic versioning](https://semver.org).
+
+## 1.0.0 — 2026-12-26
+
+Cradle 1.0 adds four commands for reviewing a release. Start with
+`npx cradle-cli scan --plan --history --sbom-format both` and open
+`.cradle/report.html`.
+
+### Added
+
+- **`plan`** groups active findings, checks candidate versions against OSV
+  and verifies published, non-deprecated npm targets before suggesting an
+  exact install command. It identifies parents for transitive updates, retains
+  rejected candidates and never changes the project. `scan --plan` saves
+  `plan.json`.
+- **`diff`** compares CycloneDX and SPDX 2.3 inventories offline. Gate selected
+  additions, removals, version changes, downgrades, license changes, checksum
+  changes and dependency relationships. `scan --compare` adds a release diff
+  to the report.
+- **`licenses`** reviews dependency declarations offline. JSON policies support
+  SPDX alternatives, conjunctions, exceptions and explicit handling of missing
+  data. `check --license-policy` enforces them even offline. The matching
+  `scan` option adds the report section and `licenses.json`.
+- **`history`** reads local aggregate snapshots saved with `scan --history`.
+  The report shows the last 12 comparable scans and marks offline gaps.
+- **Yarn Classic and Berry workspaces** join npm and pnpm. The HTML report
+  links packages to their parents and dependencies, with English and German
+  navigation. Finding details remain available without JavaScript.
+- **CI and library support** adds `--require-complete`, `--comment-file`,
+  expanded GitHub Action inputs, ESM exports and TypeScript declarations for
+  the new operations. Releases include CycloneDX and SPDX for both production
+  and development-inclusive inventories.
+
+### Fixed
+
+- OSV lookups follow per-package pagination and reject malformed or partial
+  responses. Workspace checks retain KEV and EPSS data and use the correct
+  manifest for annotations.
+- The GitHub Action preserves the policy exit code under Bash error handling
+  so it can upload evidence and update the PR before failing the job.
+- The release workflow installs and exercises the npm archive as a separate
+  consumer and compares both SBOM formats before publication. Updated runtime
+  and development dependencies without adding a direct runtime dependency.
+
+### Upgrading from 0.4
+
+- The minimum Node.js version stays at 22.9. Existing schema 1 baselines for
+  the same project and scope still work. Use separate output directories for
+  production and development-inclusive baselines.
+- Production scans now exclude workspace development tools. Compare the
+  inventory with the last shipped release before updating accepted findings.
+- Invalid or mismatched baselines, conflicting SBOM identities and an
+  unavailable feed required for a new finding's explicit KEV or EPSS gate
+  now cause exit 2. Without a required feed, enrichment remains optional.
+- Use `--sbom-format both` for SPDX alongside the CycloneDX BSI profile.
+  Re-scanning a supplied file must preserve the original. Select a separate
+  `--output-dir` if an output filename would collide.
+- In offline checks, `vulnerabilityStatus` is `skipped`. A blocked license can
+  still set overall `status` to `failed` and produce exit 1.
 
 ## 0.4.0 — 2026-12-26
 

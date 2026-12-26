@@ -56,7 +56,16 @@ describe('README', () => {
   it('documents every command the CLI actually has', () => {
     // A README that lists three commands for a tool with four is the first thing
     // a reader stops trusting.
-    for (const command of ['cradle scan', 'cradle check', 'cradle suppress', 'cradle notify']) {
+    for (const command of [
+      'cradle scan',
+      'cradle check',
+      'cradle suppress',
+      'cradle notify',
+      'cradle licenses',
+      'cradle plan',
+      'cradle history',
+      'cradle diff',
+    ]) {
       expect(README, command).toContain(command)
     }
   })
@@ -73,6 +82,14 @@ describe('README', () => {
       '--sort',
       '--no-priority',
       '--stage',
+      '--license-policy',
+      '--require-complete',
+      '--from-sbom',
+      '--comment-file',
+      '--history',
+      '--plan',
+      '--compare',
+      '--issues-only',
     ]) {
       expect(README, flag).toContain(flag)
     }
@@ -84,6 +101,8 @@ describe('README', () => {
     const exclusions = PROSE.slice(PROSE.indexOf('What it does not do'), PROSE.indexOf('## In CI'))
     expect(exclusions).not.toMatch(/SPDX output\. CycloneDX 1\.6 and 1\.7 only/)
     expect(PROSE).toContain('--sbom-format spdx')
+    expect(PROSE).not.toContain('SPDX is write-only')
+    expect(PROSE).not.toContain('Licences are shown, never blocked on')
   })
 
   it('states the Article 14 deadlines with the clock each one runs on', () => {
