@@ -114,7 +114,7 @@ export async function resolveNpm(options: ResolveNpmOptions): Promise<Dependency
     // workspace member or a local path dependency. Only the declared range
     // separates them (see localByRange above).
     const local = localByRange.has(name)
-    if (!location.startsWith('node_modules/') && !local) pkg.workspace = true
+    if (!location.split('/').includes('node_modules') && !local) pkg.workspace = true
 
     if (local) {
       notes.push({
@@ -170,11 +170,16 @@ export async function resolveNpm(options: ResolveNpmOptions): Promise<Dependency
 
     const link = (
       names: Record<string, string> | undefined,
-      kind: 'prod' | 'peer' | 'optional',
+      kind: 'prod' | 'peer' | 'optional' | 'dev',
     ): void => {
       for (const name of Object.keys(names ?? {})) {
         const target = resolveFrom(location, name, entries, follow)
         if (target === undefined || !packages.has(target)) continue
+        if (kind === 'dev') {
+          pkg.devDependencies ??= new Map()
+          pkg.devDependencies.set(name, target)
+          continue
+        }
         pkg.dependencies.set(name, target)
         if (kind === 'peer') pkg.peers?.add(name)
         if (kind === 'optional') pkg.optional?.add(name)
@@ -183,8 +188,7 @@ export async function resolveNpm(options: ResolveNpmOptions): Promise<Dependency
     link(entry.dependencies, 'prod')
     link(entry.optionalDependencies, 'optional')
     link(entry.peerDependencies, 'peer')
-    // A workspace's own dev dependencies belong to the product's dev tree.
-    link(entry.devDependencies, 'prod')
+    if (pkg.workspace && options.includeDev) link(entry.devDependencies, 'dev')
   }
 
   const root = entries.get('') ?? {}

@@ -231,13 +231,12 @@ export async function resolvePnpm(options: ResolvePnpmOptions): Promise<Dependen
     // exactly what a route is for, and left the member itself with no incoming
     // edge at all — a component nothing points at, which is the broken
     // dependencies block SPEC.md §5c is about.
-    //
-    // Dev dependencies are linked the same way the npm resolver links a
-    // workspace's own dev dependencies, so that the parsers agree on what a
-    // production scope contains (SPEC.md §6.1).
     collect(importer.dependencies, workspace.dependencies, false)
     collect(importer.optionalDependencies, workspace.dependencies, true)
-    collect(importer.devDependencies, workspace.dependencies, false)
+    if (options.includeDev && importer.devDependencies) {
+      workspace.devDependencies = new Map()
+      collect(importer.devDependencies, workspace.devDependencies, false)
+    }
     rootProd.set(workspace.name, workspace.key)
   }
 

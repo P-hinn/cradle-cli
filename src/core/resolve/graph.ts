@@ -28,6 +28,8 @@ export interface RawPackage {
   resolvedUrl?: string
   /** Dependency name -> the key of the package it resolves to. */
   dependencies: Map<string, string>
+  /** Workspace development-only edges, kept separate even for a shared target. */
+  devDependencies?: Map<string, string>
   /** Names among `dependencies` that are peer edges. */
   peers?: Set<string>
   /** Names among `dependencies` that are optional edges. */
@@ -84,12 +86,15 @@ export interface BuildGraphInput {
  */
 export function buildGraph(input: BuildGraphInput): DependencyGraph {
   const prodReachable = reachable(input.packages, input.rootProd.values())
-  const devReachable = reachable(input.packages, input.rootDev.values())
+  const devRoots = [...input.rootDev.values()]
+  for (const pkg of input.packages.values()) {
+    if (!pkg.workspace || !pkg.devDependencies) continue
+    for (const key of pkg.devDependencies.values()) devRoots.push(key)
+  }
+  const devReachable = input.includeDev ? reachable(input.packages, devRoots) : new Set<string>()
 
   const included = new Map<string, RawPackage>()
   for (const [key, pkg] of input.packages) {
-    const isDev = !prodReachable.has(key) && devReachable.has(key)
-    if (isDev && !input.includeDev) continue
     if (!prodReachable.has(key) && !devReachable.has(key) && pkg.workspace !== true) continue
     included.set(key, pkg)
   }
@@ -112,10 +117,14 @@ export function buildGraph(input: BuildGraphInput): DependencyGraph {
   for (const pkg of included.values()) {
     if (pkg.workspace !== true) continue
     for (const key of pkg.dependencies.values()) directKeys.add(key)
+    if (input.includeDev && pkg.devDependencies) {
+      for (const key of pkg.devDependencies.values()) directKeys.add(key)
+    }
   }
 
   const kinds = new Map<string, Set<DependencyKind>>()
   const edges = new Map<string, string[]>()
+  const devEdges = new Map<string, string[]>()
 
   const rootEdges = new Set<string>()
   for (const [name, key] of [...input.rootProd, ...(input.includeDev ? input.rootDev : [])]) {
@@ -157,6 +166,18 @@ export function buildGraph(input: BuildGraphInput): DependencyGraph {
               : 'prod',
       )
     }
+    if (input.includeDev && pkg.workspace && pkg.devDependencies) {
+      const dev = []
+      for (const targetKey of pkg.devDependencies.values()) {
+        const target = included.get(targetKey)
+        const ref = target && refFor(target)
+        if (!ref || targets.has(ref)) continue
+        targets.add(ref)
+        dev.push(ref)
+        addKind(kinds, targetKey, 'dev')
+      }
+      if (dev.length) devEdges.set(key, dev.sort())
+    }
     edges.set(from, [...targets].sort())
     if (!kinds.has(key) && pkg.workspace === true) addKind(kinds, key, 'workspace')
   }
@@ -181,6 +202,8 @@ export function buildGraph(input: BuildGraphInput): DependencyGraph {
       workspace: pkg.workspace === true,
       kinds: [...(kinds.get(key) ?? new Set<DependencyKind>())].sort(),
     }
+    const dev = devEdges.get(key)
+    if (dev) component.devDependencies = dev
     if (pkg.resolvedUrl !== undefined) component.resolvedUrl = pkg.resolvedUrl
     components.push(component)
   }
@@ -224,9 +247,8 @@ function addKind(kinds: Map<string, Set<DependencyKind>>, key: string, kind: Dep
 function reachable(packages: Map<string, RawPackage>, roots: Iterable<string>): Set<string> {
   const seen = new Set<string>()
   const queue = [...roots]
-  while (queue.length > 0) {
-    const key = queue.shift()
-    if (key === undefined || seen.has(key)) continue
+  for (const key of queue) {
+    if (seen.has(key)) continue
     seen.add(key)
     const pkg = packages.get(key)
     if (pkg === undefined) continue

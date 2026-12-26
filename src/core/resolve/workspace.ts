@@ -38,28 +38,47 @@ export function sliceWorkspace(graph: DependencyGraph, name: string): Dependency
     )
   }
 
-  const reachable = new Set<string>()
-  const queue = [member.bomRef]
-  while (queue.length > 0) {
-    const ref = queue.shift()
-    if (ref === undefined || reachable.has(ref)) continue
-    reachable.add(ref)
-    queue.push(...(graph.edges.get(ref) ?? []))
+  // A sibling's build tools are not dependencies of the selected package.
+  // Compute production reachability again here: a tool used in development
+  // by this member may be a runtime dependency elsewhere in the monorepo.
+  const memberRef = member.bomRef
+  const development = new Map<string, Set<string>>()
+  for (const pkg of graph.components) {
+    if (pkg.devDependencies?.length) development.set(pkg.bomRef, new Set(pkg.devDependencies))
   }
-  // The member itself becomes metadata.component, not one of its own components.
-  reachable.delete(member.bomRef)
-
+  function runtimeTargets(ref: string) {
+    const dev = development.get(ref)
+    const targets = graph.edges.get(ref) ?? []
+    return dev ? targets.filter((target) => !dev.has(target)) : targets
+  }
+  function walk(roots: string[]) {
+    const seen = new Set<string>()
+    const queue = [...roots]
+    for (const ref of queue) {
+      if (seen.has(ref) || ref === memberRef) continue
+      seen.add(ref)
+      for (const next of runtimeTargets(ref)) queue.push(next)
+    }
+    return seen
+  }
   const direct = new Set(graph.edges.get(member.bomRef) ?? [])
-  const components: ResolvedComponent[] = graph.components
-    .filter((component) => reachable.has(component.bomRef))
-    .map((component) => ({ ...component, direct: direct.has(component.bomRef) }))
-
+  const production = walk(runtimeTargets(member.bomRef))
+  const reachable = member.devDependencies?.length ? walk([...direct]) : production
+  const components: ResolvedComponent[] = []
   const edges = new Map<string, string[]>()
-  edges.set(member.bomRef, [...(graph.edges.get(member.bomRef) ?? [])].sort())
-  for (const component of components) {
+  edges.set(member.bomRef, [...direct].sort())
+  for (const pkg of graph.components) {
+    if (!reachable.has(pkg.bomRef)) continue
+    const component = {
+      ...pkg,
+      direct: direct.has(pkg.bomRef),
+      dev: pkg.dev || !production.has(pkg.bomRef),
+    }
+    delete component.devDependencies
+    components.push(component)
     edges.set(
-      component.bomRef,
-      (graph.edges.get(component.bomRef) ?? []).filter(
+      pkg.bomRef,
+      runtimeTargets(pkg.bomRef).filter(
         (target) => reachable.has(target) || target === member.bomRef,
       ),
     )

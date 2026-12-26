@@ -27,6 +27,7 @@ export { buildGraph, type RawPackage, type RootManifest } from './core/resolve/g
 export { readManifest } from './core/resolve/manifest.js'
 export { type ResolveNpmOptions, resolveNpm } from './core/resolve/npm.js'
 export { type ResolvePnpmOptions, resolvePnpm } from './core/resolve/pnpm.js'
+export { sliceWorkspace, workspaceNames } from './core/resolve/workspace.js'
 export {
   parseBerryLockfile,
   parseClassicLockfile,

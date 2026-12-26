@@ -196,6 +196,12 @@ function readDocument(document: CdxDocument, options: ReadSbomOptions): Dependen
       workspace: properties.get('cradle:workspace') === 'true',
       kinds: [],
     }
+    if (component.workspace) {
+      const dev = source.properties?.flatMap((prop) =>
+        prop.name === 'cradle:devDependency' && typeof prop.value === 'string' ? [prop.value] : [],
+      )
+      if (dev?.length) component.devDependencies = dev
+    }
     const distribution = objectList(source.externalReferences, 'externalReferences').find(
       (reference) => reference.type === 'distribution' && typeof reference.url === 'string',
     )
@@ -212,6 +218,10 @@ function readDocument(document: CdxDocument, options: ReadSbomOptions): Dependen
   const direct = new Set(edges.get(root.bomRef) ?? [])
   for (const component of components) {
     if (direct.has(component.bomRef)) component.direct = true
+    if (component.devDependencies) {
+      const dev = new Set(component.devDependencies)
+      component.devDependencies = (edges.get(component.bomRef) ?? []).filter((id) => dev.has(id))
+    }
   }
 
   components.sort((a, b) => a.bomRef.localeCompare(b.bomRef))

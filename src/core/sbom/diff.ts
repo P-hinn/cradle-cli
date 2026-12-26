@@ -25,6 +25,8 @@ export interface PackageSnapshot {
   version: string
   copies: number
   direct: boolean
+  dev: boolean
+  devDependencies: string[]
   licenses: string[]
   hashes: string[]
   /** Package identities, independent of generator-specific reference IDs. */
@@ -99,18 +101,25 @@ function inventory(graph: DependencyGraph): Map<string, Map<string, PackageSnaps
       version,
       copies: 0,
       direct: false,
+      dev: true,
+      devDependencies: [],
       licenses: [],
       hashes: [],
       dependencies: [],
     }
     row.copies++
     row.direct ||= component.direct
+    row.dev &&= component.dev
     if (!component.licenses.length) row.licenses.push('(unknown)')
     for (const license of component.licenses)
       row.licenses.push(...licenseTerms(licenseText(license)))
     if (!component.hashes.length) row.hashes.push('(unknown)')
     for (const hash of component.hashes)
       row.hashes.push(`${hash.alg}:${hash.content.toLowerCase()}`)
+    for (const ref of component.devDependencies ?? []) {
+      const identity = identities.get(ref)
+      if (identity) row.devDependencies.push(identity)
+    }
     for (const ref of graph.edges.get(component.bomRef) ?? []) {
       const identity = identities.get(ref)
       if (identity) row.dependencies.push(identity)
@@ -123,6 +132,7 @@ function inventory(graph: DependencyGraph): Map<string, Map<string, PackageSnaps
       row.licenses = unique(row.licenses)
       row.hashes = unique(row.hashes)
       row.dependencies = unique(row.dependencies)
+      row.devDependencies = unique(row.devDependencies)
     }
   return groups
 }
@@ -147,6 +157,8 @@ function changedFields(before: PackageSnapshot, after: PackageSnapshot): ChangeK
   if (before.copies !== after.copies) kinds.push('copies')
   if (
     before.direct !== after.direct ||
+    before.dev !== after.dev ||
+    JSON.stringify(before.devDependencies) !== JSON.stringify(after.devDependencies) ||
     JSON.stringify(before.dependencies) !== JSON.stringify(after.dependencies)
   )
     kinds.push('relationship')

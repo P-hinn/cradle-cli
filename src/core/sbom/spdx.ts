@@ -55,7 +55,7 @@ export interface SpdxPackage {
 
 export interface SpdxRelationship {
   spdxElementId: string
-  relationshipType: 'DESCRIBES' | 'DEPENDS_ON'
+  relationshipType: 'DESCRIBES' | 'DEPENDS_ON' | 'DEV_DEPENDENCY_OF'
   relatedSpdxElement: string
 }
 
@@ -116,16 +116,22 @@ export function buildSpdx(graph: DependencyGraph, options: BuildSpdxOptions): Sp
       relatedSpdxElement: rootId,
     },
   ]
+  const development = new Map(
+    graph.components
+      .filter((pkg) => pkg.devDependencies?.length)
+      .map((pkg) => [pkg.bomRef, new Set(pkg.devDependencies)]),
+  )
   for (const [from, targets] of graph.edges) {
     const fromId = ids.get(from)
     if (fromId === undefined) continue
     for (const target of targets) {
       const toId = ids.get(target)
       if (toId === undefined) continue
+      const dev = development.get(from)?.has(target)
       relationships.push({
-        spdxElementId: fromId,
-        relationshipType: 'DEPENDS_ON',
-        relatedSpdxElement: toId,
+        spdxElementId: dev ? toId : fromId,
+        relationshipType: dev ? 'DEV_DEPENDENCY_OF' : 'DEPENDS_ON',
+        relatedSpdxElement: dev ? fromId : toId,
       })
     }
   }

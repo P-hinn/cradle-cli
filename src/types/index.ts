@@ -66,6 +66,8 @@ export interface ResolvedComponent {
   direct: boolean
   /** Only reachable through development dependencies. */
   dev: boolean
+  /** Outgoing bom-refs declared only as development dependencies by this workspace. */
+  devDependencies?: string[]
   /** A workspace package of this repository rather than a third-party dependency. */
   workspace: boolean
   kinds: DependencyKind[]

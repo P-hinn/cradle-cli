@@ -119,6 +119,13 @@ export function fromSpdx(doc: RecordValue, path: string): CdxDocument {
       'TEST_DEPENDENCY_OF',
     ].includes(kind)
     if (!inverse && kind !== 'DEPENDS_ON') continue
+    if (kind === 'DEV_DEPENDENCY_OF') {
+      const owner = packages.get(to)
+      if (owner) {
+        owner.properties ??= []
+        owner.properties.push({ name: 'cradle:devDependency', value: from })
+      }
+    }
     const parent = inverse ? to : from
     const targets = edges.get(parent) ?? new Set<string>()
     targets.add(inverse ? from : to)

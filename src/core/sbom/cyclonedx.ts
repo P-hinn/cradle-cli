@@ -155,6 +155,9 @@ function toComponent(component: ResolvedComponent): CdxComponent {
   const filename = tarballFilename(component.resolvedUrl)
   if (filename !== undefined) properties.push({ name: 'bsi:component:filename', value: filename })
   if (component.workspace) properties.push({ name: 'cradle:workspace', value: 'true' })
+  for (const ref of component.devDependencies ?? []) {
+    properties.push({ name: 'cradle:devDependency', value: ref })
+  }
   if (component.dev) properties.push({ name: 'cradle:dev', value: 'true' })
   if (component.licenseUnknown) properties.push({ name: 'cradle:licenseUnknown', value: 'true' })
   out.properties = properties

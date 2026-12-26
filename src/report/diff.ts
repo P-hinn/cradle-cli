@@ -43,7 +43,21 @@ export function diffTable(
       detail.push(
         b.direct ? (de ? 'jetzt direkt' : 'now direct') : de ? 'jetzt transitiv' : 'now transitive',
       )
+    if (a.dev !== b.dev)
+      detail.push(
+        b.dev
+          ? de
+            ? 'nur Entwicklung'
+            : 'development only'
+          : de
+            ? 'jetzt Produktion'
+            : 'now production',
+      )
     if (kinds.includes('relationship')) {
+      const prevDev = new Set(a.devDependencies)
+      const nextDev = new Set(b.devDependencies)
+      for (const ref of prevDev) if (!nextDev.has(ref)) detail.push(`− dev ${ref}`)
+      for (const ref of nextDev) if (!prevDev.has(ref)) detail.push(`+ dev ${ref}`)
       const old = new Set(a.dependencies)
       const next = new Set(b.dependencies)
       for (const ref of old) if (!next.has(ref)) detail.push(`− ${ref}`)

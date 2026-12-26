@@ -50,7 +50,8 @@ const CORPUS: readonly CorpusEntry[] = [
   {
     directory: 'pnpm-workspace',
     manager: 'pnpm',
-    snapshot: { production: 89, all: 184 },
+    // @corpus/api needs @types/node and its undici-types dependency only in development.
+    snapshot: { production: 87, all: 184 },
     count: countPnpm,
   },
   {
