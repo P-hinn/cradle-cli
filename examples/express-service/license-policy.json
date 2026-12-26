@@ -1,0 +1,5 @@
+{
+  "allow": ["MIT", "ISC", "Apache-2.0"],
+  "deny": ["GPL-3.0-only", "UNLICENSED"],
+  "unknown": "fail"
+}

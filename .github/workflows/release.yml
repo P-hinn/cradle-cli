@@ -4,7 +4,8 @@ name: release
 # on a push or a pull request.
 on:
   push:
-    tags: ['v*']
+    # A major action alias such as v1 must never republish a package.
+    tags: ['v*.*.*']
 
 permissions:
   contents: read
@@ -58,19 +59,20 @@ jobs:
       - run: npm run typecheck
       - run: npm test
       - run: npm run build
+      - run: npm run test:package
 
       - name: Scan cradle with cradle
         run: |
-          set -uo pipefail
-          # A non-zero exit here is a finding over the threshold, not a broken
-          # run, and a release is not the place to gate on that. But a crash
-          # would look identical, so the evidence files are checked instead of
-          # trusted - before the publish, because a missing SBOM used to be
-          # discovered only after the version was already on the registry.
-          node dist/cli/index.js scan . || true
-          node dist/cli/index.js scan . --include-dev --output-dir .cradle-dev || true
+          set -euo pipefail
+          # An advisory is a report result. A failed scan must stop the release.
+          node dist/cli/index.js scan . --sbom-format both
+          node dist/cli/index.js scan . --include-dev --offline --sbom-format both --output-dir .cradle-dev
 
-          for file in .cradle/sbom.cdx.json .cradle/report.html .cradle-dev/sbom.cdx.json; do
+          for dir in .cradle .cradle-dev; do
+            node dist/cli/index.js diff "$dir/sbom.cdx.json" "$dir/sbom.spdx.json" --fail-on any
+          done
+
+          for file in .cradle/report.html .cradle{,-dev}/sbom.{cdx,spdx}.json; do
             if [ ! -s "$file" ]; then
               echo "::error::cradle did not write ${file}; the scan failed rather than merely finding something."
               exit 1
@@ -137,6 +139,8 @@ jobs:
           mkdir -p "$assets"
           cp .cradle/sbom.cdx.json "${assets}/${package}-${version}-sbom.cdx.json"
           cp .cradle-dev/sbom.cdx.json "${assets}/${package}-${version}-sbom-with-dev.cdx.json"
+          cp .cradle/sbom.spdx.json "${assets}/${package}-${version}-sbom.spdx.json"
+          cp .cradle-dev/sbom.spdx.json "${assets}/${package}-${version}-sbom-with-dev.spdx.json"
           cp .cradle/report.html "${assets}/${package}-${version}-report.html"
 
           # Create or update, so a run that failed after the release was made can
@@ -155,4 +159,6 @@ jobs:
           gh release upload "$TAG" --clobber \
             "${assets}/${package}-${version}-sbom.cdx.json" \
             "${assets}/${package}-${version}-sbom-with-dev.cdx.json" \
+            "${assets}/${package}-${version}-sbom.spdx.json" \
+            "${assets}/${package}-${version}-sbom-with-dev.spdx.json" \
             "${assets}/${package}-${version}-report.html"

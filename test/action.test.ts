@@ -232,7 +232,7 @@ const RELEASE_JOB = RELEASE.jobs.release
  */
 describe('release workflow', () => {
   it('runs only on a version tag, never on a push or a pull request', () => {
-    expect(RELEASE.on.push?.tags).toEqual(['v*'])
+    expect(RELEASE.on.push?.tags).toEqual(['v*.*.*'])
     expect(Object.keys(RELEASE.on)).toEqual(['push'])
   })
 
@@ -256,7 +256,13 @@ describe('release workflow', () => {
 
   it('runs the full gate before publishing', () => {
     const runs = (RELEASE_JOB?.steps ?? []).map((step) => step.run)
-    for (const script of ['npm run lint', 'npm run typecheck', 'npm test', 'npm run build']) {
+    for (const script of [
+      'npm run lint',
+      'npm run typecheck',
+      'npm test',
+      'npm run build',
+      'npm run test:package',
+    ]) {
       expect(runs, script).toContain(script)
     }
   })
@@ -290,7 +296,9 @@ describe('release workflow', () => {
       (match) => match[1] ?? '',
     )
     const distinct = new Set(referenced)
-    expect(distinct.size).toBe(3)
+    expect(scripts).toContain('-sbom.spdx.json')
+    expect(scripts).toContain('-sbom-with-dev.spdx.json')
+    expect(distinct.size).toBe(5)
     for (const name of distinct) {
       expect(referenced.filter((candidate) => candidate === name)).toHaveLength(2)
     }
@@ -318,10 +326,7 @@ describe('release workflow', () => {
   })
 
   it('proves the evidence files exist before anything is published', () => {
-    // The two scans run with `|| true`, because a finding over the threshold is
-    // not a broken release. A crash looks identical from the exit code, so the
-    // files are checked - and checked in the scan step, because discovering a
-    // missing SBOM after the publish is how a version number gets burnt.
+    // Each SBOM must exist and describe the same packages in both formats.
     const steps = RELEASE_JOB?.steps ?? []
     const scanIndex = steps.findIndex((step) => step.name?.includes('Scan cradle'))
     const publishIndex = steps.findIndex((step) => step.name?.includes('Publish'))
@@ -329,5 +334,10 @@ describe('release workflow', () => {
     expect(scanIndex).toBeGreaterThanOrEqual(0)
     expect(scanIndex).toBeLessThan(publishIndex)
     expect(steps[scanIndex]?.run).toContain('did not write')
+    expect(steps[scanIndex]?.run).toContain('--fail-on any')
+    expect(steps[scanIndex]?.run).not.toContain('|| true')
+    const smoke = steps.findIndex((step) => step.run === 'npm run test:package')
+    expect(smoke).toBeGreaterThan(steps.findIndex((step) => step.run === 'npm run build'))
+    expect(smoke).toBeLessThan(publishIndex)
   })
 })

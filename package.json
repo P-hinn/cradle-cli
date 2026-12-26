@@ -1,10 +1,15 @@
 {
   "name": "cradle-cli",
   "version": "0.4.0",
-  "description": "SBOM, vulnerability findings and a CRA readiness report for npm projects — one command.",
+  "description": "Generate and compare CycloneDX and SPDX SBOMs, check vulnerability and license policies, and plan upgrades for npm, pnpm and Yarn.",
   "keywords": [
     "sbom",
     "cyclonedx",
+    "spdx",
+    "license-policy",
+    "dependency-audit",
+    "sarif",
+    "sbom-diff",
     "cra",
     "cyber-resilience-act",
     "compliance",
@@ -42,7 +47,9 @@
     }
   },
   "files": [
-    "dist"
+    "dist",
+    "CHANGELOG.md",
+    "NOTICE"
   ],
   "scripts": {
     "build": "tsdown",
@@ -51,6 +58,7 @@
     "lint": "biome check --error-on-warnings .",
     "lint:fix": "biome check --write --error-on-warnings .",
     "test": "vitest run",
+    "test:package": "node scripts/smoke-package.mjs",
     "test:watch": "vitest",
     "generate": "node scripts/gen-spdx-ids.mjs && node scripts/sync-version.mjs",
     "sync-version": "node scripts/sync-version.mjs",
@@ -59,9 +67,9 @@
   },
   "dependencies": {
     "packageurl-js": "^2.0.1",
-    "semver": "^7.8.5",
+    "semver": "^7.8.6",
     "spdx-expression-parse": "^5.0.0",
-    "yaml": "^2.9.0"
+    "yaml": "^2.9.1"
   },
   "devDependencies": {
     "@biomejs/biome": "^2.5.11",
@@ -72,6 +80,6 @@
     "ajv-formats": "^3.0.1",
     "tsdown": "^0.22.14",
     "typescript": "^7.0.2",
-    "vitest": "^4.1.11"
+    "vitest": "^4.1.12"
   }
 }

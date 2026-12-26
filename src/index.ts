@@ -69,6 +69,12 @@ export {
 export { MemoryCache, NULL_CACHE, type VulnCache } from './core/vulns/cache.js'
 export { type CvssScore, scoreCvssV3 } from './core/vulns/cvss.js'
 export { countBySeverity, resolveFindings } from './core/vulns/findings.js'
+export {
+  failingFindings,
+  type GateFailure,
+  type GateReason,
+  type GateThresholds,
+} from './core/vulns/gate.js'
 export { type OsvClientOptions, type OsvQuery, packageKey, queryOsv } from './core/vulns/osv.js'
 export type * from './core/vulns/osv-types.js'
 export { planUpgrades, type UpgradePlan, type UpgradeStep } from './core/vulns/plan.js'
@@ -85,5 +91,6 @@ export {
   COMMENT_MARKER,
   type PullRequestCommentInput,
 } from './report/markdown.js'
+export { buildSarif, type SarifLog, type SarifOptions } from './report/sarif.js'
 export * from './types/index.js'
 export { TOOL_NAME, TOOL_VERSION } from './version.generated.js'

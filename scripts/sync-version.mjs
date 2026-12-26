@@ -1,7 +1,7 @@
 /**
  * Propagates the version in package.json to every other place that carries it.
  *
- * `npm version` bumps exactly one file. Six others repeat the number: the
+ * `npm version` bumps exactly one file. Other files repeat the number: the
  * generated constant the tool stamps into SBOMs, the action's default
  * cradle-cli version, the `uses:` tag in the README, the spec and the example
  * workflow, and the recorded session in the demo image. Bumping by hand meant
@@ -54,6 +54,10 @@ update(
 // pinned tool.
 update('action.yml', (text) =>
   text.replace(/(\n {2}version:\n(?: {4}.*\n)*? {4}default: )'[^']*'/, `$1'${version}'`),
+)
+
+update('examples/gitlab-ci.yml', (text) =>
+  text.replace(/(CRADLE_VERSION: )'[^']*'/, `$1'${version}'`),
 )
 
 for (const file of TAG_REFERENCES) {

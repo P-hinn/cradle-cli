@@ -42,6 +42,7 @@ jobs:
       - run: npm run typecheck
       - run: npm test
       - run: npm run build
+      - run: npm run test:package
 
       # The gate above proves the code works. This proves the built CLI works,
       # on a real project, from a lockfile, with no node_modules and no network.

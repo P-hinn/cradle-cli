@@ -83,6 +83,7 @@ describe('ci workflow', () => {
       'npm run typecheck',
       'npm test',
       'npm run build',
+      'npm run test:package',
     ]) {
       expect(runs, script).toContain(script)
     }
@@ -324,6 +325,8 @@ describe('the GitLab CI example', () => {
     // A moving version in CI is a pipeline that changes its mind about your
     // dependencies without anyone deciding to.
     const variables = (parse(raw) as { variables: Record<string, string> }).variables
+    const pkg = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8'))
+    expect(variables.CRADLE_VERSION).toBe(pkg.version)
     expect(variables.CRADLE_VERSION).toMatch(/^\d+\.\d+\.\d+$/)
     // The dollar and the brace are assembled rather than written together: a
     // shell placeholder inside a TypeScript string is exactly what
