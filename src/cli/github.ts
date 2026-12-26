@@ -10,7 +10,7 @@ import type { Finding } from '../types/index.js'
  */
 
 /** Escaping required by the workflow-command format itself. */
-function escapeMessage(value: string): string {
+export function escapeMessage(value: string): string {
   return value.replace(/%/g, '%25').replace(/\r/g, '%0D').replace(/\n/g, '%0A')
 }
 

@@ -1,4 +1,5 @@
 import { findManifestLine } from '../cli/github.js'
+import type { LicenseReport } from '../core/sbom/policy.js'
 import type { Finding, Severity } from '../types/index.js'
 
 /**
@@ -118,6 +119,7 @@ const BAND_MIDPOINT: Record<Severity, number> = {
 }
 
 export interface SarifOptions {
+  licenses?: LicenseReport
   toolName: string
   toolVersion: string
   /** Contents of package.json, for anchoring direct dependencies to a line. */
@@ -147,6 +149,15 @@ export function buildSarif(findings: readonly Finding[], options: SarifOptions):
   )
 
   const notifications: SarifNotification[] = []
+  for (const entry of options.licenses?.entries ?? []) {
+    if (entry.decision === 'allowed') continue
+    notifications.push({
+      level: entry.decision === 'blocked' ? 'error' : 'warning',
+      message: {
+        text: `License policy · ${entry.name} ${entry.version} · ${entry.licenses.join(', ')} · ${entry.reasons.join(', ')}`,
+      },
+    })
+  }
   if (options.offline === true) {
     notifications.push({
       level: 'warning',

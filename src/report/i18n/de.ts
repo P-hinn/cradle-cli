@@ -236,6 +236,7 @@ export const de: Strings = {
     newSinceBaseline: (count) => `**${count}** neu seit der Baseline`,
     ruledOutByVex: (count) => `**${count}** per VEX ausgeschlossen`,
     offline: 'Schwachstellenprüfung übersprungen (--offline).',
+    licenseFailure: 'Lizenzrichtlinie verletzt',
     noBaselineYet: '_noch keine Baseline, daher zählt alles als neu_',
     severity: 'Schwere',
     advisory: 'Advisory',

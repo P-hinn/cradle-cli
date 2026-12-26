@@ -44,6 +44,7 @@ export interface PullRequestCommentInput {
   /** Findings that are new *and* caught by one of the gate's thresholds. */
   failing: readonly Finding[]
   thresholds: GateThresholds
+  licenseBlocked?: boolean
   offline?: boolean
   hasBaseline: boolean
   toolName: string
@@ -64,12 +65,15 @@ export interface PullRequestCommentInput {
 export function buildPullRequestComment(input: PullRequestCommentInput): string {
   const { diff } = input
   const t = strings(input.lang)
-  if (input.offline) return `${COMMENT_MARKER}\n### ${t.markdown.offline}`
+  const licenseFailure = input.licenseBlocked ? `### ${t.markdown.licenseFailure}\n\n` : ''
+  if (input.offline) return `${COMMENT_MARKER}\n${licenseFailure}### ${t.markdown.offline}\n`
   const total = diff.added.length + diff.known.length
 
   const lines: string[] = [
     COMMENT_MARKER,
-    `### ${verdict(input, t)}`,
+    input.licenseBlocked && !input.failing.length
+      ? licenseFailure.trimEnd()
+      : `${licenseFailure}### ${verdict(input, t)}`,
     '',
     `\`${input.project.name}@${input.project.version}\` · ` +
       t.markdown.subtitle(

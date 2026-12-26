@@ -35,7 +35,7 @@ export async function readLicensesFromDisk(
           continue
         }
 
-        let manifest: { name?: unknown; license?: unknown; licenses?: unknown }
+        let manifest: { name?: unknown; version?: unknown; license?: unknown; licenses?: unknown }
         try {
           manifest = JSON.parse(raw) as typeof manifest
         } catch {
@@ -43,6 +43,8 @@ export async function readLicensesFromDisk(
         }
         // A hoisted path can hold a different package of the same name at
         // another version; only trust the file if it is the one we asked for.
+        if (typeof manifest?.version === 'string' && manifest.version !== pkg.version) continue
+        if (!manifest || typeof manifest !== 'object') continue
         if (typeof manifest.name === 'string' && manifest.name !== pkg.name) continue
 
         const found = normalizeLicense(manifest)

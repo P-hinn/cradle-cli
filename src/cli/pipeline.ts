@@ -72,15 +72,16 @@ export interface PipelineResult {
   priorityUnavailable: string[]
 }
 
-export async function runPipeline(options: PipelineOptions): Promise<PipelineResult> {
-  let graph: DependencyGraph
-  if (options.fromSbom === undefined) {
-    const detection = await detectPackageManager(options.projectDir)
-    graph = await resolveTree(detection.manager, options, detection.lockfile)
-  } else {
-    graph = await readGraphFromSbom(options.fromSbom, options.projectDir)
-  }
+type GraphOptions = Pick<PipelineOptions, 'projectDir' | 'includeDev' | 'fromSbom'>
 
+export async function loadGraph(options: GraphOptions): Promise<DependencyGraph> {
+  if (options.fromSbom !== undefined) return readGraphFromSbom(options.fromSbom, options.projectDir)
+  const detection = await detectPackageManager(options.projectDir)
+  return resolveTree(detection.manager, options, detection.lockfile)
+}
+
+export async function runPipeline(options: PipelineOptions): Promise<PipelineResult> {
+  const graph = await loadGraph(options)
   let findings: Finding[] = []
   let cacheHits = 0
   let osvByPackage = new Map<string, OsvVulnerability[]>()
@@ -162,7 +163,7 @@ export async function readGraphFromSbom(
 
 async function resolveTree(
   manager: PackageManager,
-  options: PipelineOptions,
+  options: GraphOptions,
   lockfile: string,
 ): Promise<DependencyGraph> {
   const shared = { projectDir: options.projectDir, includeDev: options.includeDev }

@@ -211,6 +211,7 @@ export const en: Strings = {
     newSinceBaseline: (count) => `**${count}** new since the baseline`,
     ruledOutByVex: (count) => `**${count}** ruled out by VEX`,
     offline: 'Vulnerability check skipped (--offline).',
+    licenseFailure: 'License policy failed',
     noBaselineYet: '_no baseline yet, so everything counts as new_',
     severity: 'Severity',
     advisory: 'Advisory',

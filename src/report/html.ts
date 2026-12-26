@@ -1,5 +1,6 @@
 import type { ProfileFieldResult, ProfileReport } from '../core/readiness/profiles/bsi-tr-03183.js'
 import type { SbomDiff } from '../core/sbom/diff.js'
+import type { LicenseReport } from '../core/sbom/policy.js'
 import { countBySeverity } from '../core/vulns/findings.js'
 import { recommendUpgrades } from '../core/vulns/recommend.js'
 import { severityRank } from '../core/vulns/severity.js'
@@ -20,11 +21,13 @@ import { REPORT_JS } from './behaviour.js'
 import { diffTable } from './diff.js'
 import { embedJson, escapeHtml, safeUrl } from './escape.js'
 import { type Language, type Strings, strings } from './i18n/index.js'
+import { licenseTable } from './licenses.js'
 import { REPORT_CSS } from './styles.js'
 import { renderReviewTable } from './table.js'
 
 export interface ReportInput {
   graph: DependencyGraph
+  licenses?: LicenseReport
   comparison?: SbomDiff
   findings: readonly Finding[]
   /** Findings a live VEX statement has ruled out. Shown, never hidden. */
@@ -85,6 +88,7 @@ export function buildReport(input: ReportInput): string {
 ${masthead(input, t)}
 ${summarySection(input, t)}
 ${input.comparison ? renderReviewTable(diffTable(input.comparison, [], input.lang), 'html') : ''}
+${input.licenses ? renderReviewTable(licenseTable(input.licenses, input.lang, true), 'html') : ''}
 ${readinessSection(input, t)}
 ${profileSection(input, t)}
 ${findingsSection(input, t)}

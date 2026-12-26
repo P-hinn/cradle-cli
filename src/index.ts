@@ -39,6 +39,15 @@ export {
 } from './core/sbom/diff.js'
 export { parseIntegrity } from './core/sbom/hash.js'
 export { normalizeLicense, toCycloneDx } from './core/sbom/license.js'
+export {
+  evaluateLicenses,
+  type LicenseDecision,
+  type LicenseEntry,
+  type LicensePolicy,
+  type LicenseReason,
+  type LicenseReport,
+  parseLicensePolicy,
+} from './core/sbom/policy.js'
 export { npmPurl } from './core/sbom/purl.js'
 export { type ReadSbomOptions, readCycloneDx, readSbom } from './core/sbom/read.js'
 export { type BuildSpdxOptions, buildSpdx, type SpdxDocument } from './core/sbom/spdx.js'

@@ -2,6 +2,7 @@ import { CradleError } from '../core/errors.js'
 import { TOOL_VERSION } from '../version.generated.js'
 import { type CheckDependencies, runCheck } from './check.js'
 import { runDiff } from './diff.js'
+import { runLicenses } from './licenses.js'
 import { type NotifyDependencies, runNotify } from './notify.js'
 import { runScan, type ScanDependencies } from './scan.js'
 import { runSuppress, type SuppressDependencies } from './suppress.js'
@@ -13,6 +14,7 @@ Usage:
 
 Commands:
   scan        Resolve dependencies and write an SBOM to .cradle/
+  licenses    Inventory licenses and enforce an offline policy
   diff        Compare two CycloneDX or SPDX inventories offline
   check       Fail CI on findings that are new since the baseline
   suppress    Record why a finding does not apply, as an OpenVEX statement
@@ -56,6 +58,8 @@ export async function main(
         return await runScan(rest, stdout, dependencies)
       case 'suppress':
         return await runSuppress(rest, stdout, dependencies)
+      case 'licenses':
+        return await runLicenses(rest, stdout)
       case 'diff':
         return await runDiff(rest, stdout)
       case 'check':

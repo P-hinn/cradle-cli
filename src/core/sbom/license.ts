@@ -83,3 +83,9 @@ export function toCycloneDx(licenses: ResolvedLicense[]): CdxLicenseChoice[] {
     return { license: { name: license.name } }
   })
 }
+
+export function licenseText(license: ResolvedLicense): string {
+  if (license.kind === 'id') return license.id
+  if (license.kind === 'name') return license.name
+  return license.expression
+}

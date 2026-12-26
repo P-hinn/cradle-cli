@@ -1,3 +1,4 @@
+import { spawnSync } from 'node:child_process'
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { parse } from 'yaml'
@@ -105,6 +106,45 @@ describe('action.yml', () => {
     }
     expect(ACTION.inputs.version?.default).toBe(pkg.version)
   })
+
+  it.skipIf(process.platform === 'win32').each([0, 1, 2])(
+    'captures exit %i under the runner’s bash -e and uses one check',
+    (code) => {
+      const check = ACTION.runs.steps.find((step) => step.id === 'check')
+      const script = check?.run ?? ''
+      const result = spawnSync(
+        'bash',
+        [
+          '-e',
+          '-c',
+          `
+      GITHUB_OUTPUT=$(mktemp)
+      trap 'cat "$GITHUB_OUTPUT"; rm -f "$GITHUB_OUTPUT"' EXIT
+      npx() { printf 'args %s\\n' "$*"; return ${code}; }
+      ${script}
+    `,
+        ],
+        {
+          env: {
+            ...process.env,
+            ...check?.env,
+            RUNNER_TEMP: '/tmp',
+            CRADLE_KEV: 'true',
+            CRADLE_EPSS: '0.3',
+            CRADLE_LICENSE_POLICY: 'policy.json',
+            CRADLE_COMMENT: 'true',
+          },
+          encoding: 'utf8',
+        },
+      )
+      expect(result.status, result.stderr).toBe(code === 2 ? 1 : 0)
+      expect(result.stdout).toContain(`exit-code=${code}`)
+      expect(result.stdout.match(/args /g)).toHaveLength(1)
+      expect(result.stdout).toContain('--comment-file')
+      expect(result.stdout).toContain('--fail-on-kev --fail-on-epss 0.3')
+      expect(result.stdout).toContain('--license-policy policy.json')
+    },
+  )
 
   it('pins the action versions it depends on', () => {
     // A major tag or a full version; see the note in test/workflows.test.ts.

@@ -7,6 +7,7 @@ import { BSI_TR_03183_2, checkBsiProfile } from '../core/readiness/profiles/bsi-
 import { workspaceNames } from '../core/resolve/workspace.js'
 import { buildBom } from '../core/sbom/cyclonedx.js'
 import { diffSboms } from '../core/sbom/diff.js'
+import { evaluateLicenses } from '../core/sbom/policy.js'
 import { buildSpdx } from '../core/sbom/spdx.js'
 import { expiringSoon } from '../core/vex/apply.js'
 import { buildCsaf } from '../core/vex/csaf.js'
@@ -27,6 +28,7 @@ import {
   SUPPORTED_SPEC_VERSIONS,
 } from '../types/index.js'
 import { TOOL_NAME, TOOL_VERSION } from '../version.generated.js'
+import { readLicensePolicy } from './licenses.js'
 import { readGraphFromSbom, runPipeline } from './pipeline.js'
 import { creatorFrom, gatherReadiness, readConfig } from './readiness.js'
 import { workspaceTarget } from './workspace-target.js'
@@ -42,6 +44,7 @@ Options:
   --no-cache               Do not read or write the local advisory cache
   --from-sbom <file>       Read the dependency graph from CycloneDX or SPDX 2.3 JSON
                            instead of resolving a lockfile
+  --license-policy <file>  Include policy results in report.html and licenses.json
   --compare <file>         Compare with an earlier SBOM in report.html and diff.json
   --no-priority            Skip the EPSS and CISA KEV lookup. --offline already
                            does; this keeps the advisories without the extras
@@ -91,6 +94,7 @@ export async function runScan(
       // Declared literally, not as a negation: node's parseArgs has no --no-
       // prefix support, so `cache: {...}` alone would reject `--no-cache`.
       'no-cache': { type: 'boolean', default: false },
+      'license-policy': { type: 'string' },
       'from-sbom': { type: 'string' },
       compare: { type: 'string' },
       'no-priority': { type: 'boolean', default: false },
@@ -139,6 +143,7 @@ export async function runScan(
     )
   }
 
+  const policy = await readLicensePolicy(values['license-policy'])
   const projectDir = resolve(positionals[0] ?? process.cwd())
   const outputOverride = values['output-dir']
   const outputDir = resolve(projectDir, outputOverride ?? '.cradle')
@@ -262,6 +267,16 @@ export async function runScan(
     }
 
     await mkdir(target.outputDir, { recursive: true })
+    const licenses = policy && evaluateLicenses(target.graph, policy)
+    if (licenses) {
+      await writeFile(
+        join(target.outputDir, 'licenses.json'),
+        `${JSON.stringify(licenses, null, 2)}\n`,
+      )
+      stdout.write(
+        `  License policy  ${licenses.counts.blocked} blocked, ${licenses.counts.review} for review (licenses.json)\n`,
+      )
+    }
     const comparison = previous && diffSboms(previous, target.graph)
     if (comparison) {
       await writeFile(
@@ -351,6 +366,7 @@ export async function runScan(
         findings: target.findings,
         suppressed: target.suppressed,
         readiness,
+        ...(licenses ? { licenses } : {}),
         ...(comparison ? { comparison } : {}),
         ...(profile === undefined ? {} : { profile }),
         timestamp,

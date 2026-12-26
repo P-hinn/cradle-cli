@@ -1,6 +1,7 @@
 import semver from 'semver'
-import type { DependencyGraph, ResolvedLicense, ResolveNote } from '../../types/index.js'
+import type { DependencyGraph, ResolveNote } from '../../types/index.js'
 import { CradleError } from '../errors.js'
+import { licenseText } from './license.js'
 
 export const CHANGE_KINDS = [
   'added',
@@ -52,12 +53,6 @@ function product(graph: DependencyGraph) {
     components: graph.components.length,
     notes: graph.notes as readonly ResolveNote[],
   }
-}
-
-function licenseText(license: ResolvedLicense): string {
-  if (license.kind === 'id') return license.id
-  if (license.kind === 'name') return license.name
-  return license.expression
 }
 
 function unique(values: string[]): string[] {

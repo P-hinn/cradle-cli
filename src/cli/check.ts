@@ -11,6 +11,7 @@ import {
 import { CradleError } from '../core/errors.js'
 import { BSI_TR_03183_2, checkBsiProfile } from '../core/readiness/profiles/bsi-tr-03183.js'
 import { buildBom } from '../core/sbom/cyclonedx.js'
+import { evaluateLicenses } from '../core/sbom/policy.js'
 import {
   describeReasons,
   describeThresholds,
@@ -22,6 +23,7 @@ import {
 import { byExploitPriority } from '../core/vulns/priority.js'
 import { severityRank } from '../core/vulns/severity.js'
 import { isLanguage, LANGUAGES } from '../report/i18n/index.js'
+import { licenseTable } from '../report/licenses.js'
 import { buildPullRequestComment } from '../report/markdown.js'
 import {
   renderProfileAnnotations,
@@ -29,6 +31,7 @@ import {
   renderProfileText,
 } from '../report/profile.js'
 import { buildSarif } from '../report/sarif.js'
+import { renderReviewTable } from '../report/table.js'
 import {
   type BaselineDiff,
   type BaselineDocument,
@@ -37,7 +40,8 @@ import {
   type Severity,
 } from '../types/index.js'
 import { TOOL_NAME, TOOL_VERSION } from '../version.generated.js'
-import { toAnnotations } from './github.js'
+import { escapeMessage, toAnnotations } from './github.js'
+import { readLicensePolicy } from './licenses.js'
 import { type PipelineOptions, runPipeline } from './pipeline.js'
 import { creatorFrom, readConfig } from './readiness.js'
 import { workspaceTarget } from './workspace-target.js'
@@ -54,6 +58,7 @@ Options:
                         whatever its severity. Article 14's 24-hour clock starts
                         on active exploitation, not on a CVSS score
   --fail-on-epss <0-1>  Also fail at or above this EPSS probability, e.g. 0.5
+  --license-policy <f>  Enforce dependency licenses, including offline
   --baseline            Accept the current findings and write them as the new
                         baseline. Exits 0.
   --no-baseline         Ignore the baseline and judge every finding as new
@@ -61,6 +66,7 @@ Options:
                         annotations, json for the gate decision and baseline diff,
                         markdown for a pull-request comment, or
                         sarif for GitHub Code Scanning and GitLab
+  --comment-file <file> Write the pull-request Markdown alongside stdout
   --artifact-name <n>   Named in the markdown output as where the full report
                         was uploaded
   --include-dev         Include development dependencies
@@ -81,7 +87,7 @@ Options:
 
 Exit codes:
   0  nothing new above the threshold
-  1  new findings above the threshold
+  1  new findings above the threshold or a license policy violation
   2  cradle could not run
 
 The difference between 1 and 2 matters: a broken tool must never read as a
@@ -117,9 +123,11 @@ export async function runCheck(
       format: { type: 'string', default: 'text' },
       'include-dev': { type: 'boolean', default: false },
       'no-cache': { type: 'boolean', default: false },
+      'license-policy': { type: 'string' },
       'from-sbom': { type: 'string' },
       'no-priority': { type: 'boolean', default: false },
       sort: { type: 'string', default: 'severity' },
+      'comment-file': { type: 'string' },
       'artifact-name': { type: 'string' },
       offline: { type: 'boolean', default: false },
       workspace: { type: 'string' },
@@ -200,6 +208,17 @@ export async function runCheck(
     )
   }
 
+  if (values.baseline && values['license-policy'] !== undefined)
+    throw new CradleError(
+      'Cannot combine --baseline with --license-policy.',
+      'Write the vulnerability baseline separately, then check the license policy.',
+    )
+  if (values.baseline && values['comment-file'] !== undefined)
+    throw new CradleError(
+      'Cannot write a PR comment with --baseline.',
+      'Write the baseline separately.',
+    )
+  const policy = await readLicensePolicy(values['license-policy'])
   const projectDir = resolve(positionals[0] ?? process.cwd())
   const outputOverride = values['output-dir']
   const rootOutputDir = resolve(projectDir, outputOverride ?? '.cradle')
@@ -308,6 +327,50 @@ export async function runCheck(
   // gradually.
   const failures = failingFindings(diff.added, thresholds)
   const failing = failures.map((failure) => failure.finding)
+  const licenses = policy && evaluateLicenses(result.graph, policy)
+  const licenseBlocked = (licenses?.counts.blocked ?? 0) > 0
+  const exitCode = licenseBlocked || failing.length ? 1 : 0
+  const vulnerabilityStatus = values.offline ? 'skipped' : failures.length ? 'failed' : 'passed'
+
+  // Generate annotations and the PR body from the same decision, even if a feed changes.
+  if (format === 'markdown' || values['comment-file'] !== undefined) {
+    let comment = `${buildPullRequestComment({
+      project: { name: result.graph.root.name, version: result.graph.root.version },
+      packageManager: result.graph.packageManager,
+      scope: result.graph.includeDev ? 'all' : 'production',
+      componentCount: result.graph.components.length,
+      offline: values.offline,
+      licenseBlocked,
+      diff,
+      suppressed: result.suppressed.length,
+      failing,
+      thresholds,
+      hasBaseline: baseline !== undefined,
+      toolName: TOOL_NAME,
+      toolVersion: TOOL_VERSION,
+      lang,
+      ...(values['artifact-name'] === undefined ? {} : { artifactName: values['artifact-name'] }),
+    })}\n`
+    if (licenses) {
+      const table = licenseTable(licenses, lang, true)
+      if (table.rows.length > 15) {
+        table.rows = table.rows.slice(0, 15)
+        table.notes.push(
+          lang === 'de'
+            ? 'Die ersten 15 Einträge sind aufgeführt.'
+            : 'Showing the first 15 entries.',
+        )
+      }
+      comment += `\n${renderReviewTable(table, 'markdown')}`
+    }
+    if (profileReport) comment += `\n${renderProfileMarkdown(profileReport)}\n`
+    if (values['comment-file'] !== undefined)
+      await writeFile(resolve(values['comment-file']), comment, 'utf8')
+    if (format === 'markdown') {
+      stdout.write(comment)
+      return exitCode
+    }
+  }
 
   if (format === 'json') {
     const report = {
@@ -318,7 +381,10 @@ export async function runCheck(
       scope: result.graph.includeDev ? 'all' : 'production',
       packageManager: result.graph.packageManager,
       componentCount: result.graph.components.length,
-      status: values.offline ? 'skipped' : failures.length ? 'failed' : 'passed',
+      status: licenseBlocked ? 'failed' : vulnerabilityStatus,
+      vulnerabilityStatus,
+      licenses,
+      notes: result.graph.notes,
       thresholds,
       hasBaseline: baseline !== undefined,
       diff: values.offline ? null : diff,
@@ -328,7 +394,7 @@ export async function runCheck(
       profile: profileReport,
     }
     stdout.write(`${JSON.stringify(report, null, 2)}\n`)
-    return failures.length > 0 ? 1 : 0
+    return exitCode
   }
 
   if (format === 'github') {
@@ -344,6 +410,14 @@ export async function runCheck(
         stdout.write(`${annotation}\n`)
       }
     }
+    for (const entry of licenses?.entries ?? []) {
+      if (entry.decision === 'allowed') continue
+      const level = entry.decision === 'blocked' ? 'error' : 'warning'
+      stdout.write(
+        `::${level} title=License policy::${escapeMessage(`${entry.name} ${entry.version} · ${entry.licenses.join(', ')} · ${entry.reasons.join(', ')}`)}\n`,
+      )
+    }
+    return exitCode
   }
 
   // SARIF is the whole output too, and it reports **every** finding rather than
@@ -360,34 +434,10 @@ export async function runCheck(
       lockfilePath: lockfileFor(result.graph.packageManager),
       offline: values.offline === true,
       unavailable: result.priorityUnavailable,
+      ...(licenses ? { licenses } : {}),
     })
     stdout.write(`${JSON.stringify(sarif, null, 2)}\n`)
-    return failing.length > 0 ? 1 : 0
-  }
-
-  // Markdown is the whole output, not an addition to it: the action pipes this
-  // straight into a pull-request comment.
-  if (format === 'markdown') {
-    stdout.write(
-      `${buildPullRequestComment({
-        project: { name: result.graph.root.name, version: result.graph.root.version },
-        packageManager: result.graph.packageManager,
-        scope: result.graph.includeDev ? 'all' : 'production',
-        componentCount: result.graph.components.length,
-        offline: values.offline,
-        diff,
-        suppressed: result.suppressed.length,
-        failing,
-        thresholds,
-        hasBaseline: baseline !== undefined,
-        toolName: TOOL_NAME,
-        toolVersion: TOOL_VERSION,
-        lang,
-        ...(values['artifact-name'] === undefined ? {} : { artifactName: values['artifact-name'] }),
-      })}\n`,
-    )
-    if (profileReport !== undefined) stdout.write(`${renderProfileMarkdown(profileReport)}\n`)
-    return failing.length > 0 ? 1 : 0
+    return exitCode
   }
 
   stdout.write(
@@ -405,11 +455,13 @@ export async function runCheck(
       scope: result.graph.includeDev ? 'all dependencies' : 'production only',
       sort,
       priorityUnavailable: result.priorityUnavailable,
+      licenseBlocked,
     }),
   )
+  if (licenses) stdout.write(renderReviewTable(licenseTable(licenses, lang, true), 'text'))
   if (profileReport !== undefined) stdout.write(renderProfileText(profileReport))
 
-  return failing.length > 0 ? 1 : 0
+  return exitCode
 }
 
 /** Where a transitive finding anchors, since it is declared in no manifest. */
@@ -472,6 +524,7 @@ interface SummaryInput {
   project: string
   scope: string
   sort: 'severity' | 'exploit'
+  licenseBlocked: boolean
   priorityUnavailable: string[]
 }
 
@@ -592,6 +645,8 @@ function summarize(input: SummaryInput): string {
           `${failure.finding.component.version}  — ${describeReasons(failure.reasons)}`,
       )
     }
+  } else if (input.licenseBlocked) {
+    lines.push('  Failing: license policy violations.')
   } else if (diff.added.length > 0) {
     lines.push(
       gateIsOff(input.thresholds)

@@ -192,6 +192,7 @@ export interface Strings {
     newSinceBaseline: (count: number) => string
     ruledOutByVex: (count: number) => string
     offline: string
+    licenseFailure: string
     noBaselineYet: string
     severity: string
     advisory: string
