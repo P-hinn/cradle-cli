@@ -1,6 +1,6 @@
 import { findManifestLine } from '../cli/github.js'
 import type { LicenseReport } from '../core/sbom/policy.js'
-import type { Finding, Severity } from '../types/index.js'
+import type { Finding, ResolveNote, Severity } from '../types/index.js'
 
 /**
  * SARIF 2.1.0, for GitHub Code Scanning and GitLab's security dashboard.
@@ -119,6 +119,7 @@ const BAND_MIDPOINT: Record<Severity, number> = {
 }
 
 export interface SarifOptions {
+  notes?: readonly ResolveNote[]
   licenses?: LicenseReport
   toolName: string
   toolVersion: string
@@ -149,6 +150,12 @@ export function buildSarif(findings: readonly Finding[], options: SarifOptions):
   )
 
   const notifications: SarifNotification[] = []
+  for (const note of options.notes ?? []) {
+    notifications.push({
+      level: 'warning',
+      message: { text: `Inventory · ${note.subject} · ${note.message}` },
+    })
+  }
   for (const entry of options.licenses?.entries ?? []) {
     if (entry.decision === 'allowed') continue
     notifications.push({

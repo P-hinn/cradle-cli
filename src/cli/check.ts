@@ -1,6 +1,6 @@
 import { existsSync } from 'node:fs'
 import { mkdir, readFile, writeFile } from 'node:fs/promises'
-import { join, resolve } from 'node:path'
+import { basename, isAbsolute, join, relative as pathRelative, resolve } from 'node:path'
 import { parseArgs } from 'node:util'
 import {
   diffAgainstBaseline,
@@ -35,6 +35,7 @@ import { renderReviewTable } from '../report/table.js'
 import {
   type BaselineDiff,
   type BaselineDocument,
+  type DependencyGraph,
   type Finding,
   SEVERITY_ORDER,
   type Severity,
@@ -339,6 +340,13 @@ export async function runCheck(
       'Choose the matching --output-dir or use --no-baseline to assess all findings.',
     )
   }
+  const scope = result.graph.includeDev ? 'all' : 'production'
+  if (baseline && !values.offline && baseline.scope !== scope) {
+    throw new CradleError(
+      `Baseline scope '${baseline.scope}' does not match the scan scope '${scope}'.`,
+      'Use matching dependency scopes, a separate --output-dir, or --no-baseline.',
+    )
+  }
   // An offline run has no evidence that accepted findings have disappeared.
   const diff = diffAgainstBaseline(result.findings, values.offline ? undefined : baseline)
   // Optional enrichment may fail without breaking a scan. An explicitly
@@ -354,8 +362,7 @@ export async function runCheck(
       'Retry when the required source is available.',
     )
   }
-  // "never" reports everything and fails on nothing, for teams adopting the gate
-  // gradually.
+  // An explicit license policy also applies when severity gating is disabled.
   const failures = failingFindings(diff.added, thresholds)
   const failing = failures.map((failure) => failure.finding)
   const licenses = policy && evaluateLicenses(result.graph, policy)
@@ -367,8 +374,12 @@ export async function runCheck(
   if (format === 'markdown' || values['comment-file'] !== undefined) {
     let comment = `${buildPullRequestComment({
       project: { name: result.graph.root.name, version: result.graph.root.version },
-      packageManager: result.graph.packageManager,
-      scope: result.graph.includeDev ? 'all' : 'production',
+      packageManager: result.graph.source
+        ? lang === 'de'
+          ? 'Importierte SBOM'
+          : 'Supplied SBOM'
+        : result.graph.packageManager,
+      scope,
       componentCount: result.graph.components.length,
       offline: values.offline,
       licenseBlocked,
@@ -414,8 +425,9 @@ export async function runCheck(
       timestamp: now.toISOString(),
       tool: { name: TOOL_NAME, version: TOOL_VERSION },
       project: { name: result.graph.root.name, version: result.graph.root.version },
-      scope: result.graph.includeDev ? 'all' : 'production',
+      scope,
       packageManager: result.graph.packageManager,
+      source: result.graph.source?.kind ?? 'lockfile',
       componentCount: result.graph.components.length,
       status: licenseBlocked ? 'failed' : vulnerabilityStatus,
       vulnerabilityStatus,
@@ -439,18 +451,10 @@ export async function runCheck(
         `::warning title=Inventory::${escapeMessage(`${note.subject} · ${note.message}`)}\n`,
       )
     if (values.offline) stdout.write('::warning::Vulnerability check skipped (--offline).\n')
-    const manifest = result.graph.source ? undefined : await readManifest(result.graph.projectDir)
-    for (const annotation of toAnnotations(failing, {
-      ...(manifest === undefined
-        ? {}
-        : {
-            manifest,
-            manifestPath: relative(
-              join(result.graph.projectDir, 'package.json'),
-              projectDir,
-            ).replaceAll('\\', '/'),
-          }),
-    })) {
+    for (const annotation of toAnnotations(
+      failing,
+      await manifestOptions(result.graph, projectDir),
+    )) {
       stdout.write(`${annotation}\n`)
     }
     if (profileReport !== undefined) {
@@ -474,20 +478,18 @@ export async function runCheck(
   // the build. Feeding it only the new ones would make a dismissed finding
   // disappear from the dashboard rather than stay dismissed.
   if (format === 'sarif') {
-    const manifest = result.graph.source ? undefined : await readManifest(result.graph.projectDir)
     const sarif = buildSarif([...result.findings, ...result.suppressed], {
       toolName: TOOL_NAME,
       toolVersion: TOOL_VERSION,
-      ...(manifest === undefined
-        ? {}
-        : {
-            manifest,
-            manifestPath: relative(
-              join(result.graph.projectDir, 'package.json'),
-              projectDir,
-            ).replaceAll('\\', '/'),
-          }),
-      lockfilePath: lockfileFor(result.graph.packageManager),
+      ...(await manifestOptions(result.graph, projectDir)),
+      lockfilePath: result.graph.source
+        ? relative(result.graph.source.path, projectDir, true)
+            .replaceAll('\\', '/')
+            .split('/')
+            .map(encodeURIComponent)
+            .join('/')
+        : lockfileFor(result.graph.packageManager),
+      notes: result.graph.notes,
       offline: values.offline === true,
       unavailable: result.priorityUnavailable,
       ...(licenses ? { licenses } : {}),
@@ -557,16 +559,26 @@ async function loadBaseline(path: string): Promise<BaselineDocument | undefined>
   return parseBaseline(await readFile(path, 'utf8'), path)
 }
 
-async function readManifest(projectDir: string): Promise<string | undefined> {
+async function manifestOptions(graph: DependencyGraph, projectDir: string) {
+  if (graph.source) return {}
+  const path = join(graph.projectDir, 'package.json')
   try {
-    return await readFile(join(projectDir, 'package.json'), 'utf8')
+    return {
+      manifest: await readFile(path, 'utf8'),
+      manifestPath: relative(path, projectDir).replaceAll('\\', '/'),
+    }
   } catch {
-    return undefined
+    return {}
   }
 }
 
-function relative(path: string, projectDir: string): string {
-  return path.startsWith(projectDir) ? path.slice(projectDir.length + 1) : path
+function relative(path: string, projectDir: string, hideExternal = false): string {
+  const local = pathRelative(projectDir, path)
+  return isAbsolute(local) || local === '..' || local.startsWith('../') || local.startsWith('..\\')
+    ? hideExternal
+      ? basename(path)
+      : path
+    : local
 }
 
 interface SummaryInput {

@@ -121,6 +121,12 @@ export function parseBaseline(raw: string, source: string): BaselineDocument {
       'Use a schema version 1 baseline.',
     )
   }
+  if (document.scope !== undefined && document.scope !== 'production' && document.scope !== 'all') {
+    throw new CradleError(
+      `${source} has an invalid scope`,
+      'Use a production or all-dependencies baseline.',
+    )
+  }
   if (document.project !== undefined && typeof document.project?.name !== 'string') {
     throw new CradleError(
       `${source} has an invalid project name`,

@@ -1,5 +1,5 @@
 import semver from 'semver'
-import type { DependencyGraph, Finding, Severity } from '../../types/index.js'
+import type { DependencyGraph, Finding, ResolveNote, Severity } from '../../types/index.js'
 import { publishedTargets } from '../readiness/registry.js'
 import type { RootManifest } from '../resolve/graph.js'
 import { type ChangeKind, versionChange } from '../sbom/diff.js'
@@ -37,6 +37,7 @@ export interface UpgradePlan {
   project: { name: string; version: string }
   packageManager: DependencyGraph['packageManager']
   steps: UpgradeStep[]
+  notes: readonly ResolveNote[]
   priorityUnavailable: readonly string[]
 }
 
@@ -211,6 +212,7 @@ export async function planUpgrades(
     project: { name: graph.root.name, version: graph.root.version },
     packageManager: graph.packageManager,
     steps,
+    notes: graph.notes,
     priorityUnavailable: options.priorityUnavailable ?? [],
   }
 }

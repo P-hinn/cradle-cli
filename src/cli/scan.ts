@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto'
-import { mkdir, writeFile } from 'node:fs/promises'
+import { mkdir, stat, writeFile } from 'node:fs/promises'
 import { join, resolve } from 'node:path'
 import { parseArgs } from 'node:util'
 import { CradleError } from '../core/errors.js'
@@ -185,6 +185,28 @@ export async function runScan(
       'Cannot compare all workspaces to one SBOM.',
       'Use --workspace <name> with --compare.',
     )
+  // A conversion must not replace the only copy of a supplier's document.
+  // --compare is different: refreshing a previous local scan is intentional.
+  if (values['from-sbom'] !== undefined) {
+    const input = resolve(values['from-sbom'])
+    const files = ['report.html', 'findings.json']
+    if (sbomFormats.has('cyclonedx')) files.push('sbom.cdx.json')
+    if (sbomFormats.has('spdx')) files.push('sbom.spdx.json')
+    if (vexFormats.has('csaf')) files.push('vex.csaf.json')
+    if (policy) files.push('licenses.json')
+    if (values.plan) files.push('plan.json')
+    if (values.compare !== undefined) files.push('diff.json')
+    const source = await stat(input).catch(() => undefined)
+    if (source)
+      for (const file of files) {
+        const target = await stat(join(outputDir, file)).catch(() => undefined)
+        if (target && source.dev === target.dev && source.ino === target.ino)
+          throw new CradleError(
+            `Scan would overwrite the supplied SBOM at ${input}.`,
+            'Use a separate --output-dir to preserve the input document.',
+          )
+      }
+  }
   // Read the previous scan before writing anything, even when it lives in the same directory.
   const previous =
     values.compare === undefined

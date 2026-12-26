@@ -63,6 +63,56 @@ describe('reliable gate decisions', () => {
     expect((await cli(other)).code).toBe(2)
     expect((await cli([...other, '--no-baseline'])).code).toBe(0)
   })
+  it('keeps production and development baselines separate', async () => {
+    const args = ['check', project, '--output-dir', await scratch()]
+    expect((await cli([...args, '--include-dev', '--baseline'])).code).toBe(0)
+    const result = await cli(args)
+    expect(result.code).toBe(2)
+    expect(result.err).toContain('Baseline scope')
+    expect((await cli([...args, '--include-dev'])).code).toBe(0)
+    expect((await cli([...args, '--no-baseline'])).code).toBe(1)
+  })
+  it('does not overwrite a supplier file while re-scanning it', async () => {
+    const dir = await scratch()
+    const file = join(dir, 'sbom.cdx.json')
+    const data = JSON.stringify({
+      bomFormat: 'CycloneDX',
+      metadata: { component: { name: 'example' } },
+      components: [],
+    })
+    await writeFile(file, data)
+    const args = ['scan', dir, '--from-sbom', file, '--output-dir', dir]
+    const refused = await cli(args)
+    expect(refused.code).toBe(2)
+    expect(refused.err).toContain('--output-dir')
+    expect(refused.calls).toEqual([])
+    expect((await cli([...args, '--offline', '--sbom-format', 'spdx'])).code).toBe(0)
+    expect(await readFile(file, 'utf8')).toBe(data)
+  })
+  it('anchors SARIF to the supplied document and flags missing packages in plan and SARIF', async () => {
+    const dir = await scratch()
+    const file = join(dir, 'supplier release.json')
+    await writeFile(
+      file,
+      JSON.stringify({
+        bomFormat: 'CycloneDX',
+        metadata: { component: { name: 'demo' } },
+        components: [{ name: 'minimist', purl: 'pkg:npm/minimist@1.2.0' }, { name: 'mystery' }],
+      }),
+    )
+    const args = [dir, '--from-sbom', file]
+    const result = await cli(['check', ...args, '--format', 'sarif'])
+    expect(result.code).toBe(1)
+    const [run] = JSON.parse(result.out).runs
+    expect(run.results[0].locations[0].physicalLocation.artifactLocation.uri).toBe(
+      'supplier%20release.json',
+    )
+    expect(run.invocations[0].toolExecutionNotifications[0].message.text).toContain('mystery')
+    expect((await cli(['plan', ...args])).out).toContain('mystery')
+    const plan = JSON.parse((await cli(['plan', ...args, '--format', 'json'])).out)
+    expect(plan.notes[0].kind).toBe('unidentified-component')
+  })
+
   it('protects the baseline when the strict inventory check has omissions', async () => {
     const dir = await scratch()
     const path = join(dir, 'product.json')

@@ -25,7 +25,10 @@ export function planTable(plan: UpgradePlan, lang: Language = 'en'): ReviewTable
         'review-registry': 'Check npm availability or deprecation',
       }
   const commands = plan.steps.filter((step) => step.command).length
-  const notes = [...plan.priorityUnavailable]
+  const notes = [
+    ...plan.priorityUnavailable,
+    ...plan.notes.map((note) => `${note.subject} · ${t.notes.label[note.kind]}`),
+  ]
   if (commands)
     notes.push(
       de
