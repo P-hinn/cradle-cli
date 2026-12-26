@@ -43,6 +43,9 @@ inputs:
   offline:
     description: Skip the vulnerability lookup and produce the SBOM only.
     default: 'false'
+  require-complete:
+    description: Stop if the dependency inventory has resolution notes.
+    default: 'false'
   no-baseline:
     description: Ignore .cradle/baseline.json and treat every finding as new.
     default: 'false'
@@ -117,6 +120,7 @@ runs:
         CRADLE_COMMENT: ${{ inputs.comment-on-pr == 'true' && github.event_name == 'pull_request' }}
         CRADLE_INCLUDE_DEV: ${{ inputs.include-dev }}
         CRADLE_OFFLINE: ${{ inputs.offline }}
+        CRADLE_REQUIRE_COMPLETE: ${{ inputs.require-complete }}
         CRADLE_NO_BASELINE: ${{ inputs.no-baseline }}
         CRADLE_ARTIFACT_NAME: ${{ inputs.artifact-name }}
         CRADLE_UPLOAD: ${{ inputs.upload-artifact }}
@@ -130,6 +134,7 @@ runs:
         if [ "$CRADLE_LANG" != "en" ]; then args+=("--lang" "$CRADLE_LANG"); fi
         if [ "$CRADLE_INCLUDE_DEV" = "true" ]; then args+=("--include-dev"); fi
         if [ "$CRADLE_OFFLINE" = "true" ]; then args+=("--offline"); fi
+        if [ "$CRADLE_REQUIRE_COMPLETE" = "true" ]; then args+=("--require-complete"); fi
         if [ "$CRADLE_NO_BASELINE" = "true" ]; then args+=("--no-baseline"); fi
 
         if [ "$CRADLE_KEV" = "true" ]; then args+=("--fail-on-kev"); fi

@@ -70,3 +70,14 @@ describe('FileCache', () => {
     await expect(cache.get('k')).resolves.toBeUndefined()
   })
 })
+
+it('caches full EPSS batches and keeps punctuation-distinct keys apart', async () => {
+  const cache = new FileCache(await temp())
+  const batch = Array.from({ length: 100 }, (_, i) => `CVE-2026-${i}`).join(',')
+  await cache.set(batch, 'batch')
+  await cache.set('id?x', 'one')
+  await cache.set('id:x', 'two')
+  expect(await cache.get(batch)).toBe('batch')
+  expect(await cache.get('id?x')).toBe('one')
+  expect(await cache.get('id:x')).toBe('two')
+})

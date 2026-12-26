@@ -190,3 +190,32 @@ describe('exploit ordering', () => {
     expect(sorted([unknown, scored])).toEqual(['scored', 'unknown'])
   })
 })
+
+describe('signal quality', () => {
+  it('combines the highest EPSS and earliest KEV date across aliases', () => {
+    const result = withExploitSignals(
+      finding({ aliases: ['a', 'b', 'c'] }),
+      new Map([
+        ['a', { epss: 0.01, knownExploited: true, knownExploitedSince: '2026-04-01' }],
+        ['b', { epss: 0.76, epssPercentile: 0.94 }],
+        ['c', { epss: 0.3, knownExploited: true, knownExploitedSince: '2025-03-01' }],
+      ]),
+    )
+    expect(result.exploit).toEqual({
+      epss: 0.76,
+      epssPercentile: 0.94,
+      knownExploited: true,
+      knownExploitedSince: '2025-03-01',
+    })
+  })
+  it('keeps malformed data out of the cache and reports the failure', async () => {
+    const { input } = options()
+    const result = await fetchExploitSignals([finding()], {
+      ...input,
+      fetch: async () => Response.json({ data: [{ cve: 'CVE-2021-44906', epss: '1.4' }] }),
+    })
+    expect(result.unavailable).toHaveLength(2)
+    expect(input.cache.size).toBe(0)
+    expect((await fetchExploitSignals([finding()], input)).unavailable).toEqual([])
+  })
+})

@@ -156,3 +156,24 @@ describe('parseBaseline', () => {
     expect(message).toContain('entry 2')
   })
 })
+
+describe('baseline integrity', () => {
+  it('uses the highest accepted severity regardless of duplicate order', () => {
+    const doc = baseline(finding('lib', '1', 'id', 'low'), finding('lib', '2', 'id', 'high'))
+    expect(doc.entries).toHaveLength(1)
+    expect(doc.entries[0]?.severity).toBe('high')
+  })
+  it.each([
+    { entries: [null] },
+    { entries: [{ id: 'a', package: 'b', severity: 'typo' }] },
+    { entries: [], schemaVersion: 2 },
+    {
+      entries: [
+        { id: 'a', package: 'b' },
+        { id: 'a', package: 'b' },
+      ],
+    },
+  ])('rejects ambiguous or unsupported data %j', (doc) => {
+    expect(() => parseBaseline(JSON.stringify(doc), 'baseline.json')).toThrow(CradleError)
+  })
+})

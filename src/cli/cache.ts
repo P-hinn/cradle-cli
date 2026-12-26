@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto'
 import { existsSync } from 'node:fs'
 import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import { homedir, tmpdir } from 'node:os'
@@ -50,9 +51,9 @@ export class FileCache implements VulnCache {
   }
 
   private pathFor(key: string): string {
-    // Keys look like `osv/v1/GHSA-x@2026-01-01T00:00:00Z`; keep the shape but
-    // strip anything that would escape the directory or upset a filesystem.
-    const safe = key.replace(/[^a-zA-Z0-9._/@-]/g, '_').replace(/\.\.+/g, '_')
-    return join(this.root, `${safe}.json`)
+    // A single EPSS batch can exceed filesystem name limits. A fixed length
+    // also avoids collisions from replacing punctuation in arbitrary keys.
+    const digest = createHash('sha256').update(key).digest('hex')
+    return join(this.root, digest.slice(0, 2), `${digest}.json`)
   }
 }

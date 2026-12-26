@@ -20,7 +20,7 @@ import {
   type GateThresholds,
   gateIsOff,
 } from '../core/vulns/gate.js'
-import { byExploitPriority } from '../core/vulns/priority.js'
+import { byExploitPriority, cvesOf, EPSS_SOURCE, KEV_SOURCE } from '../core/vulns/priority.js'
 import { severityRank } from '../core/vulns/severity.js'
 import { isLanguage, LANGUAGES } from '../report/i18n/index.js'
 import { licenseTable } from '../report/licenses.js'
@@ -71,6 +71,7 @@ Options:
                         was uploaded
   --include-dev         Include development dependencies
   --offline             Skip vulnerability checks and leave the baseline intact
+  --require-complete    Stop if the dependency graph has any resolution notes
   --no-cache            Do not read or write the local advisory cache
   --from-sbom <file>    Check CycloneDX or SPDX 2.3 JSON instead of a lockfile — a
                         shipped product's frozen tree, or a supplier's SBOM
@@ -122,6 +123,7 @@ export async function runCheck(
       'no-baseline': { type: 'boolean', default: false },
       format: { type: 'string', default: 'text' },
       'include-dev': { type: 'boolean', default: false },
+      'require-complete': { type: 'boolean', default: false },
       'no-cache': { type: 'boolean', default: false },
       'license-policy': { type: 'string' },
       'from-sbom': { type: 'string' },
@@ -143,6 +145,8 @@ export async function runCheck(
     return 0
   }
 
+  if (positionals.length > 1)
+    throw new CradleError('Expected one project directory.', 'Use cradle check [path] [options].')
   const lang = values.lang
   if (!isLanguage(lang)) {
     throw new CradleError(
@@ -274,6 +278,13 @@ export async function runCheck(
         })
 
   const result = { ...repo, ...target }
+  if (values['require-complete'] && result.graph.notes.length) {
+    const note = result.graph.notes[0]
+    throw new CradleError(
+      `Incomplete dependency inventory (${result.graph.notes.length} notes). ${note?.subject} · ${note?.kind}`,
+      'Run cradle scan and review the resolution notes.',
+    )
+  }
   const outputDir = target.outputDir
   const config = await readConfig(rootOutputDir)
   const creator = creatorFrom(config)
@@ -322,8 +333,27 @@ export async function runCheck(
         })
 
   const baseline = values['no-baseline'] === true ? undefined : await loadBaseline(baselinePath)
+  if (baseline?.project.name && baseline.project.name !== result.graph.root.name) {
+    throw new CradleError(
+      `Baseline for ${baseline.project.name} does not match ${result.graph.root.name}`,
+      'Choose the matching --output-dir or use --no-baseline to assess all findings.',
+    )
+  }
   // An offline run has no evidence that accepted findings have disappeared.
   const diff = diffAgainstBaseline(result.findings, values.offline ? undefined : baseline)
+  // Optional enrichment may fail without breaking a scan. An explicitly
+  // requested gate, however, must not pass when its data source is down.
+  const unavailable = result.priorityUnavailable.filter(
+    (source) =>
+      (thresholds.kev && source === KEV_SOURCE) ||
+      (thresholds.epss !== undefined && source === EPSS_SOURCE),
+  )
+  if (unavailable.length && cvesOf(diff.added).length) {
+    throw new CradleError(
+      `Cannot evaluate the requested gate. Unavailable: ${unavailable.join(', ')}.`,
+      'Retry when the required source is available.',
+    )
+  }
   // "never" reports everything and fails on nothing, for teams adopting the gate
   // gradually.
   const failures = failingFindings(diff.added, thresholds)
@@ -352,6 +382,11 @@ export async function runCheck(
       lang,
       ...(values['artifact-name'] === undefined ? {} : { artifactName: values['artifact-name'] }),
     })}\n`
+    if (result.graph.notes.length)
+      comment +=
+        lang === 'de'
+          ? `\n> ${result.graph.notes.length} Hinweise zur Paketauflösung im Scanbericht.\n`
+          : `\n> Review ${result.graph.notes.length} resolution notes in the scan report.\n`
     if (licenses) {
       const table = licenseTable(licenses, lang, true)
       if (table.rows.length > 15) {
@@ -399,10 +434,22 @@ export async function runCheck(
   }
 
   if (format === 'github') {
+    for (const note of result.graph.notes)
+      stdout.write(
+        `::warning title=Inventory::${escapeMessage(`${note.subject} · ${note.message}`)}\n`,
+      )
     if (values.offline) stdout.write('::warning::Vulnerability check skipped (--offline).\n')
-    const manifest = await readManifest(projectDir)
+    const manifest = result.graph.source ? undefined : await readManifest(result.graph.projectDir)
     for (const annotation of toAnnotations(failing, {
-      ...(manifest === undefined ? {} : { manifest, manifestPath: 'package.json' }),
+      ...(manifest === undefined
+        ? {}
+        : {
+            manifest,
+            manifestPath: relative(
+              join(result.graph.projectDir, 'package.json'),
+              projectDir,
+            ).replaceAll('\\', '/'),
+          }),
     })) {
       stdout.write(`${annotation}\n`)
     }
@@ -427,11 +474,19 @@ export async function runCheck(
   // the build. Feeding it only the new ones would make a dismissed finding
   // disappear from the dashboard rather than stay dismissed.
   if (format === 'sarif') {
-    const manifest = await readManifest(projectDir)
+    const manifest = result.graph.source ? undefined : await readManifest(result.graph.projectDir)
     const sarif = buildSarif([...result.findings, ...result.suppressed], {
       toolName: TOOL_NAME,
       toolVersion: TOOL_VERSION,
-      ...(manifest === undefined ? {} : { manifest, manifestPath: 'package.json' }),
+      ...(manifest === undefined
+        ? {}
+        : {
+            manifest,
+            manifestPath: relative(
+              join(result.graph.projectDir, 'package.json'),
+              projectDir,
+            ).replaceAll('\\', '/'),
+          }),
       lockfilePath: lockfileFor(result.graph.packageManager),
       offline: values.offline === true,
       unavailable: result.priorityUnavailable,
@@ -459,6 +514,8 @@ export async function runCheck(
       licenseBlocked,
     }),
   )
+  if (result.graph.notes.length)
+    stdout.write(`  ! Review ${result.graph.notes.length} resolution notes in the scan report.\n`)
   if (licenses) stdout.write(renderReviewTable(licenseTable(licenses, lang, true), 'text'))
   if (profileReport !== undefined) stdout.write(renderProfileText(profileReport))
 
@@ -486,7 +543,7 @@ function parseThreshold(value: string | undefined): Severity | 'never' {
 /** EPSS is a probability, so the flag takes one: 0.5, not 50. */
 function parseEpss(value: string): number {
   const parsed = Number(value)
-  if (!Number.isFinite(parsed) || parsed < 0 || parsed > 1) {
+  if (!value.trim() || !Number.isFinite(parsed) || parsed < 0 || parsed > 1) {
     throw new CradleError(
       `--fail-on-epss expects a probability between 0 and 1, got '${value}'`,
       'EPSS is the chance of exploitation in the next 30 days. Half of that is 0.5.',

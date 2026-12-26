@@ -25,6 +25,8 @@ import type { VulnCache } from './cache.js'
  * as absent rather than as zero: "no data" and "no risk" are different answers.
  */
 
+export const EPSS_SOURCE = 'EPSS (api.first.org)'
+export const KEV_SOURCE = 'CISA KEV (cisa.gov)'
 export const EPSS_ENDPOINT = 'https://api.first.org/data/v1/epss'
 export const KEV_ENDPOINT =
   'https://www.cisa.gov/sites/default/files/feeds/known_exploited_vulnerabilities.json'
@@ -79,14 +81,13 @@ export async function fetchExploitSignals(
   const byCve = new Map<string, ExploitSignals>()
   const unavailable: string[] = []
 
-  const epss = await fetchEpss(cves, options)
-  if (epss === undefined) unavailable.push('EPSS (api.first.org)')
+  const [epss, kev] = await Promise.all([fetchEpss(cves, options), fetchKev(options)])
+  if (epss === undefined) unavailable.push(EPSS_SOURCE)
   else {
     for (const [cve, signal] of epss) byCve.set(cve, { ...byCve.get(cve), ...signal })
   }
 
-  const kev = await fetchKev(options)
-  if (kev === undefined) unavailable.push('CISA KEV (cisa.gov)')
+  if (kev === undefined) unavailable.push(KEV_SOURCE)
   else {
     for (const cve of cves) {
       const added = kev.get(cve)
@@ -120,11 +121,26 @@ export function withExploitSignals(
   finding: Finding,
   byCve: ReadonlyMap<string, ExploitSignals>,
 ): Finding {
+  // The maximum probability and earliest known exploitation may belong
+  // to different CVE aliases. Keep percentile and date with the chosen score.
+  let highest: ExploitSignals | undefined
+  let exploited = false
+  let since: string | undefined
   for (const id of [finding.id, ...finding.aliases]) {
-    const signals = byCve.get(id)
-    if (signals !== undefined) return { ...finding, exploit: signals }
+    const signal = byCve.get(id)
+    if (!signal) continue
+    if (!highest || (signal.epss ?? -1) > (highest.epss ?? -1)) highest = signal
+    if (signal.knownExploited) {
+      exploited = true
+      const date = signal.knownExploitedSince
+      if (date && (!since || date < since)) since = date
+    }
   }
-  return finding
+  if (!highest) return finding
+  const exploit = { ...highest }
+  if (exploited) exploit.knownExploited = true
+  if (since) exploit.knownExploitedSince = since
+  return { ...finding, exploit }
 }
 
 /**
@@ -169,26 +185,29 @@ async function fetchEpss(
     const cached = await options.cache.get(key)
 
     let body: EpssResponse | undefined
+    let downloaded: string | undefined
     if (cached !== undefined) {
       body = safeParse<EpssResponse>(cached)
     } else {
       const raw = await get(`${EPSS_ENDPOINT}?cve=${batch.join(',')}`, options)
       if (raw === undefined) return undefined
       body = safeParse<EpssResponse>(raw)
-      if (body !== undefined) await options.cache.set(key, raw)
+      downloaded = raw
     }
-    if (body === undefined) return undefined
-
-    for (const entry of body.data ?? []) {
-      if (typeof entry.cve !== 'string') continue
-      const signals: ExploitSignals = {}
-      const epss = Number.parseFloat(entry.epss ?? '')
-      const percentile = Number.parseFloat(entry.percentile ?? '')
-      if (Number.isFinite(epss)) signals.epss = epss
-      if (Number.isFinite(percentile)) signals.epssPercentile = percentile
+    if (!Array.isArray(body?.data)) return undefined
+    for (const entry of body.data) {
+      if (typeof entry?.cve !== 'string' || typeof entry.epss !== 'string' || !entry.epss.trim())
+        return undefined
+      const epss = Number(entry.epss)
+      if (!Number.isFinite(epss) || epss < 0 || epss > 1) return undefined
+      const signals: ExploitSignals = { epss }
+      const percentile = Number(entry.percentile)
+      if (Number.isFinite(percentile) && percentile >= 0 && percentile <= 1)
+        signals.epssPercentile = percentile
       if (typeof entry.date === 'string') signals.epssDate = entry.date
-      if (Object.keys(signals).length > 0) result.set(entry.cve, signals)
+      result.set(entry.cve, signals)
     }
+    if (downloaded !== undefined) await options.cache.set(key, downloaded)
   }
   return result
 }
@@ -216,17 +235,24 @@ async function fetchKev(options: PriorityOptions): Promise<Map<string, string> |
   const cached = await options.cache.get(key)
   if (cached !== undefined) {
     const stored = safeParse<Record<string, string>>(cached)
-    if (stored !== undefined) return new Map(Object.entries(stored))
+    if (
+      stored &&
+      typeof stored === 'object' &&
+      !Array.isArray(stored) &&
+      Object.keys(stored).length > 0 &&
+      Object.values(stored).every((date) => typeof date === 'string')
+    )
+      return new Map(Object.entries(stored))
   }
 
   const raw = await get(KEV_ENDPOINT, options)
   if (raw === undefined) return undefined
   const body = safeParse<KevResponse>(raw)
-  if (body === undefined) return undefined
+  if (!Array.isArray(body?.vulnerabilities) || !body.vulnerabilities.length) return undefined
 
   const map = new Map<string, string>()
-  for (const entry of body.vulnerabilities ?? []) {
-    if (typeof entry.cveID !== 'string') continue
+  for (const entry of body.vulnerabilities) {
+    if (typeof entry?.cveID !== 'string' || !entry.cveID) return undefined
     map.set(entry.cveID, typeof entry.dateAdded === 'string' ? entry.dateAdded : '')
   }
   await options.cache.set(key, JSON.stringify(Object.fromEntries(map)))
@@ -248,6 +274,7 @@ async function fetchKev(options: PriorityOptions): Promise<Map<string, string> |
 async function get(url: string, options: PriorityOptions): Promise<string | undefined> {
   try {
     const response = await options.fetch(url, {
+      signal: AbortSignal.timeout(10000),
       headers: {
         accept: 'application/json',
         ...(options.userAgent === undefined ? {} : { 'user-agent': options.userAgent }),

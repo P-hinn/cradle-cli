@@ -125,6 +125,8 @@ export async function runScan(
     return 0
   }
 
+  if (positionals.length > 1)
+    throw new CradleError('Expected one project directory.', 'Use cradle scan [path] [options].')
   const lang = values.lang
   if (!isLanguage(lang)) {
     throw new CradleError(
@@ -186,7 +188,9 @@ export async function runScan(
   const offline = values.offline === true
   if (offline && values.plan)
     throw new CradleError('--plan requires an online lookup.', 'Remove --offline or --plan.')
-  const now = dependencies.now ?? (() => new Date())
+  const now = dependencies.now?.() ?? new Date()
+  const timestamp = parseTimestamp(values.timestamp) ?? now.toISOString()
+  const fixedSerial = parseSerialNumber(values['serial-number'])
 
   // Shared with `check`, so a green gate and a clean report can never disagree
   // about what a finding is.
@@ -207,7 +211,7 @@ export async function runScan(
     offline,
     useCache: values['no-cache'] !== true,
     noPriority: values['no-priority'],
-    now: now(),
+    now,
     ...(values['from-sbom'] === undefined ? {} : { fromSbom: resolve(values['from-sbom']) }),
     ...(dependencies.fetch === undefined ? {} : { fetch: dependencies.fetch }),
     ...(dependencies.cache === undefined ? {} : { cache: dependencies.cache }),
@@ -220,8 +224,6 @@ export async function runScan(
   // not of a workspace package.
   const rootConfig = await readConfig(outputDir)
   const creator = creatorFrom(rootConfig)
-  const timestamp = parseTimestamp(values.timestamp) ?? now().toISOString()
-  const fixedSerial = parseSerialNumber(values['serial-number'])
 
   // One pipeline run, however many reports come out of it. Slicing the finished
   // graph rather than resolving each package on its own is what keeps a
@@ -250,7 +252,7 @@ export async function runScan(
               signals,
               osvByPackage,
               offline,
-              now: now(),
+              now,
             }),
           ),
         )
@@ -370,7 +372,7 @@ export async function runScan(
       graph: target.graph,
       findings: target.findings,
       suppressed: target.suppressed,
-      now: now(),
+      now,
       offline,
       ...(dependencies.fetch === undefined ? {} : { fetch: dependencies.fetch }),
       ...(dependencies.cache === undefined ? {} : { cache: dependencies.cache }),
@@ -422,7 +424,7 @@ export async function runScan(
         readiness,
         planned: plan !== undefined,
         unusedStatements: target.unmatchedStatements.length,
-        expiringSoon: expiringSoon(target.vex, now()),
+        expiringSoon: expiringSoon(target.vex, now),
         specVersion,
         offline,
         cacheHits,
@@ -463,7 +465,11 @@ function namesToScan(graph: DependencyGraph, workspace: string): string[] {
 function parseTimestamp(value: string | undefined): string | undefined {
   if (value === undefined) return undefined
   const parsed = new Date(value)
-  if (Number.isNaN(parsed.getTime())) {
+  if (
+    !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2})$/i.test(value) ||
+    Number.isNaN(parsed.getTime()) ||
+    new Date(`${value.slice(0, 10)}T00:00:00Z`).toISOString().slice(0, 10) !== value.slice(0, 10)
+  ) {
     throw new CradleError(
       `--timestamp '${value}' is not a valid ISO 8601 timestamp`,
       'Pass something like 2026-09-26T12:00:00Z. Omit it to stamp the current time.',
