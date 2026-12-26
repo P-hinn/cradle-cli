@@ -1,0 +1,11 @@
+{
+  "name": "@acme/app",
+  "version": "2.0.0",
+  "license": "Apache-2.0",
+  "dependencies": {
+    "@acme/shared": "workspace:^"
+  },
+  "devDependencies": {
+    "minimist": "1.2.0"
+  }
+}

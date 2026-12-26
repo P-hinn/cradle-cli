@@ -3,9 +3,9 @@ import { join } from 'node:path'
 import { parse as parseYaml } from 'yaml'
 import type { DependencyGraph, ResolveNote } from '../../types/index.js'
 import { CradleError } from '../errors.js'
-import { buildGraph, type RawPackage, type RootManifest } from './graph.js'
+import { buildGraph, type RawPackage } from './graph.js'
 import { pnpmCandidates, readLicensesFromDisk } from './licenses.js'
-import { readManifest } from './manifest.js'
+import { readManifest, readMemberManifest } from './manifest.js'
 
 /** One entry under an importer's dependencies block. */
 interface ImporterEntry {
@@ -160,7 +160,15 @@ export async function resolvePnpm(options: ResolvePnpmOptions): Promise<Dependen
   for (const importerPath of Object.keys(lock.importers ?? {})) {
     if (importerPath === '.') continue
     const workspace = await readWorkspacePackage(options.projectDir, importerPath)
-    if (workspace === undefined) continue
+    if (workspace === undefined) {
+      notes.push({
+        kind: 'unresolved-dependency',
+        subject: importerPath,
+        message: `No workspace manifest was found in ${importerPath}.`,
+        hint: 'Include the member package.json alongside pnpm-lock.yaml.',
+      })
+      continue
+    }
     packages.set(workspace.key, workspace)
     workspacesByPath.set(normalizeImporterPath(importerPath), workspace)
   }
@@ -361,15 +369,8 @@ async function readWorkspacePackage(
   projectDir: string,
   path: string,
 ): Promise<RawPackage | undefined> {
-  let manifest: RootManifest
-  try {
-    manifest = JSON.parse(
-      await readFile(join(projectDir, path, 'package.json'), 'utf8'),
-    ) as RootManifest
-  } catch {
-    return undefined
-  }
-  if (manifest.name === undefined || manifest.name === '') return undefined
+  const manifest = await readMemberManifest(projectDir, path)
+  if (!manifest?.name) return undefined
 
   const version = manifest.version ?? '0.0.0'
   const pkg: RawPackage = {

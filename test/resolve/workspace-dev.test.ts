@@ -1,4 +1,4 @@
-import { cp, readFile, writeFile } from 'node:fs/promises'
+import { cp, readFile, rm, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
@@ -10,6 +10,7 @@ import {
   readSbom,
   resolveNpm,
   resolvePnpm,
+  resolveYarn,
   sliceWorkspace,
 } from '../../src/index.js'
 import { cli, scratch } from '../support/cli.js'
@@ -105,5 +106,75 @@ describe('workspace dependency scope', () => {
         true,
       )
     }
+  })
+})
+
+describe.each(['yarn-classic', 'yarn-berry'] as const)('%s workspace inventory', (manager) => {
+  const projectDir = fixture(`${manager}-workspaces`)
+  it('uses the genuine member version and never leaks a sibling’s development tools', async () => {
+    const production = await resolveYarn(manager, { projectDir, includeDev: false })
+    expect(production.notes).toEqual([])
+    expect(names(production)).toEqual(['@acme/app', '@acme/shared', 'debug', 'ms'])
+    const graph = await resolveYarn(manager, { projectDir, includeDev: true })
+    expect(graph.notes).toEqual([])
+    expect(names(graph)).toEqual([
+      '@acme/app',
+      '@acme/shared',
+      'debug',
+      'is-number',
+      'minimist',
+      'ms',
+    ])
+    for (const input of [graph, ...roundTrip(graph)]) {
+      const app = sliceWorkspace(input, '@acme/app')
+      expect(app.root.version).toBe('2.0.0')
+      expect(names(app)).toEqual(['@acme/shared', 'debug', 'minimist', 'ms'])
+      expect(app.components.find((pkg) => pkg.name === '@acme/shared')).toMatchObject({
+        version: '1.3.0',
+        licenses: [{ kind: 'id', id: 'MIT' }],
+        direct: true,
+      })
+      expect(app.components.find((pkg) => pkg.name === 'minimist')?.dev).toBe(true)
+      expect(app.components.find((pkg) => pkg.name === 'debug')?.direct).toBe(false)
+    }
+  })
+  it('gates only the workspace that uses the affected dependency', async () => {
+    const args = ['check', projectDir, '--include-dev', '--workspace']
+    expect((await cli([...args, '@acme/app'])).code).toBe(1)
+    expect((await cli([...args, '@acme/shared'])).code).toBe(0)
+    expect((await cli(['check', projectDir, '--workspace', '@acme/app'])).code).toBe(0)
+  })
+  it('reports an unresolved workspace dependency if the manifest is missing', async () => {
+    const dir = await scratch()
+    await cp(projectDir, dir, { recursive: true })
+    await rm(join(dir, 'packages/shared/package.json'))
+    const graph = await resolveYarn(manager, { projectDir: dir, includeDev: false })
+    expect(graph.notes).toContainEqual(
+      expect.objectContaining({ kind: 'unresolved-dependency', subject: '@acme/shared' }),
+    )
+    expect((await cli(['check', dir, '--offline', '--require-complete'])).code).toBe(2)
+  })
+})
+describe('Yarn Classic member selection', () => {
+  it('supports object patterns, excludes members and keeps incompatible ranges on the registry', async () => {
+    const dir = await scratch()
+    await cp(fixture('yarn-classic-workspaces'), dir, { recursive: true })
+    const root = join(dir, 'package.json')
+    const manifest = JSON.parse(await readFile(root, 'utf8'))
+    manifest.workspaces = { packages: ['packages/*', '!packages/app'] }
+    await writeFile(root, JSON.stringify(manifest))
+    const path = join(dir, 'packages/app/package.json')
+    await writeFile(path, JSON.stringify({ name: 'debug', version: '1.2.0', license: 'MIT' }))
+    const filtered = await resolveYarn('yarn-classic', { projectDir: dir, includeDev: false })
+    expect(filtered.workspaces).toEqual(['@acme/shared'])
+    manifest.workspaces = { packages: ['packages/*'] }
+    await writeFile(root, JSON.stringify(manifest))
+    const all = await resolveYarn('yarn-classic', { projectDir: dir, includeDev: false })
+    expect(all.workspaces).toEqual(['@acme/shared', 'debug'])
+    const shared = sliceWorkspace(all, '@acme/shared')
+    expect(shared.components.find((pkg) => pkg.name === 'debug')).toMatchObject({
+      version: '4.3.7',
+      workspace: false,
+    })
   })
 })

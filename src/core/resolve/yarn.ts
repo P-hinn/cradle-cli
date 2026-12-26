@@ -1,11 +1,13 @@
 import { readFile } from 'node:fs/promises'
 import { join } from 'node:path'
+import semver from 'semver'
 import { parse as parseYaml } from 'yaml'
 import type { DependencyGraph, PackageManager, ResolveNote } from '../../types/index.js'
 import { CradleError } from '../errors.js'
 import { buildGraph, type RawPackage, type RootManifest } from './graph.js'
 import { hoistedCandidates, readLicensesFromDisk } from './licenses.js'
 import { readManifest } from './manifest.js'
+import { yarnWorkspaces } from './yarn-workspaces.js'
 
 /**
  * One resolved entry, keyed by every `name@range` descriptor that resolves to it.
@@ -72,13 +74,25 @@ export async function resolveYarn(
     for (const descriptor of entry.descriptors) byDescriptor.set(descriptor, entry)
   }
 
-  const resolve = (name: string, range: string): string | undefined => {
+  const notes: ResolveNote[] = []
+  const members = await yarnWorkspaces(options.projectDir, manager, manifest, entries, notes)
+  const resolve = (name: string, range: string, declared = false): string | undefined => {
     const entry = byDescriptor.get(`${name}@${range}`)
+    const local = members.get(name)
+    if (entry?.workspace) return local?.pkg.key
+    if (
+      declared &&
+      manager === 'yarn-classic' &&
+      local &&
+      semver.satisfies(local.pkg.version, range)
+    ) {
+      return local.pkg.key
+    }
     return entry === undefined ? undefined : `${entry.name}@${entry.version}`
   }
 
-  const notes: ResolveNote[] = []
   const packages = new Map<string, RawPackage>()
+  for (const { pkg } of members.values()) packages.set(pkg.key, pkg)
   for (const entry of entries) {
     if (entry.workspace === true) continue
     const key = `${entry.name}@${entry.version}`
@@ -198,24 +212,23 @@ export async function resolveYarn(
   const rootDev = new Map<string, string>()
   const optionalNames = new Set(Object.keys(manifest.optionalDependencies ?? {}))
 
-  const linkRoot = (
+  function linkManifest(
     ranges: Record<string, string> | undefined,
     into: Map<string, string>,
-  ): void => {
+    owner?: RawPackage,
+  ): void {
     for (const [name, range] of Object.entries(ranges ?? {})) {
-      const key = resolve(name, range)
+      const key = resolve(name, range, true)
       if (key !== undefined && packages.has(key)) {
         into.set(name, key)
         continue
       }
-      // An unmet optional dependency is the normal case; anything else declared
-      // but unresolvable is missing from the SBOM and from the lookup, and used
-      // to vanish without a word.
-      if (optionalNames.has(name)) continue
+      if ((owner?.optional ?? optionalNames).has(name)) continue
+      const file = owner ? `${owner.location}/package.json` : 'package.json'
       notes.push({
         kind: 'unresolved-dependency',
         subject: name,
-        message: `${name} is declared in package.json but absent from yarn.lock.`,
+        message: `${name} is declared in ${file} but absent from yarn.lock.`,
         hint:
           'It is missing from the SBOM and from the vulnerability lookup. Run `yarn install` ' +
           'to write a complete lockfile.',
@@ -223,9 +236,19 @@ export async function resolveYarn(
     }
   }
 
-  linkRoot(manifest.dependencies, rootProd)
-  linkRoot(manifest.optionalDependencies, rootProd)
-  linkRoot(manifest.devDependencies, rootDev)
+  linkManifest(manifest.dependencies, rootProd)
+  linkManifest(manifest.optionalDependencies, rootProd)
+  linkManifest(manifest.devDependencies, rootDev)
+  for (const { manifest: member, pkg } of members.values()) {
+    linkManifest(member.dependencies, pkg.dependencies, pkg)
+    linkManifest(member.optionalDependencies, pkg.dependencies, pkg)
+    if (options.includeDev && member.devDependencies) {
+      pkg.devDependencies = new Map()
+      linkManifest(member.devDependencies, pkg.devDependencies, pkg)
+    }
+    // A registry version with the same name can be a separate root dependency.
+    rootProd.set(pkg.key, pkg.key)
+  }
 
   const licenses = await readLicensesFromDisk(
     options.projectDir,

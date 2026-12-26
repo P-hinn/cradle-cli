@@ -44,6 +44,7 @@ export interface RootManifest {
   version?: string
   description?: string
   private?: boolean
+  workspaces?: string[] | { packages?: string[] }
   license?: unknown
   licenses?: unknown
   dependencies?: Record<string, string>

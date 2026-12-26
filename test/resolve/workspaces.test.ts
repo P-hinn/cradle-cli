@@ -2,6 +2,7 @@ import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
 import { resolveNpm } from '../../src/core/resolve/npm.js'
 import { resolvePnpm } from '../../src/core/resolve/pnpm.js'
+import { resolveYarn } from '../../src/core/resolve/yarn.js'
 import type { DependencyGraph } from '../../src/types/index.js'
 import { fixture } from '../support/fixtures.js'
 
@@ -35,7 +36,7 @@ function edgeNamesFrom(graph: DependencyGraph, packageName: string): string[] {
  * pnpm used to get both of these wrong: it flattened every member's
  * dependencies onto the root and dropped `link:` edges entirely, leaving the
  * members themselves unreachable. The corpus caught it. These pin the shape for
- * both resolvers at once, because SPEC.md §6.1 requires the parsers to agree.
+ * all resolvers at once, because SPEC.md §6.1 requires the parsers to agree.
  */
 describe.each([
   {
@@ -47,6 +48,11 @@ describe.each([
     resolver: 'pnpm',
     load: (includeDev: boolean) => resolvePnpm({ projectDir: PNPM_MONOREPO, includeDev }),
   },
+  ...(['yarn-classic', 'yarn-berry'] as const).map((resolver) => ({
+    resolver,
+    load: (includeDev: boolean) =>
+      resolveYarn(resolver, { projectDir: fixture(`${resolver}-workspaces`), includeDev }),
+  })),
 ])('$resolver workspaces', ({ load }) => {
   it('lists the workspace members as components', async () => {
     const graph = await load(true)
