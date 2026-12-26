@@ -46,6 +46,7 @@ export interface ReportInput {
   /** ISO 8601 timestamp of the scan. */
   timestamp: string
   offline: boolean
+  sbomFormat?: 'both' | 'cyclonedx' | 'spdx'
   specVersion: CycloneDxSpecVersion
   /** The SBOM's serial number, so a reader can tie report and SBOM together. */
   serialNumber: string
@@ -80,6 +81,37 @@ export function buildReport(input: ReportInput): string {
   const t = strings(input.lang)
   const title = t.report.title(graph.root.name, graph.root.version)
 
+  const sections: [string, string, string][] = [
+    ['summary', t.summary.heading, summarySection(input, t)],
+    [
+      'plan',
+      t.nextSteps.heading,
+      input.plan ? renderReviewTable(planTable(input.plan, input.lang), 'html') : '',
+    ],
+    ['history', t.report.history, input.history ? historySection(input.history, input.lang) : ''],
+    [
+      'comparison',
+      t.report.comparison,
+      input.comparison
+        ? renderReviewTable(diffTable(input.comparison, [], input.lang), 'html')
+        : '',
+    ],
+    [
+      'licenses',
+      t.report.policy,
+      input.licenses
+        ? renderReviewTable(licenseTable(input.licenses, input.lang, true), 'html')
+        : '',
+    ],
+    ['readiness', t.readiness.heading, readinessSection(input, t)],
+    ['profile', 'BSI TR-03183-2', profileSection(input, t)],
+    ['findings', t.findings.heading, findingsSection(input, t)],
+    ['suppressed', t.suppressed.heading, suppressedSection(input, t)],
+    ['notes', t.notes.heading, notesSection(graph, t)],
+    ['components', t.components.heading, componentsSection(graph, t)],
+  ]
+  const visible = sections.filter(([, , body]) => body !== '')
+
   return `<!doctype html>
 <html lang="${escapeHtml(t.htmlLang)}">
 <head>
@@ -92,16 +124,12 @@ export function buildReport(input: ReportInput): string {
 <body>
 <div class="wrap">
 ${masthead(input, t)}
-${summarySection(input, t)}
-${input.history ? historySection(input.history, input.lang) : ''}
-${input.comparison ? renderReviewTable(diffTable(input.comparison, [], input.lang), 'html') : ''}
-${input.licenses ? renderReviewTable(licenseTable(input.licenses, input.lang, true), 'html') : ''}
-${readinessSection(input, t)}
-${profileSection(input, t)}
-${findingsSection(input, t)}
-${suppressedSection(input, t)}
-${notesSection(graph, t)}
-${componentsSection(graph, t)}
+<nav class="sections" aria-label="${escapeHtml(t.report.sections)}">
+${visible.map(([id, label]) => `<a href="#${id}">${escapeHtml(label)}</a>`).join('\n')}
+</nav>
+<main>
+${visible.map(([id, , body]) => `<div class="report-section" id="${id}">${body}</div>`).join('\n')}
+</main>
 ${colophon(input, t)}
 </div>
 ${dataBlock(input)}
@@ -119,10 +147,17 @@ function masthead(input: ReportInput, t: Strings): string {
   const { graph } = input
   const facts: [string, string][] = [
     [t.report.scanned, formatTimestamp(input.timestamp)],
-    [t.report.packageManager, graph.packageManager],
+    graph.source
+      ? [t.report.source, t.report.supplied]
+      : [t.report.packageManager, graph.packageManager],
     [t.report.scope, graph.includeDev ? t.report.scopeAll : t.report.scopeProduction],
     [t.report.components, String(graph.components.length)],
-    [t.report.sbomFormat, `CycloneDX ${input.specVersion}`],
+    [
+      t.report.sbomFormat,
+      input.sbomFormat === 'spdx'
+        ? 'SPDX 2.3'
+        : `CycloneDX ${input.specVersion}${input.sbomFormat === 'both' ? ' + SPDX 2.3' : ''}`,
+    ],
     [t.report.sbomSerial, input.serialNumber],
     [t.report.generatedBy, `${input.toolName} ${input.toolVersion}`],
   ]
@@ -190,7 +225,7 @@ function summarySection(input: ReportInput, t: Strings): string {
 ${cards.join('\n')}
 </div>
 ${offline ? '' : severityBreakdown(findings, t)}
-${input.plan ? renderReviewTable(planTable(input.plan, input.lang), 'html') : recommendationList(findings, offline, t)}
+${input.plan ? '' : recommendationList(findings, offline, t)}
 ${licenceBreakdown(graph.components, t)}
 </section>`
 }
@@ -476,7 +511,7 @@ function findingDetail(finding: Finding, t: Strings): string {
     ])
   }
 
-  return `  <tr class="detail-row" data-open="false" hidden><td colspan="6">
+  return `  <tr class="detail-row" data-open="false"><td colspan="6">
     <dl class="detail-grid">
 ${rows.map(([term, value]) => `      <dt>${escapeHtml(term)}</dt><dd>${value}</dd>`).join('\n')}
     </dl>
@@ -652,6 +687,37 @@ function componentsSection(graph: DependencyGraph, t: Strings): string {
     return `<h2>${escapeHtml(t.components.heading)}</h2><div class="empty">${escapeHtml(t.components.none)}</div>`
   }
 
+  // Local anchors are based on the row index, never untrusted package text.
+  const links = new Map<string, string>([
+    [graph.root.bomRef, `<a href="#summary">${escapeHtml(graph.root.name)}</a>`],
+  ])
+  const parents = new Map<string, string[]>()
+  for (const [index, component] of graph.components.entries()) {
+    links.set(
+      component.bomRef,
+      `<a href="#component-${index}">${escapeHtml(component.name)}@${escapeHtml(component.version)}</a>`,
+    )
+  }
+  for (const [from, targets] of graph.edges) {
+    for (const to of targets) {
+      const current = parents.get(to) ?? []
+      current.push(from)
+      parents.set(to, current)
+    }
+  }
+  function related(ref: string) {
+    const incoming = parents.get(ref) ?? []
+    const outgoing = graph.edges.get(ref) ?? []
+    const render = (refs: string[]) =>
+      refs
+        .map((id) => links.get(id))
+        .filter(Boolean)
+        .join(', ') || '—'
+    return `<details class="connections"><summary>${incoming.length} ↑ · ${outgoing.length} ↓</summary>
+      <strong>${escapeHtml(t.components.requiredBy)}</strong> ${render(incoming)}<br>
+      <strong>${escapeHtml(t.components.requires)}</strong> ${render(outgoing)}</details>`
+  }
+
   return `<h2>${escapeHtml(t.components.heading)} <span class="count">${graph.components.length}</span></h2>
 <div class="controls" data-controls="components" hidden>
   <input type="search" data-filter="text" placeholder="${escapeHtml(t.components.filterPlaceholder)}" aria-label="${escapeHtml(t.components.filterLabel)}">
@@ -666,14 +732,20 @@ function componentsSection(graph: DependencyGraph, t: Strings): string {
   <th data-sort="version">${escapeHtml(t.components.version)}</th>
   <th data-sort="licence">${escapeHtml(t.components.licence)}</th>
   <th data-sort="relationship">${escapeHtml(t.components.relationship)}</th>
+  <th>${escapeHtml(t.components.connections)}</th>
 </tr></thead>
 <tbody>
-${graph.components.map((component) => componentRow(component, t)).join('\n')}
+${graph.components.map((component, index) => componentRow(component, t, index, related(component.bomRef))).join('\n')}
 </tbody>
 </table></div>`
 }
 
-function componentRow(component: ResolvedComponent, t: Strings): string {
+function componentRow(
+  component: ResolvedComponent,
+  t: Strings,
+  index: number,
+  connections: string,
+): string {
   const licence = component.licenseUnknown
     ? t.licences.undeclared
     : licenceLabel(component.licenses, t)
@@ -690,11 +762,12 @@ function componentRow(component: ResolvedComponent, t: Strings): string {
     .filter((tag) => tag !== '')
     .join(' ')
 
-  return `  <tr data-search="${escapeHtml(haystack)}" data-relationship="${relationship}" data-licence="${component.licenseUnknown ? 'unknown' : 'known'}" data-sort-name="${escapeHtml(component.name)}" data-sort-version="${escapeHtml(component.version)}" data-sort-licence="${escapeHtml(licence)}" data-sort-relationship="${relationship}">
+  return `  <tr id="component-${index}" tabindex="-1" data-search="${escapeHtml(haystack)}" data-relationship="${relationship}" data-licence="${component.licenseUnknown ? 'unknown' : 'known'}" data-sort-name="${escapeHtml(component.name)}" data-sort-version="${escapeHtml(component.version)}" data-sort-licence="${escapeHtml(licence)}" data-sort-relationship="${relationship}">
     <td><code>${escapeHtml(component.name)}</code>${tags === '' ? '' : ` ${tags}`}</td>
     <td class="mono">${escapeHtml(component.version)}</td>
     <td>${component.licenseUnknown ? `<em>${escapeHtml(licence)}</em>` : `<code>${escapeHtml(licence)}</code>`}</td>
     <td>${escapeHtml(relationshipLabel)}</td>
+    <td>${connections}</td>
   </tr>`
 }
 
@@ -721,9 +794,25 @@ ${embedJson({
   project: { name: input.graph.root.name, version: input.graph.root.version },
   timestamp: input.timestamp,
   packageManager: input.graph.packageManager,
+  source: input.graph.source?.kind ?? 'lockfile',
   scope: input.graph.includeDev ? 'all' : 'production',
   offline: input.offline,
-  sbom: { specVersion: input.specVersion, serialNumber: input.serialNumber },
+  sbom: {
+    format: input.sbomFormat ?? 'cyclonedx',
+    specVersion: input.sbomFormat === 'spdx' ? '2.3' : input.specVersion,
+    spdxVersion: input.sbomFormat === 'spdx' || input.sbomFormat === 'both' ? '2.3' : undefined,
+    serialNumber: input.serialNumber,
+  },
+  edges: Object.fromEntries(input.graph.edges),
+  notes: input.graph.notes,
+  history: input.history,
+  comparison: input.comparison,
+  plan: input.plan,
+  profile: input.profile,
+  licenses: input.licenses
+    ? { counts: input.licenses.counts, entries: input.licenses.entries }
+    : undefined,
+  priorityUnavailable: input.priorityUnavailable,
   components: input.graph.components,
   findings: input.findings,
   suppressed: input.suppressed ?? [],

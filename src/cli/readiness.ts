@@ -24,6 +24,7 @@ const LOCKFILES = ['package-lock.json', 'npm-shrinkwrap.json', 'pnpm-lock.yaml',
 export interface GatherOptions {
   projectDir: string
   outputDir: string
+  sbomFilename?: string
   graph: DependencyGraph
   findings: readonly Finding[]
   suppressed: readonly Finding[]
@@ -50,10 +51,14 @@ export async function gatherReadiness(options: GatherOptions): Promise<Readiness
     offline: options.offline,
   }
 
-  const sbomWrittenAt = await modifiedAt(join(options.outputDir, 'sbom.cdx.json'))
+  const sbomWrittenAt = await modifiedAt(
+    join(options.outputDir, options.sbomFilename ?? 'sbom.cdx.json'),
+  )
   if (sbomWrittenAt !== undefined) input.sbomWrittenAt = sbomWrittenAt
 
-  const lockfileChangedAt = await newestLockfile(options.projectDir)
+  const lockfileChangedAt = options.graph.source
+    ? undefined
+    : await newestLockfile(options.projectDir)
   if (lockfileChangedAt !== undefined) input.lockfileChangedAt = lockfileChangedAt
 
   const securityPolicy = await readSecurityPolicy(options.projectDir)

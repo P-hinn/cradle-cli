@@ -119,6 +119,18 @@ summary { cursor:pointer; color:var(--accent); }
   details:not([open]) > section { display:block; }
 }
 
+/* Section links remain available without JavaScript. */
+.sections { display:flex; flex-wrap:wrap; gap:.3rem .6rem; padding:.5rem 0; border-bottom:1px solid var(--rule); }
+.sections a { padding:.3rem .5rem; font-size:.86rem; font-weight:550; text-decoration:none; }
+.sections a:hover, .sections a:focus-visible { text-decoration:underline; background:var(--surface-sunken); }
+.report-section, tr[id] { scroll-margin-block:1rem; }
+.report-section:target h2:first-of-type { border-bottom-color:var(--accent); }
+.connections { font-size:.86rem; max-width:32rem; overflow-wrap:anywhere; }
+.connections summary { white-space:nowrap; }
+.connections[open] { min-width:14rem; }
+.connections strong { display:block; margin-top:.5rem; }
+tr[id]:target { background:var(--surface-sunken); outline:2px solid var(--accent); outline-offset:-2px; }
+.controls[hidden] {display:none;}
 /* ---------- summary ---------- */
 
 .cards {
@@ -296,11 +308,17 @@ footer.colophon {
 }
 footer.colophon p { margin: 0 0 0.5rem; max-width: 60ch; }
 
+@media (max-width:640px) {
+  body { padding-inline:.875rem; }
+  h1 { font-size:1.55rem; overflow-wrap:anywhere; }
+  .detail-grid { grid-template-columns:1fr; }
+}
+
 /* ---------- print ---------- */
 
 @media print {
   body { padding: 0; font-size: 10.5pt; }
-  .controls, button.disclose { display: none !important; }
+  .sections,.controls, button.disclose { display: none !important; }
   /* Everything filtering hid comes back: a printed report must be complete. */
   tbody tr[hidden] { display: table-row !important; }
   thead { display: table-header-group; }

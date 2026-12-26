@@ -213,7 +213,15 @@ describe.each(HOSTILE_URLS)('report fuzz, url: $name', ({ value }) => {
     // that has no business in a document a reader clicks around in.
     const hrefs = [...html.matchAll(/href="([^"]*)"/g)].map((match) => match[1] ?? '')
     for (const href of hrefs) {
-      expect(href, href).toMatch(/^https?:\/\//)
+      if (href.startsWith('#')) {
+        // Only report-generated sections and numeric package anchors may stay local.
+        expect(href).toMatch(
+          /^#(?:summary|plan|history|comparison|licenses|readiness|profile|findings|suppressed|notes|components|component-\d+)$/,
+        )
+        expect(html).toContain(`id="${href.slice(1)}"`)
+      } else {
+        expect(href, href).toMatch(/^https?:\/\//)
+      }
     }
   })
 

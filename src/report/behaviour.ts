@@ -9,6 +9,7 @@
 export const REPORT_JS = `
 (function () {
   'use strict';
+  var de = document.documentElement.lang === 'de';
 
   function rowsOf(table) {
     return Array.prototype.slice.call(table.tBodies[0].rows).filter(function (row) {
@@ -56,9 +57,8 @@ export const REPORT_JS = `
     var counter = panel.querySelector('[data-result-count]');
     if (counter) {
       var total = rowsOf(table).length;
-      counter.textContent = shown === total
-        ? String(total) + ' shown'
-        : String(shown) + ' of ' + String(total) + ' shown';
+      counter.textContent = (shown === total ? '' : String(shown) + (de ? ' von ' : ' of ')) +
+        String(total) + (de ? ' angezeigt' : ' shown');
     }
   }
 
@@ -125,6 +125,8 @@ export const REPORT_JS = `
 
   Array.prototype.forEach.call(document.querySelectorAll('button.disclose'), function (button) {
     button.hidden = false;
+    var detail = detailFor(button.closest('tr'));
+    if (detail) detail.hidden = true;
     button.addEventListener('click', function () {
       var row = button.closest('tr');
       var detail = detailFor(row);
@@ -133,8 +135,30 @@ export const REPORT_JS = `
       detail.setAttribute('data-open', open ? 'false' : 'true');
       detail.hidden = open;
       button.setAttribute('aria-expanded', open ? 'false' : 'true');
-      button.textContent = open ? 'Details' : 'Hide';
+      button.textContent = open ? 'Details' : (de ? 'Ausblenden' : 'Hide');
     });
   });
+  // A package link may point outside the current filter. Reveal the row
+  // before the browser follows the fragment, including on back navigation.
+  function reveal(hash) {
+    if (!/^#component-[0-9]+$/.test(hash)) return;
+    var row = document.getElementById(hash.slice(1));
+    if (!row) return;
+    if (row.hidden) {
+      var panel = document.querySelector('[data-controls="components"]');
+      panel.querySelector('[data-filter="text"]').value = '';
+      panel.querySelectorAll('[data-facet]').forEach(function (item) { item.checked = false; });
+      applyFilters(panel, row.closest('table'));
+    }
+    var details = row.querySelector('details');
+    if (details) details.open = true;
+    row.focus();
+  }
+  document.addEventListener('click', function (event) {
+    var link = event.target.closest('a[href^="#component-"]');
+    if (link) reveal(link.hash);
+  });
+  window.addEventListener('hashchange', function () { reveal(location.hash); });
+  reveal(location.hash);
 })();
 `

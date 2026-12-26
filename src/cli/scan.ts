@@ -144,6 +144,12 @@ export async function runScan(
   }
 
   const sbomFormats = parseFormats(values['sbom-format'], 'sbom-format', ['cyclonedx', 'spdx'])
+  if (profileName && !sbomFormats.has('cyclonedx')) {
+    throw new CradleError(
+      'The BSI profile checks the CycloneDX output.',
+      'Use --sbom-format both to include SPDX alongside the checked CycloneDX document.',
+    )
+  }
   const vexFormats = parseFormats(values['vex-format'], 'vex-format', ['openvex', 'csaf'])
 
   const specVersion = values['spec-version']
@@ -367,6 +373,7 @@ export async function runScan(
     // Evaluated after the SBOM is written, so the report describes the state it
     // ships with rather than the one it replaced.
     const readiness = await gatherReadiness({
+      sbomFilename: sbomFormats.has('cyclonedx') ? 'sbom.cdx.json' : 'sbom.spdx.json',
       projectDir,
       outputDir: target.outputDir,
       graph: target.graph,
@@ -375,7 +382,9 @@ export async function runScan(
       now,
       offline,
       ...(dependencies.fetch === undefined ? {} : { fetch: dependencies.fetch }),
-      ...(dependencies.cache === undefined ? {} : { cache: dependencies.cache }),
+      ...(dependencies.cache === undefined || values['no-cache']
+        ? {}
+        : { cache: dependencies.cache }),
     })
 
     // Checked against the document that is about to be written, not against the
@@ -395,6 +404,7 @@ export async function runScan(
     await writeFile(
       join(target.outputDir, 'report.html'),
       buildReport({
+        sbomFormat: values['sbom-format'] as 'both' | 'cyclonedx' | 'spdx',
         graph: target.graph,
         findings: target.findings,
         suppressed: target.suppressed,
@@ -600,7 +610,7 @@ function summarize(input: SummaryInput): string {
   lines.push('')
 
   if (offline) {
-    lines.push('  Ran offline: the SBOM is complete, the vulnerability lookup was skipped.')
+    lines.push('  Ran offline: the vulnerability lookup was skipped.')
     lines.push('  findings.json records this, and so will the report.')
     lines.push('')
   } else if (findings.length > 0) {

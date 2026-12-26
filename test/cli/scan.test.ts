@@ -261,7 +261,8 @@ describe('cradle — dispatch', () => {
 
   it('lists every command it actually has', async () => {
     const { out } = await run([])
-    for (const command of ['scan', 'check', 'suppress']) expect(out).toContain(command)
+    for (const command of ['scan', 'check', 'suppress', 'diff', 'licenses', 'plan', 'history'])
+      expect(out).toContain(command)
   })
 })
 
@@ -299,6 +300,46 @@ describe('cradle scan --sbom-format and --vex-format', () => {
     expect(spdx.creationInfo.created).toBe(cdx.metadata.timestamp)
     expect(spdx.documentNamespace).toContain(cdx.serialNumber)
     expect(spdx.packages).toHaveLength(cdx.components.length + 1)
+  })
+
+  it('describes the actual SPDX file in readiness and embedded report data', async () => {
+    const dir = await outputDir()
+    const { code } = await run([
+      'scan',
+      fixture('npm-basic'),
+      '--offline',
+      '--output-dir',
+      dir,
+      '--sbom-format',
+      'spdx',
+    ])
+    expect(code).toBe(0)
+    const html = await readFile(join(dir, 'report.html'), 'utf8')
+    expect(html).toContain('SPDX 2.3')
+    expect(html).not.toContain('sbom.cdx.json')
+    const block = html.match(
+      /<script type="application\/json" id="cradle-data">([\s\S]*?)<\/script>/,
+    )
+    expect(JSON.parse(block?.[1] ?? '').sbom).toMatchObject({ format: 'spdx', specVersion: '2.3' })
+    expect(await readdir(dir)).not.toContain('sbom.cdx.json')
+  })
+
+  it('requires the document being assessed by the BSI profile to be written', async () => {
+    const dir = await outputDir()
+    const { code, err } = await run([
+      'scan',
+      fixture('npm-basic'),
+      '--offline',
+      '--output-dir',
+      dir,
+      '--sbom-format',
+      'spdx',
+      '--profile',
+      'bsi-tr-03183',
+    ])
+    expect(code).toBe(2)
+    expect(err).toContain('--sbom-format both')
+    expect(await readdir(dir)).toEqual([])
   })
 
   it('writes no CSAF file when there is nothing to state', async () => {

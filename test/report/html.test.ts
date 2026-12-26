@@ -96,6 +96,30 @@ describe('buildReport — self-contained', () => {
     expect(data.offline).toBe(false)
   })
 
+  it('links visible sections and both directions of the dependency graph without scripts', async () => {
+    const { graph } = await scanned('npm-basic')
+    const report = buildReport({ ...BASE, graph, findings: [], offline: true, lang: 'de' })
+    expect(report).toContain('<nav class="sections" aria-label="Berichtsabschnitte">')
+    expect(report).toContain('href="#components">Komponenten</a>')
+    expect(report).not.toContain('href="#history"')
+    expect(report).toContain('href="#summary">acme-widget</a>')
+    for (const [index, component] of graph.components.entries()) {
+      expect(report).toContain(`id="component-${index}"`)
+      if (['ms', 'debug'].includes(component.name)) {
+        expect(report).toContain(
+          `href="#component-${index}">${component.name}@${component.version}</a>`,
+        )
+      }
+    }
+    expect(report).toContain('<strong>Verwendet von</strong>')
+    expect(report).toContain('<strong>Benötigt</strong>')
+  })
+
+  it('makes the finding details readable without executing JavaScript', () => {
+    expect(html).toMatch(/<tr class="detail-row"[^>]*>/)
+    expect(html).not.toMatch(/<tr class="detail-row"[^>]*\bhidden/)
+  })
+
   it('disclaims what it is not', () => {
     expect(html).toContain('not legal advice')
     expect(html).toContain('not a conformity assessment')

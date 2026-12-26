@@ -22,6 +22,12 @@ export interface Strings {
   htmlLang: string
 
   report: {
+    sections: string
+    history: string
+    comparison: string
+    policy: string
+    source: string
+    supplied: string
     title: (project: string, version: string) => string
     eyebrow: string
     scanned: string
@@ -143,6 +149,9 @@ export interface Strings {
   }
 
   components: {
+    requiredBy: string
+    requires: string
+    connections: string
     heading: string
     none: string
     filterPlaceholder: string

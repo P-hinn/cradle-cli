@@ -23,6 +23,12 @@ export const de: Strings = {
   htmlLang: 'de',
 
   report: {
+    sections: 'Berichtsabschnitte',
+    history: 'Scanverlauf',
+    comparison: 'SBOM-Vergleich',
+    policy: 'Lizenzrichtlinie',
+    source: 'Quelle',
+    supplied: 'Importierte SBOM',
     title: (project, version) => `${project} ${version} — cradle-Bericht`,
     eyebrow: 'Software-Stückliste und Schwachstellenbericht',
     scanned: 'Geprüft am',
@@ -37,7 +43,7 @@ export const de: Strings = {
     generatedBy: 'Erzeugt von',
     offlineBanner: {
       lead: 'Offline geprüft.',
-      body: 'Die Komponentenliste ist vollständig, es wurde aber keine Schwachstellenabfrage durchgeführt. Dieser Bericht sagt nichts über bekannte Schwachstellen in diesen Komponenten aus.',
+      body: 'Es wurde keine Schwachstellenabfrage durchgeführt. Dieser Bericht sagt nichts über bekannte Schwachstellen in diesen Komponenten aus.',
     },
   },
 
@@ -173,6 +179,9 @@ export const de: Strings = {
   },
 
   components: {
+    requiredBy: 'Verwendet von',
+    requires: 'Benötigt',
+    connections: 'Verknüpfungen',
     heading: 'Komponenten',
     none: 'Es wurden keine Abhängigkeiten aufgelöst.',
     filterPlaceholder: 'Nach Name, Version oder Lizenz filtern',
@@ -196,7 +205,7 @@ export const de: Strings = {
     advisorySnapshot: (timestamp) =>
       `Die Findings geben den Stand der von OSV.dev zusammengeführten Advisory-Datenbanken zum ${timestamp} wieder. Advisories werden laufend veröffentlicht; ein leeres Ergebnis heißt „damals war nichts bekannt“, nicht „es existiert nichts“.`,
     embeddedData:
-      'Die maschinenlesbaren Daten hinter dieser Seite sind in ihr eingebettet, im <code>application/json</code>-Block weiter unten, zusätzlich zur CycloneDX-SBOM neben dieser Datei.',
+      'Die maschinenlesbaren Daten hinter dieser Seite sind in ihr eingebettet, im <code>application/json</code>-Block weiter unten, zusätzlich zur SBOM neben dieser Datei.',
   },
 
   severity: {

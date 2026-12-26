@@ -87,6 +87,6 @@ export function historySection(points: HistoryPoint[], lang: Language = 'en'): s
   return `<section><h2>${escapeHtml(table.title)}</h2>
   <p class="section-note">${escapeHtml(heading)}</p>
   <div class="trend" aria-hidden="true">${bars}</div>
-  <details><summary>${lang === 'de' ? 'Alle Messwerte anzeigen' : 'Show all measurements'}</summary>
+  <details open><summary>${lang === 'de' ? 'Alle Messwerte' : 'All measurements'}</summary>
   ${renderReviewTable({ ...table, title: lang === 'de' ? 'Messwerte' : 'Measurements' }, 'html')}</details></section>`
 }
