@@ -5,7 +5,7 @@ import { severityRank } from './severity.js'
 export interface Recommendation {
   package: string
   from: string
-  /** Lowest version that clears every finding on this package. */
+  /** Highest individual fix named in the advisories. Use planUpgrades to check the candidate. */
   to: string
   findingCount: number
   worstSeverity: Severity
@@ -34,7 +34,7 @@ export function recommendUpgrades(findings: readonly Finding[]): Recommendation[
     const first = group[0]
     if (first === undefined) continue
 
-    // Clearing all of them means reaching the highest of the individual fixes.
+    // This is a candidate. Other affected ranges can start before this version.
     let target = ''
     for (const finding of group) {
       const fixedIn = finding.fixedIn
@@ -54,7 +54,7 @@ export function recommendUpgrades(findings: readonly Finding[]): Recommendation[
       to: target,
       findingCount: group.length,
       worstSeverity: worst,
-      direct: first.component.direct,
+      direct: group.some((f) => f.component.direct),
     })
   }
 

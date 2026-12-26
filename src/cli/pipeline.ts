@@ -13,7 +13,11 @@ import { NULL_CACHE, type VulnCache } from '../core/vulns/cache.js'
 import { resolveFindings } from '../core/vulns/findings.js'
 import { queryOsv } from '../core/vulns/osv.js'
 import type { OsvVulnerability } from '../core/vulns/osv-types.js'
-import { fetchExploitSignals, withExploitSignals } from '../core/vulns/priority.js'
+import {
+  type ExploitSignals,
+  fetchExploitSignals,
+  withExploitSignals,
+} from '../core/vulns/priority.js'
 import type {
   DependencyGraph,
   Finding,
@@ -69,6 +73,7 @@ export interface PipelineResult {
   unmatchedStatements: VexStatement[]
   cacheHits: number
   /** Exploit-signal sources that could not be reached. Named, never swallowed. */
+  signals: Map<string, ExploitSignals>
   priorityUnavailable: string[]
 }
 
@@ -85,11 +90,12 @@ export async function runPipeline(options: PipelineOptions): Promise<PipelineRes
   let findings: Finding[] = []
   let cacheHits = 0
   let osvByPackage = new Map<string, OsvVulnerability[]>()
+  let signals = new Map<string, ExploitSignals>()
   let priorityUnavailable: string[] = []
   if (!options.offline) {
-    const cache =
-      options.cache ??
-      (options.useCache ? new FileCache(cacheDirFor(options.projectDir)) : NULL_CACHE)
+    const cache = options.useCache
+      ? (options.cache ?? new FileCache(cacheDirFor(options.projectDir)))
+      : NULL_CACHE
     const result = await queryOsv(
       graph.components.map((component) => ({
         name: component.name,
@@ -109,14 +115,15 @@ export async function runPipeline(options: PipelineOptions): Promise<PipelineRes
     // suppressed finding still carries the signals a reviewer needs to judge
     // the suppression.
     if (options.noPriority !== true) {
-      const signals = await fetchExploitSignals(findings, {
+      const priority = await fetchExploitSignals(findings, {
         fetch: options.fetch ?? globalThis.fetch,
         cache,
         userAgent: `${TOOL_NAME}/${TOOL_VERSION}`,
         today: options.now.toISOString().slice(0, 10),
       })
-      priorityUnavailable = signals.unavailable
-      findings = findings.map((finding) => withExploitSignals(finding, signals.byCve))
+      priorityUnavailable = priority.unavailable
+      signals = priority.byCve
+      findings = findings.map((finding) => withExploitSignals(finding, signals))
     }
   }
 
@@ -134,6 +141,7 @@ export async function runPipeline(options: PipelineOptions): Promise<PipelineRes
     unmatchedStatements: applied.unmatched,
     cacheHits,
     priorityUnavailable,
+    signals,
   }
 }
 

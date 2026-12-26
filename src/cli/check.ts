@@ -268,6 +268,7 @@ export async function runCheck(
           rootOutputDir,
           outputOverride,
           osvByPackage: repo.osvByPackage,
+          signals: repo.signals,
           offline: values.offline === true,
           now,
         })

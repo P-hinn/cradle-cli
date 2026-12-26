@@ -1,0 +1,67 @@
+import type { UpgradePlan, UpgradeStep } from '../core/vulns/plan.js'
+import { type Language, strings } from './i18n/index.js'
+import type { ReviewTable } from './table.js'
+
+export function planTable(plan: UpgradePlan, lang: Language = 'en'): ReviewTable {
+  const de = lang === 'de'
+  const t = strings(lang)
+  const actions: Record<UpgradeStep['action'], string> = de
+    ? {
+        upgrade: 'Aktualisieren',
+        'review-parent': 'Übergeordnete Pakete prüfen',
+        'review-target': 'Zielversion prüfen',
+        'review-manifest': 'Manifest prüfen',
+        'no-fix': 'Kein Fix angegeben',
+        'review-supplier': 'Lieferanten kontaktieren',
+        'review-registry': 'npm-Verfügbarkeit oder Abkündigung prüfen',
+      }
+    : {
+        upgrade: 'Upgrade',
+        'review-parent': 'Review parent packages',
+        'review-target': 'Review candidate',
+        'review-manifest': 'Review manifest',
+        'no-fix': 'No fix listed',
+        'review-supplier': 'Contact supplier',
+        'review-registry': 'Check npm availability or deprecation',
+      }
+  const commands = plan.steps.filter((step) => step.command).length
+  const notes = [...plan.priorityUnavailable]
+  if (commands)
+    notes.push(
+      de
+        ? 'Befehle pinnen exakte Versionen. Vorher Kompatibilität prüfen und danach Tests und Scan wiederholen.'
+        : 'Commands pin exact versions. Check compatibility first, then rerun tests and the scan.',
+    )
+  if (plan.steps.length)
+    notes.push(
+      de
+        ? 'OSV wurde für jede Zielversion abgefragt. Neue Unterabhängigkeiten sind ungeprüft.'
+        : 'OSV was queried for every candidate. The resulting dependency tree is unverified.',
+    )
+  return {
+    title: `${de ? 'Maßnahmenplan' : 'Upgrade plan'} · ${plan.project.name}@${plan.project.version}`,
+    summary: de
+      ? `${plan.steps.length} betroffene Paketversionen · ${commands} ${commands === 1 ? 'Befehlsvorschlag' : 'Befehlsvorschläge'}`
+      : `${plan.steps.length} affected package versions · ${commands} suggested ${commands === 1 ? 'command' : 'commands'}`,
+    columns: de
+      ? ['Priorität', 'Paket', 'Ziel', 'Befunde', 'Nächster Schritt']
+      : ['Priority', 'Package', 'Target', 'Advisories', 'Next step'],
+    rows: plan.steps.map((step) => {
+      const action = [step.command ?? actions[step.action]]
+      if (step.action === 'review-parent')
+        action.push((step.via.length ? step.via : step.parents).join(', '))
+      if (step.targetAdvisories.length)
+        action.push(`${de ? 'Am Ziel' : 'At target'} · ${step.targetAdvisories.join(', ')}`)
+      if (step.withoutFix.length && step.target)
+        action.push(`${actions['no-fix']} · ${step.withoutFix.join(', ')}`)
+      return [
+        `${step.knownExploited ? 'KEV · ' : ''}${t.severity[step.severity]}`,
+        `${step.name}@${step.from}`,
+        step.target ? `${step.target} (${step.change})` : '—',
+        step.advisories.join(', '),
+        action.filter(Boolean).join(' · '),
+      ]
+    }),
+    notes,
+  }
+}

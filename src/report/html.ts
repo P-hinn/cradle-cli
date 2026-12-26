@@ -3,6 +3,7 @@ import type { ProfileFieldResult, ProfileReport } from '../core/readiness/profil
 import type { SbomDiff } from '../core/sbom/diff.js'
 import type { LicenseReport } from '../core/sbom/policy.js'
 import { countBySeverity } from '../core/vulns/findings.js'
+import type { UpgradePlan } from '../core/vulns/plan.js'
 import { recommendUpgrades } from '../core/vulns/recommend.js'
 import { severityRank } from '../core/vulns/severity.js'
 import type {
@@ -24,11 +25,13 @@ import { embedJson, escapeHtml, safeUrl } from './escape.js'
 import { historySection } from './history.js'
 import { type Language, type Strings, strings } from './i18n/index.js'
 import { licenseTable } from './licenses.js'
+import { planTable } from './plan.js'
 import { REPORT_CSS } from './styles.js'
 import { renderReviewTable } from './table.js'
 
 export interface ReportInput {
   graph: DependencyGraph
+  plan?: UpgradePlan
   history?: HistoryPoint[]
   licenses?: LicenseReport
   comparison?: SbomDiff
@@ -187,7 +190,7 @@ function summarySection(input: ReportInput, t: Strings): string {
 ${cards.join('\n')}
 </div>
 ${offline ? '' : severityBreakdown(findings, t)}
-${recommendationList(findings, offline, t)}
+${input.plan ? renderReviewTable(planTable(input.plan, input.lang), 'html') : recommendationList(findings, offline, t)}
 ${licenceBreakdown(graph.components, t)}
 </section>`
 }

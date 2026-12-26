@@ -17,7 +17,9 @@ import { countBySeverity } from '../core/vulns/findings.js'
 import { findingsWithoutFix, recommendUpgrades } from '../core/vulns/recommend.js'
 import { buildReport } from '../report/html.js'
 import { isLanguage, LANGUAGES } from '../report/i18n/index.js'
+import { planTable } from '../report/plan.js'
 import { renderProfileText } from '../report/profile.js'
+import { renderReviewTable } from '../report/table.js'
 import {
   ARTIFACT_SCHEMA_VERSION,
   type CycloneDxSpecVersion,
@@ -32,6 +34,7 @@ import { TOOL_NAME, TOOL_VERSION } from '../version.generated.js'
 import { recordSnapshot } from './history.js'
 import { readLicensePolicy } from './licenses.js'
 import { readGraphFromSbom, runPipeline } from './pipeline.js'
+import { makePlan } from './plan.js'
 import { creatorFrom, gatherReadiness, readConfig } from './readiness.js'
 import { workspaceTarget } from './workspace-target.js'
 
@@ -47,6 +50,7 @@ Options:
   --from-sbom <file>       Read the dependency graph from CycloneDX or SPDX 2.3 JSON
                            instead of resolving a lockfile
   --license-policy <file>  Include policy results in report.html and licenses.json
+  --plan                   Check upgrade candidates and write plan.json
   --history                Save local counts and show the last 12 scans in the report
   --compare <file>         Compare with an earlier SBOM in report.html and diff.json
   --no-priority            Skip the EPSS and CISA KEV lookup. --offline already
@@ -99,6 +103,7 @@ export async function runScan(
       'no-cache': { type: 'boolean', default: false },
       'license-policy': { type: 'string' },
       'from-sbom': { type: 'string' },
+      plan: { type: 'boolean', default: false },
       history: { type: 'boolean', default: false },
       compare: { type: 'string' },
       'no-priority': { type: 'boolean', default: false },
@@ -179,6 +184,8 @@ export async function runScan(
       : await readGraphFromSbom(resolve(values.compare), projectDir)
   const includeDev = values['include-dev'] === true
   const offline = values.offline === true
+  if (offline && values.plan)
+    throw new CradleError('--plan requires an online lookup.', 'Remove --offline or --plan.')
   const now = dependencies.now ?? (() => new Date())
 
   // Shared with `check`, so a green gate and a clean report can never disagree
@@ -190,6 +197,7 @@ export async function runScan(
     vex,
     unmatchedStatements,
     cacheHits,
+    signals,
     osvByPackage,
     priorityUnavailable,
   } = await runPipeline({
@@ -239,6 +247,7 @@ export async function runScan(
               projectDir,
               rootOutputDir: outputDir,
               outputOverride,
+              signals,
               osvByPackage,
               offline,
               now: now(),
@@ -271,6 +280,17 @@ export async function runScan(
     }
 
     await mkdir(target.outputDir, { recursive: true })
+    const plan = values.plan
+      ? await makePlan(target.graph, target.findings, {
+          dependencies,
+          useCache: !values['no-cache'],
+          priorityUnavailable,
+        })
+      : undefined
+    if (plan) {
+      await writeFile(join(target.outputDir, 'plan.json'), `${JSON.stringify(plan, null, 2)}\n`)
+      stdout.write(`  Upgrade plan  ${plan.steps.length} affected package versions (plan.json)\n`)
+    }
     const licenses = policy && evaluateLicenses(target.graph, policy)
     if (licenses) {
       await writeFile(
@@ -377,6 +397,7 @@ export async function runScan(
         findings: target.findings,
         suppressed: target.suppressed,
         readiness,
+        ...(plan ? { plan } : {}),
         ...(history ? { history } : {}),
         ...(licenses ? { licenses } : {}),
         ...(comparison ? { comparison } : {}),
@@ -399,6 +420,7 @@ export async function runScan(
         findings: target.findings,
         suppressed: target.suppressed,
         readiness,
+        planned: plan !== undefined,
         unusedStatements: target.unmatchedStatements.length,
         expiringSoon: expiringSoon(target.vex, now()),
         specVersion,
@@ -410,6 +432,7 @@ export async function runScan(
         csaf: vexFormats.has('csaf') ? (csafWritten ? 'written' : 'empty') : 'off',
       }),
     )
+    if (plan) stdout.write(renderReviewTable(planTable(plan, lang), 'text'))
     if (profile !== undefined) stdout.write(renderProfileText(profile))
   }
   return 0
@@ -505,6 +528,7 @@ interface SummaryInput {
   findings: Finding[]
   suppressed: Finding[]
   readiness: ReadinessReport
+  planned: boolean
   unusedStatements: number
   expiringSoon: { inDays: number }[]
   specVersion: CycloneDxSpecVersion
@@ -574,20 +598,20 @@ function summarize(input: SummaryInput): string {
     lines.push('  findings.json records this, and so will the report.')
     lines.push('')
   } else if (findings.length > 0) {
-    const recommendations = recommendUpgrades(findings).slice(0, 3)
+    const recommendations = input.planned ? [] : recommendUpgrades(findings).slice(0, 3)
     if (recommendations.length > 0) {
-      lines.push('  Next steps')
+      lines.push('  Next steps · advisory candidates, use cradle plan to check each target')
       for (const r of recommendations) {
         const scope = r.direct ? 'direct' : 'transitive'
         const clears = r.findingCount === 1 ? '1 finding' : `${r.findingCount} findings`
         lines.push(
-          `    · ${r.package} ${r.from} -> ${r.to}  (clears ${clears}, worst ${r.worstSeverity}, ${scope})`,
+          `    · ${r.package} ${r.from} -> ${r.to}  (${clears}, worst ${r.worstSeverity}, ${scope})`,
         )
       }
       lines.push('')
     }
 
-    const unfixed = findingsWithoutFix(findings)
+    const unfixed = input.planned ? [] : findingsWithoutFix(findings)
     if (unfixed.length > 0) {
       const label = unfixed.length === 1 ? 'finding has' : 'findings have'
       lines.push(

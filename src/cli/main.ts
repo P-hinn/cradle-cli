@@ -5,6 +5,7 @@ import { runDiff } from './diff.js'
 import { runHistory } from './history.js'
 import { runLicenses } from './licenses.js'
 import { type NotifyDependencies, runNotify } from './notify.js'
+import { runPlan } from './plan.js'
 import { runScan, type ScanDependencies } from './scan.js'
 import { runSuppress, type SuppressDependencies } from './suppress.js'
 
@@ -15,6 +16,7 @@ Usage:
 
 Commands:
   scan        Resolve dependencies and write an SBOM to .cradle/
+  plan        Check upgrade candidates and suggest next steps
   history     Show local scan trends and changes in active findings
   licenses    Inventory licenses and enforce an offline policy
   diff        Compare two CycloneDX or SPDX inventories offline
@@ -60,6 +62,8 @@ export async function main(
         return await runScan(rest, stdout, dependencies)
       case 'suppress':
         return await runSuppress(rest, stdout, dependencies)
+      case 'plan':
+        return await runPlan(rest, stdout, dependencies)
       case 'history':
         return await runHistory(rest, stdout)
       case 'licenses':

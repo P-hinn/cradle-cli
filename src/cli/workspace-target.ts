@@ -4,6 +4,7 @@ import { sliceWorkspace } from '../core/resolve/workspace.js'
 import { applyVex } from '../core/vex/apply.js'
 import { resolveFindings } from '../core/vulns/findings.js'
 import type { OsvVulnerability } from '../core/vulns/osv-types.js'
+import { type ExploitSignals, withExploitSignals } from '../core/vulns/priority.js'
 import type { DependencyGraph, Finding, VexDocument, VexStatement } from '../types/index.js'
 import { loadVex } from './pipeline.js'
 
@@ -27,6 +28,7 @@ export interface WorkspaceTargetInput {
   /** An explicit `--output-dir`, which overrides the package's own directory. */
   outputOverride: string | undefined
   osvByPackage: Map<string, OsvVulnerability[]>
+  signals: ReadonlyMap<string, ExploitSignals>
   offline: boolean
   now: Date
 }
@@ -50,6 +52,17 @@ export async function workspaceTarget(input: WorkspaceTargetInput): Promise<Work
     (component) => component.workspace && component.name === input.name,
   )
 
+  if (!input.repo.source && member) {
+    const dir = resolve(input.projectDir, member.location)
+    const rel = relative(input.projectDir, dir)
+    if (!rel || isAbsolute(rel) || rel === '..' || rel.startsWith(`..${sep}`)) {
+      throw new CradleError(
+        'Workspace directory is outside this project.',
+        'Check the location recorded in the lockfile.',
+      )
+    }
+    sliced.projectDir = dir
+  }
   const outputDir =
     input.outputOverride === undefined
       ? resolve(input.projectDir, member?.location ?? '.', '.cradle')
@@ -75,7 +88,11 @@ export async function workspaceTarget(input: WorkspaceTargetInput): Promise<Work
   const vex = mergeVex(await loadVex(input.rootOutputDir), await loadVex(outputDir))
 
   const findings = input.offline ? [] : resolveFindings(sliced, input.osvByPackage)
-  const applied = applyVex(findings, vex, input.now)
+  const applied = applyVex(
+    findings.map((f) => withExploitSignals(f, input.signals)),
+    vex,
+    input.now,
+  )
 
   return {
     graph: sliced,

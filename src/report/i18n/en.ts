@@ -40,11 +40,11 @@ export const en: Strings = {
 
   nextSteps: {
     heading: 'Next steps',
-    caption: 'the upgrades that clear the most',
+    caption: 'advisory candidates · run cradle plan to check targets',
     package: 'Package',
     from: 'From',
     to: 'To',
-    clears: 'Clears',
+    clears: 'Findings',
     worst: 'Worst',
   },
 

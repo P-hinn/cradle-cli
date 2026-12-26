@@ -82,11 +82,12 @@ function toFinding(
  * greater than the installed version answers the question the user actually
  * has — "what do I upgrade to" — rather than listing every fix ever released.
  */
-function lowestFix(
+export function lowestFix(
   vulnerability: OsvVulnerability,
-  component: ResolvedComponent,
+  component: Pick<ResolvedComponent, 'name' | 'version'>,
 ): string | undefined {
-  const current = semver.valid(semver.coerce(component.version) ?? '')
+  const current =
+    semver.valid(component.version) ?? semver.valid(semver.coerce(component.version) ?? '')
   let best: string | undefined
 
   for (const affected of vulnerability.affected ?? []) {

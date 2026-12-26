@@ -59,11 +59,11 @@ export const de: Strings = {
 
   nextSteps: {
     heading: 'Nächste Schritte',
-    caption: 'die Updates, die am meisten erledigen',
+    caption: 'Vorschläge aus Meldungen · Zielversionen mit cradle plan prüfen',
     package: 'Paket',
     from: 'Von',
     to: 'Auf',
-    clears: 'Erledigt',
+    clears: 'Befunde',
     worst: 'Schwerste',
   },
 

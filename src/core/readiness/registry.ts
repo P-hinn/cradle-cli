@@ -119,6 +119,7 @@ async function getJson<T>(
 
   try {
     const response = await options.fetch(url, {
+      signal: AbortSignal.timeout(10000),
       headers: {
         accept: 'application/json',
         'user-agent': options.userAgent ?? 'cradle-cli',
@@ -147,4 +148,33 @@ async function forEachLimited<T>(
     }
   })
   await Promise.all(runners)
+}
+
+/** Confirm the exact version, without treating a cache hit on yesterday's
+ * manifest as proof that a package can still be installed today. */
+export async function publishedTargets(
+  targets: readonly { name: string; version: string }[],
+  options: RegistryOptions,
+) {
+  const available = new Set<string>()
+  await forEachLimited([...targets], options.concurrency ?? 8, async ({ name, version }) => {
+    const url = `${REGISTRY}/${encodeURIComponent(name)}/${encodeURIComponent(version)}`
+    try {
+      const response = await options.fetch(url, {
+        signal: AbortSignal.timeout(10000),
+        headers: { accept: 'application/json', 'user-agent': options.userAgent ?? 'cradle-cli' },
+      })
+      if (!response.ok) return
+      const record = (await response.json()) as {
+        name?: unknown
+        version?: unknown
+        deprecated?: unknown
+      }
+      if (record?.name === name && record.version === version && !record.deprecated)
+        available.add(`${name}@${version}`)
+    } catch {
+      // The advisory evidence is still useful. Withhold the command.
+    }
+  })
+  return available
 }
