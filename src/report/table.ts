@@ -6,6 +6,8 @@ export interface ReviewTable {
   columns: string[]
   rows: string[][]
   notes: string[]
+  /** Use stacked lines when a table is too wide for a terminal. */
+  textRow?: (cells: string[], index: number) => string[]
 }
 
 export function singleLine(value: string): string {
@@ -36,7 +38,9 @@ ${notes.map((note) => `<p class="section-note">${escapeHtml(note)}</p>`).join('\
     return [...lines, ...notes.map((note) => `- ${markdownCell(note)}`), ''].join('\n')
   }
   const lines = [title, summary, '']
-  if (rows.length) {
+  if (table.textRow) {
+    for (const [index, row] of rows.entries()) lines.push(...table.textRow(row, index), '')
+  } else if (rows.length) {
     const widths = columns.map((c) => c.length)
     for (const row of rows)
       row.forEach((v, i) => {

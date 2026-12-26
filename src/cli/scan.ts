@@ -319,7 +319,9 @@ export async function runScan(
       : undefined
     if (plan) {
       await writeFile(join(target.outputDir, 'plan.json'), `${JSON.stringify(plan, null, 2)}\n`)
-      stdout.write(`  Upgrade plan  ${plan.steps.length} affected package versions (plan.json)\n`)
+      stdout.write(
+        `  Upgrade plan  ${plan.steps.length} affected package ${plan.steps.length === 1 ? 'version' : 'versions'} (plan.json)\n`,
+      )
     }
     const licenses = policy && evaluateLicenses(target.graph, policy)
     if (licenses) {
@@ -422,7 +424,10 @@ export async function runScan(
           scanSnapshot(target.graph, findingsDocument, readiness),
         )
       : undefined
-    if (history) stdout.write(`  History      ${history.length} recent scans in report.html\n`)
+    if (history)
+      stdout.write(
+        `  History      ${history.length} recent ${history.length === 1 ? 'scan' : 'scans'} in report.html\n`,
+      )
     await writeFile(
       join(target.outputDir, 'report.html'),
       buildReport({

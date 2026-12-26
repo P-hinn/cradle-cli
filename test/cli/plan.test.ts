@@ -10,6 +10,8 @@ import {
   resolveNpm,
   type UpgradePlan,
 } from '../../src/index.js'
+import { planTable } from '../../src/report/plan.js'
+import { renderReviewTable } from '../../src/report/table.js'
 import { cli, scratch } from '../support/cli.js'
 import { fixture } from '../support/fixtures.js'
 import { fakeOsv } from '../support/osv.js'
@@ -141,6 +143,12 @@ describe('plan safeguards', () => {
       return server.fetch(input, init)
     }
     const plan = await planUpgrades(graph, [finding], { manifest, fetch, cache: new MemoryCache() })
+    const text = renderReviewTable(planTable(plan), 'text')
+    expect(text).toContain('OSV findings · 1.2.6 (1) → 1.2.7 (0)')
+    expect(text).toContain('1 affected package version · 1 suggested command')
+    expect(renderReviewTable(planTable(plan, 'de'), 'html')).toContain(
+      'OSV-Befunde · 1.2.6 (1) → 1.2.7 (0)',
+    )
     expect(plan.steps[0]).toMatchObject({
       target: '1.2.7',
       command: 'npm install --save-exact minimist@1.2.7',

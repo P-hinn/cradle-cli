@@ -35,7 +35,7 @@ export function planTable(plan: UpgradePlan, lang: Language = 'en'): ReviewTable
         ? 'Befehle pinnen exakte Versionen. Vorher Kompatibilität prüfen und danach Tests und Scan wiederholen.'
         : 'Commands pin exact versions. Check compatibility first, then rerun tests and the scan.',
     )
-  if (plan.steps.length)
+  if (plan.steps.some((step) => step.checkedTargets.length))
     notes.push(
       de
         ? 'OSV wurde für jede Zielversion abgefragt. Neue Unterabhängigkeiten sind ungeprüft.'
@@ -44,8 +44,8 @@ export function planTable(plan: UpgradePlan, lang: Language = 'en'): ReviewTable
   return {
     title: `${de ? 'Maßnahmenplan' : 'Upgrade plan'} · ${plan.project.name}@${plan.project.version}`,
     summary: de
-      ? `${plan.steps.length} betroffene Paketversionen · ${commands} ${commands === 1 ? 'Befehlsvorschlag' : 'Befehlsvorschläge'}`
-      : `${plan.steps.length} affected package versions · ${commands} suggested ${commands === 1 ? 'command' : 'commands'}`,
+      ? `${plan.steps.length} ${plan.steps.length === 1 ? 'betroffene Paketversion' : 'betroffene Paketversionen'} · ${commands} ${commands === 1 ? 'Befehlsvorschlag' : 'Befehlsvorschläge'}`
+      : `${plan.steps.length} affected package ${plan.steps.length === 1 ? 'version' : 'versions'} · ${commands} suggested ${commands === 1 ? 'command' : 'commands'}`,
     columns: de
       ? ['Priorität', 'Paket', 'Ziel', 'Befunde', 'Nächster Schritt']
       : ['Priority', 'Package', 'Target', 'Advisories', 'Next step'],
@@ -57,6 +57,12 @@ export function planTable(plan: UpgradePlan, lang: Language = 'en'): ReviewTable
         action.push(`${de ? 'Am Ziel' : 'At target'} · ${step.targetAdvisories.join(', ')}`)
       if (step.withoutFix.length && step.target)
         action.push(`${actions['no-fix']} · ${step.withoutFix.join(', ')}`)
+      if (step.checkedTargets.length > 1) {
+        const path = step.checkedTargets
+          .map((check) => `${check.version} (${check.advisories.length})`)
+          .join(' → ')
+        action.push(`${de ? 'OSV-Befunde' : 'OSV findings'} · ${path}`)
+      }
       return [
         `${step.knownExploited ? 'KEV · ' : ''}${t.severity[step.severity]}`,
         `${step.name}@${step.from}`,
@@ -65,6 +71,17 @@ export function planTable(plan: UpgradePlan, lang: Language = 'en'): ReviewTable
         action.filter(Boolean).join(' · '),
       ]
     }),
+    textRow: ([priority, pkg, target, ids, next], index) => {
+      const lines = [`${index + 1}. ${pkg} → ${target} · ${priority}`]
+      const [action, ...detail] = (next ?? '').split(' · ')
+      lines.push(`   ${action}`)
+      if (detail.length) lines.push(`   ${detail.join(' · ')}`)
+      const advisories = (ids ?? '').split(', ')
+      for (let i = 0; i < advisories.length; i += 3) {
+        lines.push(`   ${advisories.slice(i, i + 3).join(', ')}`)
+      }
+      return lines
+    },
     notes,
   }
 }

@@ -82,6 +82,9 @@ describe('scan history', () => {
       { vulnerabilities: null, activeDelta: null },
       { activeDelta: 0 },
     ])
+    const text = await cli(['history', '--output-dir', dir, '--lang', 'de'])
+    expect(text.out).toContain('Mit Fix')
+    expect(text.out).toContain('Aktiv offline (Δ —)')
     const md = await cli(['history', '--output-dir', dir, '--format', 'markdown'])
     expect(md.out).toContain('offline')
     expect((await cli(['history', '--limit', '0'])).code).toBe(2)

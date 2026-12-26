@@ -21,6 +21,7 @@ export function historyTable(points: HistoryPoint[], lang: Language = 'en'): Rev
           'Δ',
           'Kritisch',
           'Hoch',
+          'Mit Fix',
           'VEX',
           'Ohne Lizenzangabe',
           'Offene Checks',
@@ -35,6 +36,7 @@ export function historyTable(points: HistoryPoint[], lang: Language = 'en'): Rev
           'Δ',
           'Critical',
           'High',
+          'Fixable',
           'VEX',
           'Missing licenses',
           'Open checks',
@@ -52,11 +54,35 @@ export function historyTable(points: HistoryPoint[], lang: Language = 'en'): Rev
         delta === null ? '—' : `${delta > 0 ? '+' : ''}${delta}`,
         String(v?.critical ?? '—'),
         String(v?.high ?? '—'),
+        String(v?.fixable ?? '—'),
         String(v?.suppressed ?? '—'),
         String(p.missingLicenses),
         String(p.openChecks),
       ]
     }),
+    textRow: ([
+      time,
+      product,
+      scope,
+      source,
+      count,
+      active,
+      delta,
+      critical,
+      high,
+      fixable,
+      vex,
+      missing,
+      open,
+    ]) => [
+      `${time} UTC · ${product} · ${scope} · ${source}`,
+      de
+        ? `  Aktiv ${active} (Δ ${delta}) · Kritisch ${critical} · Hoch ${high} · Mit Fix ${fixable} · VEX ${vex}`
+        : `  Active ${active} (Δ ${delta}) · Critical ${critical} · High ${high} · Fixable ${fixable} · VEX ${vex}`,
+      de
+        ? `  Pakete ${count} · Ohne Lizenzangabe ${missing} · Offene Checks ${open}`
+        : `  Packages ${count} · Missing licenses ${missing} · Open checks ${open}`,
+    ],
     notes: points.length
       ? []
       : [

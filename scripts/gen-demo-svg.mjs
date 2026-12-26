@@ -42,46 +42,42 @@ const PADDING_X = 20
 const CHROME_HEIGHT = 34
 
 /**
- * The session, exactly as it was printed. `style` picks a colour; `null` is the
+ * An excerpt captured on 2026-12-26. Advisory counts can change. `style` picks a colour; `null` is the
  * ordinary body text.
  */
 const SESSION = [
-  { text: '$ npx cradle-cli scan', style: 'command' },
+  { text: '$ npx cradle-cli scan --plan --history --sbom-format both', style: 'command' },
+  { text: '  Upgrade plan  2 affected package versions (plan.json)', style: 'accent' },
+  { text: '  History      1 recent scan in report.html', style: 'dim' },
   { text: '', style: null },
-  {
-    text: `cradle ${version} · acme-express-service 2.1.0 · npm · production only`,
-    style: 'dim',
-  },
+  { text: `cradle ${version} · acme-express-service 2.1.0 · npm · production only`, style: 'dim' },
   { text: '', style: null },
   { text: '  Components   4 (3 direct, 1 transitive)', style: null },
   { text: '  Licences     4 known, 0 unknown', style: null },
-  { text: '  Findings     8 (1 critical, 3 high, 4 medium)', style: 'high' },
+  { text: '  Findings     7 (1 critical, 3 high, 3 medium)', style: 'high' },
   { text: '  CRA checks   4 met, 2 partial', style: null },
   { text: '  Report       .cradle/report.html', style: 'accent' },
-  { text: '  Output       .cradle/ · CycloneDX 1.6', style: null },
+  { text: '  Output       .cradle/ · CycloneDX 1.6 + SPDX 2.3', style: null },
   { text: '', style: null },
-  { text: '  Next steps', style: null },
+  { text: 'Upgrade plan · acme-express-service@2.1.0', style: 'accent' },
+  { text: '2 affected package versions · 2 suggested commands', style: null },
+  { text: '', style: null },
+  { text: '1. minimist@1.2.0 → 1.2.6 (patch) · critical', style: 'critical' },
+  { text: '   npm install --save-exact minimist@1.2.6', style: 'command' },
+  { text: '   GHSA-vh95-rmgr-6w4m, GHSA-xvch-5gv4-984h', style: 'dim' },
+  { text: '', style: null },
+  { text: '2. lodash@4.17.15 → 4.18.1 (minor) · high', style: 'high' },
+  { text: '   npm install --save-exact lodash@4.18.1', style: 'command' },
+  { text: '   OSV findings · 4.18.0 (1) → 4.18.1 (0)', style: 'ok' },
+  { text: '   GHSA-29mw-wpgm-hmr9, GHSA-35jh-r3h4-6jhm, GHSA-p6mc-m468-83gw', style: 'dim' },
+  { text: '   GHSA-r5fr-rjxr-66jc, GHSA-xxjr-mmjv-4gpg', style: 'dim' },
+  { text: '', style: null },
+  { text: '$ npx cradle-cli diff .cradle/sbom.spdx.json --fail-on any', style: 'command' },
   {
-    text: '    · minimist 1.2.0 -> 1.2.6  (clears 2 findings, worst critical, direct)',
-    style: 'dim',
+    text: 'SBOM comparison · acme-express-service@2.1.0 → acme-express-service@2.1.0',
+    style: 'accent',
   },
-  {
-    text: '    · lodash 4.17.15 -> 4.18.0  (clears 6 findings, worst high, direct)',
-    style: 'dim',
-  },
-  { text: '', style: null },
-  { text: '$ npx cradle-cli check --fail-on high', style: 'command' },
-  { text: '', style: null },
-  { text: '  New since the baseline', style: null },
-  { text: '    critical GHSA-xvch-5gv4-984h  minimist 1.2.0  (fix in 1.2.6)', style: 'critical' },
-  { text: '    high     GHSA-35jh-r3h4-6jhm  lodash 4.17.15  (fix in 4.17.21)', style: 'high' },
-  { text: '    high     GHSA-p6mc-m468-83gw  lodash 4.17.15  (fix in 4.17.19)', style: 'high' },
-  { text: '    …', style: 'dim' },
-  { text: '', style: null },
-  { text: '  Failing: 4 new findings at or above high.', style: 'critical' },
-  { text: '', style: null },
-  { text: '$ echo $?', style: 'command' },
-  { text: '1', style: null },
+  { text: '0 added · 0 removed · 0 changed · 4 unchanged', style: 'ok' },
 ]
 
 const width = Math.round(
@@ -112,7 +108,7 @@ const rows = SESSION.map((line, index) => {
   return `  <text x="${PADDING_X}" y="${y}" fill="${fill}">${escapeXml(line.text)}</text>`
 }).filter(Boolean)
 
-const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" role="img" aria-label="Terminal session: npx cradle-cli scan reports 4 components and 8 findings, then npx cradle-cli check exits 1 on findings above the threshold.">
+const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" role="img" aria-label="Recorded scan with two checked upgrade suggestions and matching SPDX and CycloneDX inventories.">
   <rect width="${width}" height="${height}" rx="8" fill="${THEME.background}" stroke="${THEME.border}"/>
   <path d="M0 8 a8 8 0 0 1 8 -8 h${width - 16} a8 8 0 0 1 8 8 v${CHROME_HEIGHT - 8} h-${width} z" fill="${THEME.chrome}"/>
   <line x1="0" y1="${CHROME_HEIGHT}" x2="${width}" y2="${CHROME_HEIGHT}" stroke="${THEME.border}"/>
