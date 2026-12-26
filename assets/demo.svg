@@ -10,7 +10,7 @@
   <text x="20" y="62" fill="#5aa9e6">$</text><text x="36.04" y="62" fill="#e6edf3">npx&#160;cradle-cli&#160;scan&#160;--plan&#160;--history&#160;--sbom-format&#160;both</text>
   <text x="20" y="81" fill="#9ecbff">&#160;&#160;Upgrade&#160;plan&#160;&#160;2&#160;affected&#160;package&#160;versions&#160;(plan.json)</text>
   <text x="20" y="100" fill="#7d8b99">&#160;&#160;History&#160;&#160;&#160;&#160;&#160;&#160;1&#160;recent&#160;scan&#160;in&#160;report.html</text>
-  <text x="20" y="138" fill="#7d8b99">cradle&#160;0.4.0&#160;·&#160;acme-express-service&#160;2.1.0&#160;·&#160;npm&#160;·&#160;production&#160;only</text>
+  <text x="20" y="138" fill="#7d8b99">cradle&#160;1.0.0&#160;·&#160;acme-express-service&#160;2.1.0&#160;·&#160;npm&#160;·&#160;production&#160;only</text>
   <text x="20" y="176" fill="#c9d3de">&#160;&#160;Components&#160;&#160;&#160;4&#160;(3&#160;direct,&#160;1&#160;transitive)</text>
   <text x="20" y="195" fill="#c9d3de">&#160;&#160;Licences&#160;&#160;&#160;&#160;&#160;4&#160;known,&#160;0&#160;unknown</text>
   <text x="20" y="214" fill="#f0a868">&#160;&#160;Findings&#160;&#160;&#160;&#160;&#160;7&#160;(1&#160;critical,&#160;3&#160;high,&#160;3&#160;medium)</text>

@@ -1,6 +1,6 @@
 {
   "name": "cradle-cli",
-  "version": "0.4.0",
+  "version": "1.0.0",
   "description": "Generate and compare CycloneDX and SPDX SBOMs, check vulnerability and license policies, and plan upgrades for npm, pnpm and Yarn.",
   "keywords": [
     "sbom",

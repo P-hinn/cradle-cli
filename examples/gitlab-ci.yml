@@ -33,7 +33,7 @@ stages:
 variables:
   # Pin the tool, not a range. A moving version in CI means a pipeline that
   # changes its mind about your dependencies without anyone deciding to.
-  CRADLE_VERSION: '0.4.0'
+  CRADLE_VERSION: '1.0.0'
   # Where the gate goes red. One of: critical, high, medium, low, never.
   CRADLE_FAIL_ON: 'high'
 
