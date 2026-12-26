@@ -1,7 +1,7 @@
 name: cradle
 description: >-
-  Write a CycloneDX SBOM, look up known vulnerabilities, and fail the build on
-  findings that are new since the baseline.
+  Generate SBOMs and an HTML report, check upgrade candidates, and enforce
+  vulnerability thresholds and license rules for npm projects.
 
 branding:
   icon: shield
@@ -19,8 +19,8 @@ inputs:
     default: '0.4.0'
   fail-on:
     description: >-
-      Fail at or above this severity: critical, high, medium, low, or never to
-      report without failing.
+      Fail on new findings at or above critical, high, medium or low.
+      Use never to disable the severity threshold only.
     default: high
   license-policy:
     description: Path to a JSON license policy relative to the workflow working directory.
@@ -41,7 +41,7 @@ inputs:
     description: Include development dependencies.
     default: 'false'
   offline:
-    description: Skip the vulnerability lookup and produce the SBOM only.
+    description: Skip network lookups. A configured license policy still applies.
     default: 'false'
   require-complete:
     description: Stop if the dependency inventory has resolution notes.
@@ -49,6 +49,15 @@ inputs:
   no-baseline:
     description: Ignore .cradle/baseline.json and treat every finding as new.
     default: 'false'
+  sbom-format:
+    description: Write cyclonedx, spdx, or both formats.
+    default: cyclonedx
+  plan:
+    description: Check proposed upgrades online and include plan.json with the report.
+    default: 'false'
+  compare:
+    description: Path to an earlier SBOM to compare in the report.
+    default: ''
   spec-version:
     description: CycloneDX version to emit, 1.6 or 1.7.
     default: '1.6'
@@ -90,10 +99,15 @@ runs:
         CRADLE_PATH: ${{ inputs.path }}
         CRADLE_INCLUDE_DEV: ${{ inputs.include-dev }}
         CRADLE_OFFLINE: ${{ inputs.offline }}
+        CRADLE_SBOM_FORMAT: ${{ inputs.sbom-format }}
+        CRADLE_PLAN: ${{ inputs.plan }}
+        CRADLE_COMPARE: ${{ inputs.compare }}
         CRADLE_SPEC_VERSION: ${{ inputs.spec-version }}
       run: |
         set -euo pipefail
-        args=("scan" "$CRADLE_PATH" "--spec-version" "$CRADLE_SPEC_VERSION")
+        args=("scan" "$CRADLE_PATH" "--spec-version" "$CRADLE_SPEC_VERSION" "--sbom-format" "$CRADLE_SBOM_FORMAT")
+        if [ "$CRADLE_PLAN" = "true" ]; then args+=("--plan"); fi
+        if [ -n "$CRADLE_COMPARE" ]; then args+=("--compare" "$CRADLE_COMPARE"); fi
         # Written as if-blocks rather than `[ ... ] && args+=(...)`: that form is
         # safe here but becomes a silent early exit under `set -e` the moment it
         # ends up as the last line of the script.
@@ -162,10 +176,15 @@ runs:
         name: ${{ inputs.artifact-name }}
         path: |
           ${{ inputs.path }}/.cradle/report.html
-          ${{ inputs.path }}/.cradle/sbom.cdx.json
+          ${{ inputs.sbom-format != 'spdx' && format('{0}/.cradle/sbom.cdx.json', inputs.path) || '' }}
+          ${{ inputs.sbom-format != 'cyclonedx' && format('{0}/.cradle/sbom.spdx.json', inputs.path) || '' }}
+          ${{ inputs.plan == 'true' && format('{0}/.cradle/plan.json', inputs.path) || '' }}
+          ${{ inputs.compare != '' && format('{0}/.cradle/diff.json', inputs.path) || '' }}
           ${{ inputs.path }}/.cradle/findings.json
           ${{ inputs.license-policy != '' && format('{0}/.cradle/licenses.json', inputs.path) || '' }}
-        if-no-files-found: warn
+        # .cradle is hidden. Only the explicit output files above may be uploaded.
+        include-hidden-files: true
+        if-no-files-found: error
 
     - name: Comment on the pull request
       if: ${{ inputs.comment-on-pr == 'true' && github.event_name == 'pull_request' }}

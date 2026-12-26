@@ -12,7 +12,7 @@ export function singleLine(value: string): string {
   return value.replace(/[\p{Cc}\u2028\u2029]/gu, ' ')
 }
 
-function cell(value: string): string {
+export function markdownCell(value: string): string {
   return escapeHtml(singleLine(value)).replace(/[\\|`*_[\]~]/g, '\\$&')
 }
 
@@ -30,10 +30,10 @@ ${rows.length ? `<div class="scroll"><table><thead>${row(columns, 'th')}</thead>
 ${notes.map((note) => `<p class="section-note">${escapeHtml(note)}</p>`).join('\n')}</section>`
   }
   if (format === 'markdown') {
-    const row = (cells: string[]) => `| ${cells.map(cell).join(' | ')} |`
-    const lines = [`### ${cell(title)}`, '', cell(summary), '']
+    const row = (cells: string[]) => `| ${cells.map(markdownCell).join(' | ')} |`
+    const lines = [`### ${markdownCell(title)}`, '', markdownCell(summary), '']
     if (rows.length) lines.push(row(columns), row(columns.map(() => '---')), ...rows.map(row), '')
-    return [...lines, ...notes.map((note) => `- ${cell(note)}`), ''].join('\n')
+    return [...lines, ...notes.map((note) => `- ${markdownCell(note)}`), ''].join('\n')
   }
   const lines = [title, summary, '']
   if (rows.length) {

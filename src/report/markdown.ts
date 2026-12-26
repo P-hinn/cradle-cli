@@ -1,7 +1,9 @@
 import type { GateThresholds } from '../core/vulns/gate.js'
 import { severityRank } from '../core/vulns/severity.js'
 import type { BaselineDiff, Finding } from '../types/index.js'
+import { safeUrl } from './escape.js'
 import { type Language, type Strings, strings } from './i18n/index.js'
+import { markdownCell } from './table.js'
 
 /**
  * The gate's thresholds as a phrase, in the reader's language.
@@ -75,10 +77,10 @@ export function buildPullRequestComment(input: PullRequestCommentInput): string 
       ? licenseFailure.trimEnd()
       : `${licenseFailure}### ${verdict(input, t)}`,
     '',
-    `\`${input.project.name}@${input.project.version}\` · ` +
+    `${inlineCode(`${input.project.name}@${input.project.version}`)} · ` +
       t.markdown.subtitle(
         input.componentCount,
-        input.packageManager,
+        markdownCell(input.packageManager),
         input.scope === 'all' ? t.markdown.scopeAll : t.markdown.scopeProduction,
       ),
     '',
@@ -99,13 +101,13 @@ export function buildPullRequestComment(input: PullRequestCommentInput): string 
       (a, b) => severityRank(a.severity) - severityRank(b.severity),
     )
     for (const finding of sorted.slice(0, MAX_ROWS)) {
-      const fix = finding.fixedIn === undefined ? t.markdown.noFixYet : `\`${finding.fixedIn}\``
+      const fix = finding.fixedIn === undefined ? t.markdown.noFixYet : inlineCode(finding.fixedIn)
       const route = finding.component.direct
         ? ''
-        : `<br><sub>${escapeCell(finding.path.join(' › '))}</sub>`
+        : `<br><sub>${markdownCell(finding.path.join(' › '))}</sub>`
       lines.push(
-        `| ${t.severity[finding.severity]} | [${escapeCell(finding.id)}](${finding.osvUrl}) | ` +
-          `\`${escapeCell(finding.component.name)}\` ${escapeCell(finding.component.version)}${route} | ${fix} |`,
+        `| ${t.severity[finding.severity]} | ${advisoryLink(finding)} | ` +
+          `${inlineCode(finding.component.name)} ${markdownCell(finding.component.version)}${route} | ${fix} |`,
       )
     }
     if (sorted.length > MAX_ROWS) {
@@ -134,10 +136,12 @@ export function buildPullRequestComment(input: PullRequestCommentInput): string 
   }
 
   if (input.artifactName !== undefined) {
-    lines.push(t.markdown.artifact(escapeCell(input.artifactName)), '')
+    lines.push(t.markdown.artifact(markdownCell(input.artifactName)), '')
   }
 
-  lines.push(`<sub>${t.markdown.footer(input.toolName, input.toolVersion)}</sub>`)
+  lines.push(
+    `<sub>${t.markdown.footer(markdownCell(input.toolName), markdownCell(input.toolVersion))}</sub>`,
+  )
 
   return lines.join('\n')
 }
@@ -152,7 +156,19 @@ function verdict(input: PullRequestCommentInput, t: Strings): string {
   return t.markdown.verdictClean
 }
 
-/** Keep advisory text from breaking out of a markdown table cell. */
-function escapeCell(value: string): string {
-  return value.replace(/\|/g, '\\|').replace(/\r?\n/g, ' ')
+/** Keep ordinary identifiers compact. Escape markup in free-form supplier values. */
+function inlineCode(value: string): string {
+  return /^[a-z0-9._+/@:-]+$/i.test(value) ? `\`${value}\`` : `<code>${markdownCell(value)}</code>`
+}
+
+function advisoryLink(finding: Finding): string {
+  const label = markdownCell(finding.id)
+  const url = safeUrl(finding.osvUrl)
+  if (!url) return label
+  // Serialize spaces, angle brackets and newlines before inserting into Markdown.
+  const href = new URL(url).href
+    .replaceAll('(', '%28')
+    .replaceAll(')', '%29')
+    .replaceAll('|', '%7C')
+  return `[${label}](${href})`
 }

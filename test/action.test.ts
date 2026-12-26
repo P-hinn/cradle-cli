@@ -12,6 +12,7 @@ interface ActionStep {
   run?: string
   if?: string
   env?: Record<string, string>
+  with?: Record<string, unknown>
 }
 
 interface Action {
@@ -106,6 +107,67 @@ describe('action.yml', () => {
     }
     expect(ACTION.inputs.version?.default).toBe(pkg.version)
   })
+
+  it('uploads only explicit generated evidence, including hidden .cradle files', () => {
+    const upload = ACTION.runs.steps.find((step) => step.uses?.includes('upload-artifact'))
+    expect(upload).toBeDefined()
+    const options = upload?.with ?? {}
+    const path = String(options.path)
+    expect(options['include-hidden-files']).toBe(true)
+    const paths = [...path.matchAll(/\.cradle\/([a-z.]+)/g)].map((match) => match[1])
+    expect(paths.sort()).toEqual([
+      'diff.json',
+      'findings.json',
+      'licenses.json',
+      'plan.json',
+      'report.html',
+      'sbom.cdx.json',
+      'sbom.spdx.json',
+    ])
+    expect(path).not.toContain('*')
+  })
+
+  it.skipIf(process.platform === 'win32')(
+    'forwards the requested evidence options without splitting paths',
+    () => {
+      const scan = ACTION.runs.steps.find((step) => step.id === 'scan')
+      const result = spawnSync(
+        'bash',
+        [
+          '-e',
+          '-c',
+          `
+      GITHUB_OUTPUT=/dev/null
+      npx() { printf '%s\\n' "$@"; }
+      ${scan?.run ?? ''}
+    `,
+        ],
+        {
+          env: {
+            ...process.env,
+            ...scan?.env,
+            CRADLE_COMPARE: 'previous report.json',
+            CRADLE_PLAN: 'true',
+            CRADLE_SBOM_FORMAT: 'both',
+            CRADLE_LICENSE_POLICY: 'my policy.json',
+          },
+          encoding: 'utf8',
+        },
+      )
+      expect(result.status, result.stderr).toBe(0)
+      expect(result.stdout.trim().split('\n')).toEqual(
+        expect.arrayContaining([
+          '--compare',
+          'previous report.json',
+          '--plan',
+          '--sbom-format',
+          'both',
+          '--license-policy',
+          'my policy.json',
+        ]),
+      )
+    },
+  )
 
   it.skipIf(process.platform === 'win32').each([0, 1, 2])(
     'captures exit %i under the runner’s bash -e and uses one check',

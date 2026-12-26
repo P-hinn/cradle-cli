@@ -141,6 +141,30 @@ describe('buildPullRequestComment', () => {
     expect(body).toContain('GHSA-a b')
   })
 
+  it('keeps external package text inside the comment and validates advisory links', () => {
+    const body = comment({
+      project: { name: 'demo`\n### incorrect verdict', version: '1' },
+      diff: diff({
+        added: [
+          finding('a', 'high', {
+            id: 'advisory](broken)',
+            osvUrl: 'javascript:bad()',
+            fixedIn: '2`\n<br>',
+            path: ['app', '<img>'],
+            component: { ...finding('pkg', 'high').component, direct: false },
+          }),
+          finding('b', 'low', { osvUrl: 'https://example.test/a) |b' }),
+        ],
+      }),
+    })
+    expect(body).not.toContain('\n### incorrect verdict')
+    expect(body).not.toContain('javascript:')
+    expect(body).not.toContain('<img>')
+    expect(body).toContain('&lt;img&gt;')
+    expect(body).toContain('https://example.test/a%29%20%7Cb')
+    expect(body).not.toContain('advisory](broken)')
+  })
+
   it('carries the disclaimer', () => {
     expect(comment()).toContain('not legal advice and not a conformity assessment')
   })
