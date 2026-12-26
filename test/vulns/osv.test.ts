@@ -34,7 +34,7 @@ describe('queryOsv', () => {
 
   it('splits into batches of at most the configured size', async () => {
     const many = Array.from({ length: 5 }, (_, i) => ({ name: `pkg-${i}`, version: '1.0.0' }))
-    const osv = fakeOsv({ batchResponse: { results: [{}, {}] } })
+    const osv = fakeOsv()
     await queryOsv(many, { fetch: osv.fetch, cache: NULL_CACHE, batchSize: 2 })
 
     const batches = osv.calls.filter((url) => url.endsWith('/querybatch'))
@@ -155,5 +155,57 @@ describe('queryOsv', () => {
     const result = await queryOsv([], { fetch: osv.fetch, cache: NULL_CACHE })
     expect(osv.calls).toEqual([])
     expect(result.byPackage.size).toBe(0)
+  })
+})
+
+describe('OSV paging and incomplete data', () => {
+  it('only requests more pages for affected queries and deduplicates overlapping results', async () => {
+    const bodies: unknown[] = []
+    const fetch: typeof globalThis.fetch = async (input, init) => {
+      if (!String(input).endsWith('/querybatch'))
+        return Response.json({ id: String(input).split('/').pop() })
+      bodies.push(JSON.parse(String(init?.body)))
+      return Response.json({
+        results:
+          bodies.length === 1
+            ? [{}, { vulns: [{ id: 'one' }], next_page_token: 'next' }]
+            : [{ vulns: [{ id: 'one' }, { id: 'two' }] }],
+      })
+    }
+    const result = await queryOsv(PACKAGES, { fetch, cache: NULL_CACHE })
+    expect(bodies[1]).toEqual({
+      queries: [
+        { package: { name: 'minimist', ecosystem: 'npm' }, version: '1.2.0', page_token: 'next' },
+      ],
+    })
+    expect(result.byPackage.get('minimist@1.2.0')?.map((v) => v.id)).toEqual(['one', 'two'])
+    expect(result.requests).toBe(4)
+  })
+  it.each([
+    {},
+    { results: [{}] },
+    { results: [null, {}] },
+    { results: [{ vulns: [{}] }, {}] },
+    { results: [{ next_page_token: 'again' }, {}] },
+  ])('rejects malformed or partial results %j', async (batchResponse) => {
+    await expect(
+      queryOsv(PACKAGES, { fetch: fakeOsv({ batchResponse }).fetch, cache: NULL_CACHE }),
+    ).rejects.toThrow('incomplete')
+  })
+  it('refuses a response that repeats a page token', async () => {
+    const server = fakeOsv({ batchResponse: { results: [{ next_page_token: 'again' }] } })
+    await expect(
+      queryOsv(PACKAGES.slice(0, 1), { fetch: server.fetch, cache: NULL_CACHE }),
+    ).rejects.toThrow('incomplete')
+    expect(server.calls).toHaveLength(2)
+  })
+  it('does not trust details for another advisory', async () => {
+    const fetch: typeof globalThis.fetch = async (input) =>
+      Response.json(
+        String(input).endsWith('/querybatch')
+          ? { results: [{ vulns: [{ id: 'wanted' }] }, {}] }
+          : { id: 'another' },
+      )
+    await expect(queryOsv(PACKAGES, { fetch, cache: NULL_CACHE })).rejects.toThrow('incomplete')
   })
 })

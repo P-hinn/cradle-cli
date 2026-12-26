@@ -48,6 +48,10 @@ export async function queryOsv(
   options: OsvClientOptions,
 ): Promise<OsvResult> {
   const batchSize = Math.min(options.batchSize ?? MAX_BATCH, MAX_BATCH)
+  const concurrency = options.concurrency ?? 8
+  if (![batchSize, concurrency].every((n) => Number.isSafeInteger(n) && n > 0)) {
+    throw new CradleError('Invalid OSV batch size or concurrency.', 'Use positive integers.')
+  }
   const result: OsvResult = { byPackage: new Map(), requests: 0, cacheHits: 0 }
   if (queries.length === 0) return result
 
@@ -59,46 +63,85 @@ export async function queryOsv(
   /** advisory id -> its `modified` stamp, used as the cache key. */
   const wanted = new Map<string, string>()
   /** package key -> advisory ids affecting it. */
-  const idsByPackage = new Map<string, string[]>()
+  const idsByPackage = new Map<string, Set<string>>()
+  const incomplete = () =>
+    new CradleError(
+      'OSV returned an incomplete or invalid response.',
+      'Retry the lookup before using this result.',
+    )
 
   for (let offset = 0; offset < ordered.length; offset += batchSize) {
-    const chunk = ordered.slice(offset, offset + batchSize)
-    const response = await request<OsvBatchResponse>(
-      `${API}/querybatch`,
-      {
-        method: 'POST',
-        body: JSON.stringify({
-          queries: chunk.map((q) => ({
-            package: { name: q.name, ecosystem: 'npm' },
-            version: q.version,
-          })),
-        }),
-      },
-      options,
-    )
-    result.requests += 1
-
-    // Results align with the request array by index; an unaffected package
-    // comes back as an empty object rather than being omitted.
-    const results = response.results ?? []
-    for (const [index, query] of chunk.entries()) {
-      const ids = (results[index]?.vulns ?? []).map((v) => {
-        wanted.set(v.id, v.modified ?? '')
-        return v.id
-      })
-      if (ids.length > 0) idsByPackage.set(packageKey(query.name, query.version), ids)
+    // OSV paginates individual queries, not whole batches. Preserve the package
+    // identity while dropping finished queries from each subsequent request.
+    let pending = ordered.slice(offset, offset + batchSize).map((query) => ({
+      query,
+      token: undefined as string | undefined,
+      seen: new Set<string>(),
+    }))
+    while (pending.length) {
+      const response = await request<OsvBatchResponse>(
+        `${API}/querybatch`,
+        {
+          method: 'POST',
+          body: JSON.stringify({
+            queries: pending.map(({ query, token }) => ({
+              package: { name: query.name, ecosystem: 'npm' },
+              version: query.version,
+              page_token: token,
+            })),
+          }),
+        },
+        options,
+      )
+      result.requests++
+      if (!Array.isArray(response?.results) || response.results.length !== pending.length)
+        throw incomplete()
+      const next: typeof pending = []
+      for (const [index, item] of pending.entries()) {
+        const row = response.results[index]
+        if (
+          !row ||
+          typeof row !== 'object' ||
+          Array.isArray(row) ||
+          (row.vulns !== undefined && !Array.isArray(row.vulns))
+        )
+          throw incomplete()
+        const key = packageKey(item.query.name, item.query.version)
+        const ids = idsByPackage.get(key) ?? new Set<string>()
+        for (const v of row.vulns ?? []) {
+          if (
+            typeof v?.id !== 'string' ||
+            !v.id.trim() ||
+            (v.modified !== undefined && typeof v.modified !== 'string')
+          )
+            throw incomplete()
+          wanted.set(v.id, v.modified ?? '')
+          ids.add(v.id)
+        }
+        if (ids.size) idsByPackage.set(key, ids)
+        const token = row.next_page_token
+        if (token !== undefined && token !== '') {
+          if (typeof token !== 'string' || item.seen.has(token)) throw incomplete()
+          item.seen.add(token)
+          next.push({ ...item, token })
+        }
+      }
+      pending = next
     }
   }
 
   const details = new Map<string, OsvVulnerability>()
-  await forEachLimited([...wanted.entries()], options.concurrency ?? 8, async ([id, modified]) => {
+  await forEachLimited([...wanted.entries()], concurrency, async ([id, modified]) => {
     const cacheKey = `osv/v1/${id}@${modified}`
     const cached = await options.cache.get(cacheKey)
     if (cached !== undefined) {
       try {
-        details.set(id, JSON.parse(cached) as OsvVulnerability)
-        result.cacheHits += 1
-        return
+        const entry = JSON.parse(cached) as OsvVulnerability
+        if (entry?.id === id) {
+          details.set(id, entry)
+          result.cacheHits += 1
+          return
+        }
       } catch {
         // A corrupt cache entry is not worth failing over; refetch it.
       }
@@ -112,12 +155,13 @@ export async function queryOsv(
       options,
     )
     result.requests += 1
+    if (vulnerability?.id !== id) throw incomplete()
     details.set(id, vulnerability)
     await options.cache.set(cacheKey, JSON.stringify(vulnerability))
   })
 
   for (const [key, ids] of idsByPackage) {
-    const vulnerabilities = ids
+    const vulnerabilities = [...ids]
       .map((id) => details.get(id))
       .filter((v): v is OsvVulnerability => v !== undefined)
       // A withdrawn advisory is one the upstream database retracted.
@@ -137,6 +181,7 @@ async function request<T>(url: string, init: RequestInit, options: OsvClientOpti
     let response: Response
     try {
       response = await options.fetch(url, {
+        signal: AbortSignal.timeout(20000),
         ...init,
         headers: {
           'content-type': 'application/json',
