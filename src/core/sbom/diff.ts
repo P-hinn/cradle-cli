@@ -1,4 +1,5 @@
 import semver from 'semver'
+import parseSpdx from 'spdx-expression-parse'
 import type { DependencyGraph, ResolveNote } from '../../types/index.js'
 import { CradleError } from '../errors.js'
 import { licenseText } from './license.js'
@@ -59,6 +60,32 @@ function unique(values: string[]): string[] {
   return [...new Set(values)].sort()
 }
 
+// SPDX represents a list of declared licenses as a single AND expression.
+// Split only top-level conjunctions and preserve the grouping of alternatives.
+function licenseTerms(text: string): string[] {
+  if (!/[()\s]/.test(text)) return [text]
+  try {
+    return splitTerms(parseSpdx(text))
+  } catch {
+    // A free-form license name still participates in the comparison.
+    return [text]
+  }
+}
+
+function splitTerms(node: parseSpdx.Info): string[] {
+  if ('conjunction' in node && node.conjunction === 'and') {
+    return [...splitTerms(node.left), ...splitTerms(node.right)]
+  }
+  return [renderTerm(node)]
+}
+
+function renderTerm(node: parseSpdx.Info): string {
+  if ('license' in node) {
+    return node.license + (node.plus ? '+' : '') + (node.exception ? ` WITH ${node.exception}` : '')
+  }
+  return `(${renderTerm(node.left)} ${node.conjunction.toUpperCase()} ${renderTerm(node.right)})`
+}
+
 /** Group by package and version. A different installation path or document ID
  * alone is not a release change. Keep the number of copies instead. */
 function inventory(graph: DependencyGraph): Map<string, Map<string, PackageSnapshot>> {
@@ -79,7 +106,8 @@ function inventory(graph: DependencyGraph): Map<string, Map<string, PackageSnaps
     row.copies++
     row.direct ||= component.direct
     if (!component.licenses.length) row.licenses.push('(unknown)')
-    for (const license of component.licenses) row.licenses.push(licenseText(license))
+    for (const license of component.licenses)
+      row.licenses.push(...licenseTerms(licenseText(license)))
     if (!component.hashes.length) row.hashes.push('(unknown)')
     for (const hash of component.hashes)
       row.hashes.push(`${hash.alg}:${hash.content.toLowerCase()}`)

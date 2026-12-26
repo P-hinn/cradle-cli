@@ -196,6 +196,32 @@ describe('readCycloneDx — refusals', () => {
     ).toThrow(CradleError)
   })
 
+  it.each([
+    { dependencies: [null] },
+    { dependencies: [{ ref: 'root', dependsOn: 'c1' }] },
+    { dependencies: [{ ref: 'root', dependsOn: [0] }] },
+    ...['properties', 'hashes', 'externalReferences', 'licenses'].map((field) => ({
+      components: [{ name: 'pkg', purl: 'pkg:npm/pkg@1', [field]: [null] }],
+    })),
+  ])('reports malformed supplier data as a CradleError for %j', (fields) => {
+    expect(() => readCycloneDx(document(fields), OPTIONS)).toThrow(CradleError)
+  })
+
+  it('reports an unresolved edge once and keeps the remaining dependencies', () => {
+    const read = readCycloneDx(
+      document({
+        dependencies: [
+          { ref: 'root', dependsOn: ['c1', 'missing'] },
+          { ref: 'c1', dependsOn: ['missing'] },
+        ],
+      }),
+      OPTIONS,
+    )
+    expect(read.notes).toMatchObject([{ kind: 'unresolved-dependency', subject: 'missing' }])
+    expect(read.edges.get('root')).toEqual(['c1'])
+    expect(read.edges.get('c1')).toEqual([])
+  })
+
   it('fails loudly on malformed JSON', () => {
     expect(() => readCycloneDx('{oops', OPTIONS)).toThrow(CradleError)
   })

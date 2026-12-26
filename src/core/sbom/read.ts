@@ -10,6 +10,7 @@ import type {
 } from '../../types/index.js'
 import { CradleError } from '../errors.js'
 import { npmPurl } from './purl.js'
+import { objectList } from './read-objects.js'
 import { fromSpdx } from './read-spdx.js'
 
 /**
@@ -92,23 +93,11 @@ function readDocument(document: CdxDocument, options: ReadSbomOptions): Dependen
   const components: ResolvedComponent[] = []
   /** bom-ref of every component we kept, so edges can be filtered to them. */
   const kept = new Set<string>([root.bomRef])
+  const declared = new Set(kept)
 
   const pending: CdxComponentLike[] = []
   function enqueue(items: CdxComponentLike[] | undefined) {
-    if (items === undefined) return
-    if (!Array.isArray(items))
-      throw new CradleError(
-        `Invalid components in ${options.path}`,
-        'Expected an array of components.',
-      )
-    for (const item of items) {
-      if (!item || typeof item !== 'object' || Array.isArray(item))
-        throw new CradleError(
-          `Invalid component in ${options.path}`,
-          'Expected a component object.',
-        )
-      pending.push(item)
-    }
+    for (const item of objectList(items, `${options.path} components`)) pending.push(item)
   }
   enqueue(document.components)
   enqueue(rootSource.components)
@@ -118,6 +107,16 @@ function readDocument(document: CdxDocument, options: ReadSbomOptions): Dependen
     let version = typeof source.version === 'string' ? source.version : undefined
     const purl = typeof source.purl === 'string' ? source.purl : undefined
     const bomRef = typeof source['bom-ref'] === 'string' ? source['bom-ref'] : purl
+
+    if (bomRef) {
+      if (declared.has(bomRef)) {
+        throw new CradleError(
+          `Duplicate component reference in ${options.path}: ${bomRef}`,
+          'Use distinct references for separate installations of a package.',
+        )
+      }
+      declared.add(bomRef)
+    }
 
     // Both advisory sources are keyed on an npm name and version. Anything else
     // is reported rather than dropped: a component count that silently shrank
@@ -178,12 +177,6 @@ function readDocument(document: CdxDocument, options: ReadSbomOptions): Dependen
       continue
     }
 
-    if (kept.has(bomRef)) {
-      throw new CradleError(
-        `Duplicate component reference in ${options.path}: ${bomRef}`,
-        'Use distinct references for separate installations of a package.',
-      )
-    }
     const licenses = readLicenses(source.licenses)
     const properties = propertyMap(source.properties)
     const component: ResolvedComponent = {
@@ -203,7 +196,7 @@ function readDocument(document: CdxDocument, options: ReadSbomOptions): Dependen
       workspace: properties.get('cradle:workspace') === 'true',
       kinds: [],
     }
-    const distribution = (source.externalReferences ?? []).find(
+    const distribution = objectList(source.externalReferences, 'externalReferences').find(
       (reference) => reference.type === 'distribution' && typeof reference.url === 'string',
     )
     if (distribution !== undefined) component.resolvedUrl = distribution.url as string
@@ -212,7 +205,7 @@ function readDocument(document: CdxDocument, options: ReadSbomOptions): Dependen
     kept.add(bomRef)
   }
 
-  const edges = readEdges(document.dependencies, kept)
+  const edges = readEdges(document.dependencies, kept, declared, notes)
 
   // A document written by another tool carries no cradle:relationship property,
   // so directness comes from the graph: one hop from the product.
@@ -277,7 +270,7 @@ function propertyMap(
   properties: { name?: unknown; value?: unknown }[] | undefined,
 ): Map<string, string> {
   const map = new Map<string, string>()
-  for (const property of properties ?? []) {
+  for (const property of objectList(properties, 'properties')) {
     if (typeof property.name === 'string' && typeof property.value === 'string') {
       map.set(property.name, property.value)
     }
@@ -287,7 +280,7 @@ function propertyMap(
 
 function readLicenses(choices: CdxLicenseChoice[] | undefined): ResolvedLicense[] {
   const licenses: ResolvedLicense[] = []
-  for (const choice of choices ?? []) {
+  for (const choice of objectList(choices, 'licenses')) {
     if (typeof choice.expression === 'string') {
       licenses.push({ kind: 'expression', expression: choice.expression })
     } else if (typeof choice.license?.id === 'string') {
@@ -305,7 +298,7 @@ function readHashes(
   hashes: { alg?: unknown; content?: unknown }[] | undefined,
 ): ResolvedComponent['hashes'] {
   const read: ResolvedComponent['hashes'] = []
-  for (const hash of hashes ?? []) {
+  for (const hash of objectList(hashes, 'hashes')) {
     if (typeof hash.alg !== 'string' || typeof hash.content !== 'string') continue
     if (!HASH_ALGORITHMS.includes(hash.alg)) continue
     read.push({
@@ -319,22 +312,42 @@ function readHashes(
 function readEdges(
   dependencies: { ref?: unknown; dependsOn?: unknown }[] | undefined,
   kept: ReadonlySet<string>,
+  declared: ReadonlySet<string>,
+  notes: ResolveNote[],
 ): Map<string, string[]> {
-  const edges = new Map<string, string[]>()
-  for (const entry of dependencies ?? []) {
-    if (typeof entry.ref !== 'string' || !kept.has(entry.ref)) continue
-    const targets = Array.isArray(entry.dependsOn)
-      ? entry.dependsOn.filter(
-          (target): target is string => typeof target === 'string' && kept.has(target),
+  const edges = new Map<string, Set<string>>()
+  const missing = new Set<string>()
+  for (const entry of objectList(dependencies, 'dependencies')) {
+    if (
+      typeof entry.ref !== 'string' ||
+      (entry.dependsOn !== undefined && !Array.isArray(entry.dependsOn))
+    ) {
+      throw new CradleError(
+        'Malformed SBOM dependency.',
+        'Expected a ref and an optional dependsOn array.',
+      )
+    }
+    const targets = edges.get(entry.ref) ?? new Set<string>()
+    for (const target of entry.dependsOn ?? []) {
+      if (typeof target !== 'string')
+        throw new CradleError(
+          'Malformed SBOM dependency reference.',
+          'Expected a string in dependsOn.',
         )
-      : []
-    edges.set(entry.ref, [...new Set([...(edges.get(entry.ref) ?? []), ...targets])].sort())
+      if (!kept.has(entry.ref)) continue
+      if (kept.has(target)) targets.add(target)
+      else if (!declared.has(target)) missing.add(target)
+    }
+    if (kept.has(entry.ref)) edges.set(entry.ref, targets)
   }
-  // A component with no entry is a leaf, not an unanalysed one.
-  for (const ref of kept) {
-    if (!edges.has(ref)) edges.set(ref, [])
-  }
-  return edges
+  for (const ref of missing)
+    notes.push({
+      kind: 'unresolved-dependency',
+      subject: ref,
+      message: 'The SBOM references a dependency without a matching component.',
+      hint: 'Include the referenced package in the inventory to check it.',
+    })
+  return new Map([...kept].map((ref) => [ref, [...(edges.get(ref) ?? [])].sort()]))
 }
 
 function describe(name?: string, version?: string, purl?: string): string {

@@ -59,6 +59,21 @@ describe('SBOM comparison', () => {
     expect(diffFailures(diff, 'added,removed')).toEqual([])
     expect(() => diffFailures(diff, 'typo')).toThrow('typo')
   })
+  it('compares declared license terms across different SPDX groupings', () => {
+    const graph = tree(['1.0.0'])
+    graph.components[0]?.licenses.push(
+      { kind: 'expression', expression: 'MIT OR ISC' },
+      { kind: 'id', id: 'Apache-2.0' },
+    )
+    const spdx = readSbom(JSON.stringify(buildSpdx(graph, meta)), options)
+    expect(diffSboms(graph, spdx).kinds).toEqual([])
+    graph.components[0]?.licenses.splice(0, 2, {
+      kind: 'expression',
+      expression: 'MIT OR (ISC AND Apache-2.0)',
+    })
+    expect(diffSboms(graph, spdx).kinds).toEqual(['license'])
+  })
+
   it('does not guess pairings between parallel versions', () => {
     const diff = diffSboms(tree(['1', '2', '3']), tree(['4', '3', '5']))
     expect(diff.changed).toEqual([])
@@ -97,6 +112,16 @@ describe('SBOM comparison', () => {
       readSbom(JSON.stringify({ ...doc, components: [{ ...lib, version: '1.0.0' }] }), options),
     ).toThrow('Conflicting')
   })
+  it('rejects packages carrying conflicting SPDX package URLs', () => {
+    const doc = buildSpdx(tree(['1.0.0']), meta)
+    doc.packages[1]?.externalRefs?.push({
+      referenceCategory: 'PACKAGE-MANAGER',
+      referenceType: 'purl',
+      referenceLocator: 'pkg:npm/other@2',
+    })
+    expect(() => readSbom(JSON.stringify(doc), options)).toThrow('Conflicting package URLs')
+  })
+
   it('accepts reverse SPDX edges, reports skipped ecosystems and rejects ambiguous roots', () => {
     const doc = {
       spdxVersion: 'SPDX-2.3',

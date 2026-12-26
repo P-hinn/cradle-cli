@@ -1,19 +1,9 @@
 import { CradleError } from '../errors.js'
 import { normalizeLicense, toCycloneDx } from './license.js'
 import type { CdxComponentLike, CdxDocument } from './read.js'
+import { objectList } from './read-objects.js'
 
 type RecordValue = Record<string, unknown>
-
-function objectList(raw: unknown, source: string): RecordValue[] {
-  if (raw === undefined) return []
-  if (
-    !Array.isArray(raw) ||
-    raw.some((row) => !row || Array.isArray(row) || typeof row !== 'object')
-  ) {
-    throw new CradleError(`${source} is malformed`, 'Expected an array of objects.')
-  }
-  return raw
-}
 
 const HASH_NAMES = new Map([
   ['MD5', 'MD5'],
@@ -41,9 +31,17 @@ export function fromSpdx(doc: RecordValue, path: string): CdxDocument {
         'Each package needs a unique SPDXID.',
       )
     }
-    const purl = objectList(pkg.externalRefs, `${id} externalRefs`).find(
-      (ref) => ref.referenceType === 'purl',
-    )?.referenceLocator
+    const purls = new Set(
+      objectList(pkg.externalRefs, `${id} externalRefs`)
+        .filter((ref) => ref.referenceType === 'purl')
+        .map((ref) => ref.referenceLocator),
+    )
+    if (purls.size > 1)
+      throw new CradleError(
+        `Conflicting package URLs for ${id} in ${path}`,
+        'Each package needs one unambiguous identity.',
+      )
+    const [purl] = purls
     const license = pkg.licenseDeclared
     const component: CdxComponentLike = {
       'bom-ref': id,
