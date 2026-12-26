@@ -191,6 +191,7 @@ export interface Strings {
     knownFindings: (count: number) => string
     newSinceBaseline: (count: number) => string
     ruledOutByVex: (count: number) => string
+    offline: string
     noBaselineYet: string
     severity: string
     advisory: string

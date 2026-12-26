@@ -25,7 +25,7 @@
 
 ```bash
 cd your-project
-npx cradle-cli
+npx cradle-cli scan
 ```
 
 Three files land in `.cradle/`:
@@ -189,6 +189,24 @@ unrelated churn is a gate nobody trusts. The severity you accepted is recorded
 too: if an advisory is later re-rated *worse*, it counts as new again.
 
 ---
+
+## Using the gate result in CI
+
+```bash
+npx cradle-cli check --format json > check.json
+```
+
+The JSON document includes `status` (`passed`, `failed` or `skipped`), `thresholds`
+and a `failures` array. Each failure pairs a `finding` with its `reasons`
+(`severity`, `kev`, `epss`). The baseline comparison is in `diff.added`,
+`diff.known`, `diff.resolved` and `diff.worsened`. Worsened findings also count
+as added. With `--offline`, the gate is skipped, `diff` is null and the exit
+code is 0. Use an online check to enforce the gate.
+
+A failed gate still writes JSON and exits 1. Tool errors go to stderr and
+exit 2. When writing a baseline, `check --baseline --format json` prints the
+saved baseline document. Combining `--baseline` with `--offline` or
+`--no-baseline` exits 2 and leaves the file untouched.
 
 ## Suppressing a finding you have actually looked at
 
@@ -473,8 +491,8 @@ cradle scan      [path] [--from-sbom <file>] [--include-dev] [--offline] [--no-c
                         [--output-dir <dir>]
 cradle check     [path] [--from-sbom <file>]
                         [--fail-on <severity>] [--fail-on-kev] [--fail-on-epss <0-1>]
-                        [--baseline] [--no-baseline]
-                        [--format text|github|markdown|sarif] [--sort severity|exploit]
+                        [--baseline | --no-baseline] [--offline]
+                        [--format text|json|github|markdown|sarif] [--sort severity|exploit]
                         [--workspace <name>] [--profile bsi-tr-03183] [--lang en|de]
                         [--artifact-name <name>] [--no-priority] [--output-dir <dir>]
 cradle suppress  <advisory-id> [path] --justification <category>

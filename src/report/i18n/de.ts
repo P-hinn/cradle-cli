@@ -235,6 +235,7 @@ export const de: Strings = {
       `**${count}** ${count === 1 ? 'bekanntes Finding' : 'bekannte Findings'}`,
     newSinceBaseline: (count) => `**${count}** neu seit der Baseline`,
     ruledOutByVex: (count) => `**${count}** per VEX ausgeschlossen`,
+    offline: 'Schwachstellenprüfung übersprungen (--offline).',
     noBaselineYet: '_noch keine Baseline, daher zählt alles als neu_',
     severity: 'Schwere',
     advisory: 'Advisory',

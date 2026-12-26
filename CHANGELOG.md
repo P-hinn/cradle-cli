@@ -3,6 +3,13 @@
 Notable changes, newest first. Versions follow [semantic versioning](https://semver.org);
 while the project is pre-1.0, a minor bump may still change behaviour.
 
+## 0.4.0 — 2026-12-26
+
+- Added `check --format json` for CI consumers, including the baseline diff and
+  the thresholds responsible for each failure.
+- Offline checks explicitly report a skipped lookup. Combining `--baseline`
+  with `--offline` or `--no-baseline` now exits 2 before writing the file.
+
 ## 0.3.0 — 2026-10-07
 
 Two additions, both about the inputs a gate is allowed to have. `--from-sbom`

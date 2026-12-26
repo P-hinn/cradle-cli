@@ -378,3 +378,69 @@ describe('cradle check — --from-sbom', () => {
     expect(err).toContain('Could not read')
   })
 })
+
+describe('cradle check — machine-readable gate', () => {
+  it('reports the same failures and reasons as the exit code', async () => {
+    const dir = await project('npm-vulnerable')
+    const { code, out } = await run(['check', dir, '--format', 'json'])
+    expect(code).toBe(1)
+    const report = JSON.parse(out)
+    expect(report).toMatchObject({
+      schemaVersion: 1,
+      status: 'failed',
+      thresholds: { severity: 'high', kev: false },
+      hasBaseline: false,
+    })
+    expect(report.failures).toHaveLength(4)
+    for (const failure of report.failures) {
+      expect(failure.reasons).toEqual(['severity'])
+      expect(report.diff.added).toContainEqual(failure.finding)
+    }
+  })
+
+  it('prints the written baseline and distinguishes known findings on a second run', async () => {
+    const dir = await project('npm-vulnerable')
+    const args = ['check', dir, '--format', 'json']
+    const saved = await run([...args, '--baseline'])
+    expect(saved.code).toBe(0)
+    expect(JSON.parse(saved.out)).toEqual(await readBaseline(dir))
+    const result = await run(args)
+    expect(result.code).toBe(0)
+    const report = JSON.parse(result.out)
+    expect(report).toMatchObject({
+      status: 'passed',
+      hasBaseline: true,
+      failures: [],
+      diff: { added: [], resolved: [] },
+    })
+    expect(report.diff.known.length).toBeGreaterThan(0)
+  })
+
+  it.each(['--offline', '--no-baseline'])(
+    'protects the existing baseline with %s',
+    async (flag) => {
+      const dir = await project('npm-vulnerable')
+      await run(['check', dir, '--baseline'])
+      const before = await readBaseline(dir)
+      const result = await run(['check', dir, '--baseline', flag, '--format', 'json'])
+      expect(result.code).toBe(2)
+      expect(result.err).toContain(flag)
+      expect(result.out).toBe('')
+      expect(await readBaseline(dir)).toEqual(before)
+    },
+  )
+
+  it('never presents an offline run as a passing gate or resolved backlog', async () => {
+    const dir = await project('npm-vulnerable')
+    await run(['check', dir, '--baseline'])
+    const args = ['check', dir, '--offline']
+    const text = await run(args)
+    expect(text.code).toBe(0)
+    expect(text.out).toContain('skipped')
+    expect(text.out).not.toMatch(/Passing|gone/)
+    const markdown = await run([...args, '--format', 'markdown', '--lang', 'de'])
+    expect(markdown.out).toContain('übersprungen')
+    const json = await run([...args, '--format', 'json'])
+    expect(JSON.parse(json.out)).toMatchObject({ status: 'skipped', diff: null, hasBaseline: true })
+  })
+})

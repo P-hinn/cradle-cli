@@ -58,11 +58,13 @@ Options:
                         baseline. Exits 0.
   --no-baseline         Ignore the baseline and judge every finding as new
   --format <style>      text (default), github for workflow-command
-                        annotations, markdown for a pull-request comment, or
+                        annotations, json for the gate decision and baseline diff,
+                        markdown for a pull-request comment, or
                         sarif for GitHub Code Scanning and GitLab
   --artifact-name <n>   Named in the markdown output as where the full report
                         was uploaded
   --include-dev         Include development dependencies
+  --offline             Skip vulnerability checks and leave the baseline intact
   --no-cache            Do not read or write the local advisory cache
   --from-sbom <file>    Check a CycloneDX document instead of a lockfile — a
                         shipped product's frozen tree, or a supplier's SBOM
@@ -178,10 +180,22 @@ export async function runCheck(
     }
   }
   const format = values.format ?? 'text'
-  if (format !== 'text' && format !== 'github' && format !== 'markdown' && format !== 'sarif') {
+  if (values.baseline && (values.offline || values['no-baseline'])) {
+    throw new CradleError(
+      `Cannot combine --baseline with ${values.offline ? '--offline' : '--no-baseline'}`,
+      'Run check --baseline on its own to accept current findings.',
+    )
+  }
+  if (
+    format !== 'json' &&
+    format !== 'text' &&
+    format !== 'github' &&
+    format !== 'markdown' &&
+    format !== 'sarif'
+  ) {
     throw new CradleError(
       `Unknown --format '${format}'`,
-      'Use --format text (the default), github for workflow annotations, markdown for a ' +
+      'Use --format text (the default), json for the gate decision, github for workflow annotations, markdown for a ' +
         'pull-request comment, or sarif for GitHub Code Scanning and GitLab.',
     )
   }
@@ -258,6 +272,10 @@ export async function runCheck(
     await mkdir(outputDir, { recursive: true })
     await writeFile(baselinePath, serializeBaseline(document), 'utf8')
 
+    if (format === 'json') {
+      stdout.write(serializeBaseline(document))
+      return 0
+    }
     stdout.write(
       `\n  Wrote ${relative(baselinePath, projectDir)} with ${document.entries.length} accepted ` +
         `${document.entries.length === 1 ? 'finding' : 'findings'}.\n` +
@@ -284,13 +302,37 @@ export async function runCheck(
         })
 
   const baseline = values['no-baseline'] === true ? undefined : await loadBaseline(baselinePath)
-  const diff = diffAgainstBaseline(result.findings, baseline)
+  // An offline run has no evidence that accepted findings have disappeared.
+  const diff = diffAgainstBaseline(result.findings, values.offline ? undefined : baseline)
   // "never" reports everything and fails on nothing, for teams adopting the gate
   // gradually.
   const failures = failingFindings(diff.added, thresholds)
   const failing = failures.map((failure) => failure.finding)
 
+  if (format === 'json') {
+    const report = {
+      schemaVersion: 1,
+      timestamp: now.toISOString(),
+      tool: { name: TOOL_NAME, version: TOOL_VERSION },
+      project: { name: result.graph.root.name, version: result.graph.root.version },
+      scope: result.graph.includeDev ? 'all' : 'production',
+      packageManager: result.graph.packageManager,
+      componentCount: result.graph.components.length,
+      status: values.offline ? 'skipped' : failures.length ? 'failed' : 'passed',
+      thresholds,
+      hasBaseline: baseline !== undefined,
+      diff: values.offline ? null : diff,
+      failures,
+      suppressed: result.suppressed.length,
+      priorityUnavailable: result.priorityUnavailable,
+      profile: profileReport,
+    }
+    stdout.write(`${JSON.stringify(report, null, 2)}\n`)
+    return failures.length > 0 ? 1 : 0
+  }
+
   if (format === 'github') {
+    if (values.offline) stdout.write('::warning::Vulnerability check skipped (--offline).\n')
     const manifest = await readManifest(projectDir)
     for (const annotation of toAnnotations(failing, {
       ...(manifest === undefined ? {} : { manifest, manifestPath: 'package.json' }),
@@ -332,6 +374,7 @@ export async function runCheck(
         packageManager: result.graph.packageManager,
         scope: result.graph.includeDev ? 'all' : 'production',
         componentCount: result.graph.components.length,
+        offline: values.offline,
         diff,
         suppressed: result.suppressed.length,
         failing,
@@ -357,7 +400,7 @@ export async function runCheck(
       baselinePath,
       projectDir,
       suppressed: result.suppressed.length,
-      offline: result.findings.length === 0 && values.offline === true,
+      offline: values.offline,
       project: `${result.graph.root.name} ${result.graph.root.version}`,
       scope: result.graph.includeDev ? 'all dependencies' : 'production only',
       sort,
@@ -472,6 +515,9 @@ function summarize(input: SummaryInput): string {
 
   const lines = ['', `cradle ${TOOL_VERSION} · ${input.project} · ${input.scope}`, '']
 
+  if (input.offline) {
+    return [...lines, '  Vulnerability check skipped (--offline).', '', ''].join('\n')
+  }
   if (input.baseline === undefined) {
     lines.push('  Baseline     none — every finding counts as new')
   } else {

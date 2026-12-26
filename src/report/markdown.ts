@@ -44,6 +44,7 @@ export interface PullRequestCommentInput {
   /** Findings that are new *and* caught by one of the gate's thresholds. */
   failing: readonly Finding[]
   thresholds: GateThresholds
+  offline?: boolean
   hasBaseline: boolean
   toolName: string
   toolVersion: string
@@ -63,6 +64,7 @@ export interface PullRequestCommentInput {
 export function buildPullRequestComment(input: PullRequestCommentInput): string {
   const { diff } = input
   const t = strings(input.lang)
+  if (input.offline) return `${COMMENT_MARKER}\n### ${t.markdown.offline}`
   const total = diff.added.length + diff.known.length
 
   const lines: string[] = [

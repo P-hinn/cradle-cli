@@ -210,6 +210,7 @@ export const en: Strings = {
     knownFindings: (count) => `**${count}** known ${count === 1 ? 'finding' : 'findings'}`,
     newSinceBaseline: (count) => `**${count}** new since the baseline`,
     ruledOutByVex: (count) => `**${count}** ruled out by VEX`,
+    offline: 'Vulnerability check skipped (--offline).',
     noBaselineYet: '_no baseline yet, so everything counts as new_',
     severity: 'Severity',
     advisory: 'Advisory',
