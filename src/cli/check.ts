@@ -66,7 +66,7 @@ Options:
   --include-dev         Include development dependencies
   --offline             Skip vulnerability checks and leave the baseline intact
   --no-cache            Do not read or write the local advisory cache
-  --from-sbom <file>    Check a CycloneDX document instead of a lockfile — a
+  --from-sbom <file>    Check CycloneDX or SPDX 2.3 JSON instead of a lockfile — a
                         shipped product's frozen tree, or a supplier's SBOM
   --no-priority         Skip the EPSS and CISA KEV lookup
   --sort <order>        severity (default) or exploit, which puts what CISA

@@ -6,6 +6,7 @@ import { CradleError } from '../core/errors.js'
 import { BSI_TR_03183_2, checkBsiProfile } from '../core/readiness/profiles/bsi-tr-03183.js'
 import { workspaceNames } from '../core/resolve/workspace.js'
 import { buildBom } from '../core/sbom/cyclonedx.js'
+import { diffSboms } from '../core/sbom/diff.js'
 import { buildSpdx } from '../core/sbom/spdx.js'
 import { expiringSoon } from '../core/vex/apply.js'
 import { buildCsaf } from '../core/vex/csaf.js'
@@ -26,7 +27,7 @@ import {
   SUPPORTED_SPEC_VERSIONS,
 } from '../types/index.js'
 import { TOOL_NAME, TOOL_VERSION } from '../version.generated.js'
-import { runPipeline } from './pipeline.js'
+import { readGraphFromSbom, runPipeline } from './pipeline.js'
 import { creatorFrom, gatherReadiness, readConfig } from './readiness.js'
 import { workspaceTarget } from './workspace-target.js'
 
@@ -39,8 +40,9 @@ Options:
   --include-dev            Include development dependencies (default: production only)
   --offline                Skip the vulnerability lookup and mark the output offline
   --no-cache               Do not read or write the local advisory cache
-  --from-sbom <file>       Read the dependency graph from a CycloneDX file
+  --from-sbom <file>       Read the dependency graph from CycloneDX or SPDX 2.3 JSON
                            instead of resolving a lockfile
+  --compare <file>         Compare with an earlier SBOM in report.html and diff.json
   --no-priority            Skip the EPSS and CISA KEV lookup. --offline already
                            does; this keeps the advisories without the extras
   --spec-version <1.6|1.7> CycloneDX version to emit (default: 1.6)
@@ -90,6 +92,7 @@ export async function runScan(
       // prefix support, so `cache: {...}` alone would reject `--no-cache`.
       'no-cache': { type: 'boolean', default: false },
       'from-sbom': { type: 'string' },
+      compare: { type: 'string' },
       'no-priority': { type: 'boolean', default: false },
       'spec-version': { type: 'string', default: '1.6' },
       'sbom-format': { type: 'string', default: 'cyclonedx' },
@@ -155,6 +158,16 @@ export async function runScan(
         'cradle scan --workspace <name> --serial-number <urn>.',
     )
   }
+  if (workspace === 'all' && values.compare !== undefined)
+    throw new CradleError(
+      'Cannot compare all workspaces to one SBOM.',
+      'Use --workspace <name> with --compare.',
+    )
+  // Read the previous scan before writing anything, even when it lives in the same directory.
+  const previous =
+    values.compare === undefined
+      ? undefined
+      : await readGraphFromSbom(resolve(values.compare), projectDir)
   const includeDev = values['include-dev'] === true
   const offline = values.offline === true
   const now = dependencies.now ?? (() => new Date())
@@ -176,6 +189,7 @@ export async function runScan(
     includeDev,
     offline,
     useCache: values['no-cache'] !== true,
+    noPriority: values['no-priority'],
     now: now(),
     ...(values['from-sbom'] === undefined ? {} : { fromSbom: resolve(values['from-sbom']) }),
     ...(dependencies.fetch === undefined ? {} : { fetch: dependencies.fetch }),
@@ -237,7 +251,7 @@ export async function runScan(
       timestamp,
       tool: { name: TOOL_NAME, version: TOOL_VERSION },
       project: { name: target.graph.root.name, version: target.graph.root.version },
-      scope: includeDev ? 'all' : 'production',
+      scope: target.graph.includeDev ? 'all' : 'production',
       packageManager: target.graph.packageManager,
       ...(target.graph.source === undefined ? {} : { source: target.graph.source }),
       offline,
@@ -248,6 +262,16 @@ export async function runScan(
     }
 
     await mkdir(target.outputDir, { recursive: true })
+    const comparison = previous && diffSboms(previous, target.graph)
+    if (comparison) {
+      await writeFile(
+        join(target.outputDir, 'diff.json'),
+        `${JSON.stringify(comparison, null, 2)}\n`,
+      )
+      stdout.write(
+        `  SBOM changes  +${comparison.added.length} -${comparison.removed.length} ~${comparison.changed.length} (diff.json)\n`,
+      )
+    }
     if (sbomFormats.has('cyclonedx')) {
       await writeFile(
         join(target.outputDir, 'sbom.cdx.json'),
@@ -327,6 +351,7 @@ export async function runScan(
         findings: target.findings,
         suppressed: target.suppressed,
         readiness,
+        ...(comparison ? { comparison } : {}),
         ...(profile === undefined ? {} : { profile }),
         timestamp,
         offline,

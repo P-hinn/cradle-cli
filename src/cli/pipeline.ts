@@ -6,7 +6,7 @@ import { detectPackageManager } from '../core/resolve/detect.js'
 import { resolveNpm } from '../core/resolve/npm.js'
 import { resolvePnpm } from '../core/resolve/pnpm.js'
 import { resolveYarn } from '../core/resolve/yarn.js'
-import { readCycloneDx } from '../core/sbom/read.js'
+import { readSbom } from '../core/sbom/read.js'
 import { applyVex } from '../core/vex/apply.js'
 import { parseDocument } from '../core/vex/document.js'
 import { NULL_CACHE, type VulnCache } from '../core/vulns/cache.js'
@@ -38,7 +38,7 @@ export interface PipelineOptions {
   useCache: boolean
   now: Date
   /**
-   * Read the dependency graph from this CycloneDX file instead of resolving a
+   * Read the dependency graph from this CycloneDX or SPDX file instead of resolving a
    * lockfile. For a shipped product whose tree is frozen, or a supplier's SBOM.
    */
   fromSbom?: string
@@ -147,14 +147,17 @@ export async function loadVex(outputDir: string): Promise<VexDocument | undefine
   return parseDocument(await readFile(path, 'utf8'), path)
 }
 
-async function readGraphFromSbom(path: string, projectDir: string): Promise<DependencyGraph> {
+export async function readGraphFromSbom(
+  path: string,
+  projectDir: string,
+): Promise<DependencyGraph> {
   let raw: string
   try {
     raw = await readFile(path, 'utf8')
   } catch (cause) {
     throw new CradleError(`Could not read ${path}`, 'Check the path to the SBOM.', { cause })
   }
-  return readCycloneDx(raw, { projectDir, path })
+  return readSbom(raw, { projectDir, path })
 }
 
 async function resolveTree(

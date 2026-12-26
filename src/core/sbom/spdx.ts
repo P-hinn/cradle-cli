@@ -22,6 +22,7 @@ export interface SpdxDocument {
   dataLicense: 'CC0-1.0'
   SPDXID: 'SPDXRef-DOCUMENT'
   name: string
+  comment?: string
   documentNamespace: string
   creationInfo: {
     created: string
@@ -41,6 +42,8 @@ export interface SpdxPackage {
   licenseConcluded: string
   licenseDeclared: string
   copyrightText: string
+  comment?: string
+  licenseComments?: string
   supplier?: string
   checksums?: { algorithm: string; checksumValue: string }[]
   externalRefs?: {
@@ -140,6 +143,7 @@ export function buildSpdx(graph: DependencyGraph, options: BuildSpdxOptions): Sp
     // The namespace has to be unique per document. The CycloneDX serialNumber is
     // already a UUID URN for this scan, so reusing it ties the two files to one
     // run rather than inventing a second identity for the same thing.
+    comment: `cradle:scope=${graph.includeDev ? 'all' : 'production'};cradle:packageManager=${graph.packageManager}`,
     documentNamespace: `https://cradle.invalid/spdx/${encodeURIComponent(graph.root.name)}/${options.serialNumber}`,
     creationInfo: {
       created: options.timestamp,
@@ -196,6 +200,17 @@ function toPackage(component: ResolvedComponent, id: string): SpdxPackage {
     copyrightText: NOASSERTION,
   }
 
+  // Standard comments preserve distinctions the relationship vocabulary loses.
+  const flags = [
+    component.direct && 'direct',
+    component.dev && 'dev',
+    component.workspace && 'workspace',
+  ].filter(Boolean)
+  if (flags.length) pkg.comment = `cradle:flags=${flags.join(',')}`
+  const names = component.licenses.flatMap((license) =>
+    license.kind === 'name' ? [license.name] : [],
+  )
+  if (names.length) pkg.licenseComments = `cradle:names=${JSON.stringify(names)}`
   if (component.hashes.length > 0) {
     pkg.checksums = component.hashes.map((hash) => ({
       // SPDX spells them without the hyphen CycloneDX uses.

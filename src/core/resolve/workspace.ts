@@ -68,6 +68,7 @@ export function sliceWorkspace(graph: DependencyGraph, name: string): Dependency
   return {
     packageManager: graph.packageManager,
     projectDir: graph.projectDir,
+    ...(graph.source ? { source: graph.source } : {}),
     root: {
       bomRef: member.bomRef,
       name: member.name,

@@ -1,4 +1,5 @@
-import { resolve } from 'node:path'
+import { isAbsolute, relative, resolve, sep } from 'node:path'
+import { CradleError } from '../core/errors.js'
 import { sliceWorkspace } from '../core/resolve/workspace.js'
 import { applyVex } from '../core/vex/apply.js'
 import { resolveFindings } from '../core/vulns/findings.js'
@@ -53,6 +54,18 @@ export async function workspaceTarget(input: WorkspaceTargetInput): Promise<Work
     input.outputOverride === undefined
       ? resolve(input.projectDir, member?.location ?? '.', '.cradle')
       : resolve(input.projectDir, input.outputOverride)
+
+  // A supplier's location is metadata, never a path for local writes.
+  const local = relative(input.projectDir, outputDir)
+  if (
+    input.outputOverride === undefined &&
+    (input.repo.source || isAbsolute(local) || local === '..' || local.startsWith(`..${sep}`))
+  ) {
+    throw new CradleError(
+      'Cannot infer a local output directory for this workspace.',
+      'Select a single workspace and set --output-dir explicitly.',
+    )
+  }
 
   // Statements from the repository root as well as the package's own, the package
   // winning where both rule on the same vulnerability and product. Reading only

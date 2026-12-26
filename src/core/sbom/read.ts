@@ -1,3 +1,4 @@
+import { PackageURL } from 'packageurl-js'
 import type {
   CdxLicenseChoice,
   DependencyGraph,
@@ -9,6 +10,7 @@ import type {
 } from '../../types/index.js'
 import { CradleError } from '../errors.js'
 import { npmPurl } from './purl.js'
+import { fromSpdx } from './read-spdx.js'
 
 /**
  * Read a CycloneDX document back into a dependency graph.
@@ -31,7 +33,7 @@ export interface ReadSbomOptions {
   path: string
 }
 
-interface CdxDocument {
+export interface CdxDocument {
   bomFormat?: unknown
   specVersion?: unknown
   metadata?: {
@@ -42,9 +44,10 @@ interface CdxDocument {
   dependencies?: { ref?: unknown; dependsOn?: unknown }[]
 }
 
-interface CdxComponentLike {
+export interface CdxComponentLike {
   'bom-ref'?: unknown
   type?: unknown
+  components?: CdxComponentLike[]
   name?: unknown
   version?: unknown
   purl?: unknown
@@ -56,11 +59,19 @@ interface CdxComponentLike {
 }
 
 export function readCycloneDx(raw: string, options: ReadSbomOptions): DependencyGraph {
-  const document = parse(raw, options.path)
+  return readDocument(parse(raw, options.path, false), options)
+}
+
+/** Auto-detect the document by its contents, never by its filename. */
+export function readSbom(raw: string, options: ReadSbomOptions): DependencyGraph {
+  return readDocument(parse(raw, options.path, true), options)
+}
+
+function readDocument(document: CdxDocument, options: ReadSbomOptions): DependencyGraph {
   const notes: ResolveNote[] = []
 
   const rootSource = document.metadata?.component
-  if (rootSource === undefined || typeof rootSource.name !== 'string') {
+  if (!rootSource || typeof rootSource.name !== 'string' || !rootSource.name.trim()) {
     throw new CradleError(
       `${options.path} has no metadata.component`,
       'A CycloneDX document has to say what it describes. cradle cannot report on a ' +
@@ -82,9 +93,29 @@ export function readCycloneDx(raw: string, options: ReadSbomOptions): Dependency
   /** bom-ref of every component we kept, so edges can be filtered to them. */
   const kept = new Set<string>([root.bomRef])
 
-  for (const source of document.components ?? []) {
-    const name = typeof source.name === 'string' ? source.name : undefined
-    const version = typeof source.version === 'string' ? source.version : undefined
+  const pending: CdxComponentLike[] = []
+  function enqueue(items: CdxComponentLike[] | undefined) {
+    if (items === undefined) return
+    if (!Array.isArray(items))
+      throw new CradleError(
+        `Invalid components in ${options.path}`,
+        'Expected an array of components.',
+      )
+    for (const item of items) {
+      if (!item || typeof item !== 'object' || Array.isArray(item))
+        throw new CradleError(
+          `Invalid component in ${options.path}`,
+          'Expected a component object.',
+        )
+      pending.push(item)
+    }
+  }
+  enqueue(document.components)
+  enqueue(rootSource.components)
+  for (const source of pending) {
+    enqueue(source.components)
+    let name = typeof source.name === 'string' ? source.name : undefined
+    let version = typeof source.version === 'string' ? source.version : undefined
     const purl = typeof source.purl === 'string' ? source.purl : undefined
     const bomRef = typeof source['bom-ref'] === 'string' ? source['bom-ref'] : purl
 
@@ -113,7 +144,31 @@ export function readCycloneDx(raw: string, options: ReadSbomOptions): Dependency
       })
       continue
     }
-    if (name === undefined || version === undefined || bomRef === undefined) {
+    // Suppliers often put the npm scope in group and only the bare name in name.
+    // Reject conflicting identifiers instead of querying the wrong package.
+    let identity: PackageURL
+    try {
+      identity = PackageURL.fromString(purl)
+    } catch (cause) {
+      throw new CradleError(
+        `Invalid npm purl in ${options.path}: ${purl}`,
+        'Check the package URL.',
+        { cause },
+      )
+    }
+    const fullName = identity.namespace ? `${identity.namespace}/${identity.name}` : identity.name
+    if (
+      (name && name !== fullName && name !== identity.name) ||
+      (version && identity.version && version !== identity.version)
+    ) {
+      throw new CradleError(
+        `Conflicting npm identity in ${options.path}: ${purl}`,
+        'Check the component name and version against the package URL.',
+      )
+    }
+    name = fullName
+    version = version || identity.version
+    if (!name || !version || !bomRef) {
       notes.push({
         kind: 'unidentified-component',
         subject: describe(name, version, purl),
@@ -123,6 +178,12 @@ export function readCycloneDx(raw: string, options: ReadSbomOptions): Dependency
       continue
     }
 
+    if (kept.has(bomRef)) {
+      throw new CradleError(
+        `Duplicate component reference in ${options.path}: ${bomRef}`,
+        'Use distinct references for separate installations of a package.',
+      )
+    }
     const licenses = readLicenses(source.licenses)
     const properties = propertyMap(source.properties)
     const component: ResolvedComponent = {
@@ -155,11 +216,9 @@ export function readCycloneDx(raw: string, options: ReadSbomOptions): Dependency
 
   // A document written by another tool carries no cradle:relationship property,
   // so directness comes from the graph: one hop from the product.
-  if (!components.some((component) => component.direct)) {
-    const direct = new Set(edges.get(root.bomRef) ?? [])
-    for (const component of components) {
-      if (direct.has(component.bomRef)) component.direct = true
-    }
+  const direct = new Set(edges.get(root.bomRef) ?? [])
+  for (const component of components) {
+    if (direct.has(component.bomRef)) component.direct = true
   }
 
   components.sort((a, b) => a.bomRef.localeCompare(b.bomRef))
@@ -180,12 +239,12 @@ export function readCycloneDx(raw: string, options: ReadSbomOptions): Dependency
   }
 }
 
-function parse(raw: string, path: string): CdxDocument {
+function parse(raw: string, path: string, allowSpdx: boolean): CdxDocument {
   let parsed: unknown
   try {
     parsed = JSON.parse(raw)
   } catch (cause) {
-    throw new CradleError(`${path} is not valid JSON`, 'cradle reads CycloneDX JSON, not XML.', {
+    throw new CradleError(`${path} is not valid JSON`, 'Supply CycloneDX or SPDX 2.3 JSON.', {
       cause,
     })
   }
@@ -193,12 +252,12 @@ function parse(raw: string, path: string): CdxDocument {
     throw new CradleError(`${path} is not a CycloneDX document`, 'Expected a JSON object.')
   }
 
+  if (allowSpdx && 'spdxVersion' in parsed) return fromSpdx(parsed as Record<string, unknown>, path)
   const document = parsed as CdxDocument
   if (document.bomFormat !== 'CycloneDX') {
     throw new CradleError(
       `${path} does not declare itself as CycloneDX`,
-      'cradle reads CycloneDX JSON. An SPDX document cannot be read back in yet — ' +
-        'cradle writes SPDX but does not parse it.',
+      'Use readSbom for SPDX 2.3 or supply CycloneDX JSON.',
     )
   }
   return document
@@ -269,7 +328,7 @@ function readEdges(
           (target): target is string => typeof target === 'string' && kept.has(target),
         )
       : []
-    edges.set(entry.ref, [...targets].sort())
+    edges.set(entry.ref, [...new Set([...(edges.get(entry.ref) ?? []), ...targets])].sort())
   }
   // A component with no entry is a leaf, not an unanalysed one.
   for (const ref of kept) {

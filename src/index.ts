@@ -28,9 +28,20 @@ export {
 } from './core/resolve/yarn.js'
 export { assignBomRefs, type BomRefCandidate } from './core/sbom/bomref.js'
 export { type BuildBomOptions, buildBom } from './core/sbom/cyclonedx.js'
+export {
+  CHANGE_KINDS,
+  type ChangeKind,
+  diffFailures,
+  diffSboms,
+  type PackageChange,
+  type PackageSnapshot,
+  type SbomDiff,
+} from './core/sbom/diff.js'
 export { parseIntegrity } from './core/sbom/hash.js'
 export { normalizeLicense, toCycloneDx } from './core/sbom/license.js'
 export { npmPurl } from './core/sbom/purl.js'
+export { type ReadSbomOptions, readCycloneDx, readSbom } from './core/sbom/read.js'
+export { type BuildSpdxOptions, buildSpdx, type SpdxDocument } from './core/sbom/spdx.js'
 export { applyVex, expiringSoon, type VexApplication } from './core/vex/apply.js'
 export {
   emptyDocument,
