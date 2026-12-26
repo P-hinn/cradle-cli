@@ -15,6 +15,13 @@ export {
   toBaseline,
 } from './core/baseline/diff.js'
 export { CradleError } from './core/errors.js'
+export {
+  buildHistory,
+  type HistoryPoint,
+  parseSnapshot,
+  type ScanSnapshot,
+  scanSnapshot,
+} from './core/history.js'
 export { type Detection, detectPackageManager } from './core/resolve/detect.js'
 export { buildGraph, type RawPackage, type RootManifest } from './core/resolve/graph.js'
 export { readManifest } from './core/resolve/manifest.js'

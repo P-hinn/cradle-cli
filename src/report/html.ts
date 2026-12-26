@@ -1,3 +1,4 @@
+import type { HistoryPoint } from '../core/history.js'
 import type { ProfileFieldResult, ProfileReport } from '../core/readiness/profiles/bsi-tr-03183.js'
 import type { SbomDiff } from '../core/sbom/diff.js'
 import type { LicenseReport } from '../core/sbom/policy.js'
@@ -20,6 +21,7 @@ import { SEVERITY_ORDER, VEX_JUSTIFICATION_TEXT } from '../types/index.js'
 import { REPORT_JS } from './behaviour.js'
 import { diffTable } from './diff.js'
 import { embedJson, escapeHtml, safeUrl } from './escape.js'
+import { historySection } from './history.js'
 import { type Language, type Strings, strings } from './i18n/index.js'
 import { licenseTable } from './licenses.js'
 import { REPORT_CSS } from './styles.js'
@@ -27,6 +29,7 @@ import { renderReviewTable } from './table.js'
 
 export interface ReportInput {
   graph: DependencyGraph
+  history?: HistoryPoint[]
   licenses?: LicenseReport
   comparison?: SbomDiff
   findings: readonly Finding[]
@@ -87,6 +90,7 @@ export function buildReport(input: ReportInput): string {
 <div class="wrap">
 ${masthead(input, t)}
 ${summarySection(input, t)}
+${input.history ? historySection(input.history, input.lang) : ''}
 ${input.comparison ? renderReviewTable(diffTable(input.comparison, [], input.lang), 'html') : ''}
 ${input.licenses ? renderReviewTable(licenseTable(input.licenses, input.lang, true), 'html') : ''}
 ${readinessSection(input, t)}

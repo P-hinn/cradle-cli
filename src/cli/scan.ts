@@ -3,6 +3,7 @@ import { mkdir, writeFile } from 'node:fs/promises'
 import { join, resolve } from 'node:path'
 import { parseArgs } from 'node:util'
 import { CradleError } from '../core/errors.js'
+import { scanSnapshot } from '../core/history.js'
 import { BSI_TR_03183_2, checkBsiProfile } from '../core/readiness/profiles/bsi-tr-03183.js'
 import { workspaceNames } from '../core/resolve/workspace.js'
 import { buildBom } from '../core/sbom/cyclonedx.js'
@@ -28,6 +29,7 @@ import {
   SUPPORTED_SPEC_VERSIONS,
 } from '../types/index.js'
 import { TOOL_NAME, TOOL_VERSION } from '../version.generated.js'
+import { recordSnapshot } from './history.js'
 import { readLicensePolicy } from './licenses.js'
 import { readGraphFromSbom, runPipeline } from './pipeline.js'
 import { creatorFrom, gatherReadiness, readConfig } from './readiness.js'
@@ -45,6 +47,7 @@ Options:
   --from-sbom <file>       Read the dependency graph from CycloneDX or SPDX 2.3 JSON
                            instead of resolving a lockfile
   --license-policy <file>  Include policy results in report.html and licenses.json
+  --history                Save local counts and show the last 12 scans in the report
   --compare <file>         Compare with an earlier SBOM in report.html and diff.json
   --no-priority            Skip the EPSS and CISA KEV lookup. --offline already
                            does; this keeps the advisories without the extras
@@ -96,6 +99,7 @@ export async function runScan(
       'no-cache': { type: 'boolean', default: false },
       'license-policy': { type: 'string' },
       'from-sbom': { type: 'string' },
+      history: { type: 'boolean', default: false },
       compare: { type: 'string' },
       'no-priority': { type: 'boolean', default: false },
       'spec-version': { type: 'string', default: '1.6' },
@@ -359,6 +363,13 @@ export async function runScan(
         ? undefined
         : checkBsiProfile({ bom, config: rootConfig ?? {}, offline })
 
+    const history = values.history
+      ? await recordSnapshot(
+          target.outputDir,
+          scanSnapshot(target.graph, findingsDocument, readiness),
+        )
+      : undefined
+    if (history) stdout.write(`  History      ${history.length} recent scans in report.html\n`)
     await writeFile(
       join(target.outputDir, 'report.html'),
       buildReport({
@@ -366,6 +377,7 @@ export async function runScan(
         findings: target.findings,
         suppressed: target.suppressed,
         readiness,
+        ...(history ? { history } : {}),
         ...(licenses ? { licenses } : {}),
         ...(comparison ? { comparison } : {}),
         ...(profile === undefined ? {} : { profile }),

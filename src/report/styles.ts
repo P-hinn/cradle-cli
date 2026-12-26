@@ -107,6 +107,18 @@ dl.facts dd { margin: 0; font-size: 0.9rem; word-break: break-word; }
 }
 .banner strong { font-weight: 650; }
 
+/* Chronological counts. The table below includes the values for printing. */
+.trend { display:flex; gap:0.65rem; overflow-x:auto; padding:0.5rem 0 1rem; }
+.trend-point { flex:1 0 3.5rem; max-width:7rem; font-size:0.8rem; text-align:center; font-variant-numeric:tabular-nums; }
+.trend-track { height:6rem; display:flex; justify-content:center; align-items:flex-end; background:var(--surface-sunken); border-bottom:1px solid var(--rule-strong); margin:0.3rem 0; }
+.trend-bar { width:52%; background:var(--accent); }
+.trend-gap { align-self:center; color:var(--ink-soft); }
+summary { cursor:pointer; color:var(--accent); }
+@media print {
+  .trend { display:none; }
+  details:not([open]) > section { display:block; }
+}
+
 /* ---------- summary ---------- */
 
 .cards {
