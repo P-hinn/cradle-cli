@@ -242,6 +242,19 @@ Laufzeitvergleiche zwischen Werkzeugen unterbleiben.
 
 ## Reproduktion aus dem Repository
 
+Für den Vergleich mit den archivierten Messungen ist der
+[geprüfte Quellstand vor der Versionsanhebung](https://github.com/P-hinn/cradle-cli/commit/5d00213805c76e9964fcb60b21274b6667bc3b41)
+maßgeblich. Bereits die geänderte Versionsnummer im Wurzel-Lockfile von
+1.1.0 verändert den Methodenhash. Die Archivprüfungen funktionieren auch
+vom Release aus. Für eine erneute Messung mit exakt dem damaligen Hash
+lässt sich der Ausgangsstand ohne Änderung der Arbeitskopie extrahieren.
+
+```sh
+study_dir=$(mktemp -d)
+git archive 5d00213805c76e9964fcb60b21274b6667bc3b41 | tar -xf - -C "$study_dir"
+cd "$study_dir"
+```
+
 Die Wurzel verwendet die bestehende Node-Umgebung. Das getrennte Labor
 verwendet derzeit Node `^22.22.2 || ^24.15.0 || >=26.0.0`. Die Umgebung der Hauptmessung
 war macOS arm64, Node 26.15.1, npm 11.21.3. Für die Installation der

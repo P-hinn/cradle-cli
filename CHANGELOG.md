@@ -2,7 +2,11 @@
 
 Notable changes, newest first. Versions follow [semantic versioning](https://semver.org).
 
-## Unreleased
+## 1.1.0 — 2026-12-27
+
+Cradle 1.1 traces npm package versions into the files you ship. In a project
+with an existing build, run `npx cradle-cli@1.1.0 analyze-build --artifact dist --sbom-format both`
+and open `.cradle/build/report.html`. Missing evidence leaves delivery open.
 
 ### Added
 
@@ -21,9 +25,9 @@ Notable changes, newest first. Versions follow [semantic versioning](https://sem
   existing vulnerability or compliance checks.
 - Typed ESM exports for analysis, snapshot parsing, verification, comparison
   and SBOM quality. The existing public signatures continue to work.
-- A [prebuilt example](examples/artifact-analysis), an
-  [analysis guide](docs/artifact-analysis.md) and a separate, reproducible
-  [experimental study](research/RESULTS.md). No runtime dependencies added.
+- A [prebuilt example](https://github.com/P-hinn/cradle-cli/tree/v1.1.0/examples/artifact-analysis), an
+  [analysis guide](https://github.com/P-hinn/cradle-cli/blob/v1.1.0/docs/artifact-analysis.md) and a separate, reproducible
+  [experimental study](https://github.com/P-hinn/cradle-cli/blob/v1.1.0/research/RESULTS.md). No runtime dependencies added.
 
 ### Fixed
 

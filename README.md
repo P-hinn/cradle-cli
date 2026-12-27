@@ -132,15 +132,16 @@ Deliberately, so you know it is a decision and not a gap:
 
 ## Analyzing a build
 
-Use the new offline commands from this checkout after building Cradle. The
-published 1.0.0 CLI predates these commands. A [prebuilt example](examples/artifact-analysis)
-is included. For your own project, select the directory you plan to ship.
+Cradle 1.1 adds four offline commands for projects you have already built.
+Run them from the project directory and select the files you plan to ship.
+The [prebuilt example](examples/artifact-analysis) includes two chunks,
+their source maps and an esbuild metafile.
 
 ```bash
-cradle analyze-build --artifact dist --sbom-format both
-cradle verify-artifact --artifact dist --sbom .cradle/build/artifact.cdx.json
-cradle sbom-quality .cradle/build/sbom.spdx.json --analysis .cradle/build/analysis.json
-cradle compare-builds previous/analysis.json .cradle/build/analysis.json --fail-on lost,conflict
+npx cradle-cli analyze-build --artifact dist --sbom-format both
+npx cradle-cli verify-artifact --artifact dist --sbom .cradle/build/artifact.cdx.json
+npx cradle-cli sbom-quality .cradle/build/sbom.spdx.json --analysis .cradle/build/analysis.json
+npx cradle-cli compare-builds previous/analysis.json .cradle/build/analysis.json --fail-on lost,conflict
 ```
 
 Cradle reads existing files. It never loads bundler configuration or executes
