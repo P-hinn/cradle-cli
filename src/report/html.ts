@@ -1,3 +1,4 @@
+import type { BuildAnalysis } from '../core/build/types.js'
 import type { HistoryPoint } from '../core/history.js'
 import type { ProfileFieldResult, ProfileReport } from '../core/readiness/profiles/bsi-tr-03183.js'
 import type { SbomDiff } from '../core/sbom/diff.js'
@@ -20,6 +21,7 @@ import type {
 } from '../types/index.js'
 import { SEVERITY_ORDER, VEX_JUSTIFICATION_TEXT } from '../types/index.js'
 import { REPORT_JS } from './behaviour.js'
+import { buildSection } from './build.js'
 import { diffTable } from './diff.js'
 import { embedJson, escapeHtml, safeUrl } from './escape.js'
 import { historySection } from './history.js'
@@ -30,6 +32,7 @@ import { REPORT_CSS } from './styles.js'
 import { renderReviewTable } from './table.js'
 
 export interface ReportInput {
+  build?: BuildAnalysis
   graph: DependencyGraph
   plan?: UpgradePlan
   history?: HistoryPoint[]
@@ -83,6 +86,11 @@ export function buildReport(input: ReportInput): string {
 
   const sections: [string, string, string][] = [
     ['summary', t.summary.heading, summarySection(input, t)],
+    [
+      'build',
+      input.lang === 'de' ? 'Artefakte' : 'Artifacts',
+      input.build ? buildSection(input.build, input.lang) : '',
+    ],
     [
       'plan',
       t.nextSteps.heading,
@@ -806,6 +814,7 @@ ${embedJson({
   edges: Object.fromEntries(input.graph.edges),
   notes: input.graph.notes,
   history: input.history,
+  build: input.build,
   comparison: input.comparison,
   plan: input.plan,
   profile: input.profile,

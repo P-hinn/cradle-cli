@@ -1,0 +1,17 @@
+{
+  "name": "development-split",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@cradle-study/active": "1.2.0",
+    "@cradle-study/unused": "1.0.1",
+    "@cradle-study/later": "2.0.1",
+    "reexport-only": "1.0.0",
+    "runtime-external": "4.0.1",
+    "local-alias": "npm:real-dependency@3.2.1"
+  },
+  "devDependencies": {
+    "build-tool": "1.0.1"
+  }
+}

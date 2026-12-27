@@ -1,5 +1,5 @@
-import { readFile } from 'node:fs/promises'
-import { join, relative, resolve, sep } from 'node:path'
+import { readFile, realpath } from 'node:fs/promises'
+import { isAbsolute, join, relative, resolve, sep } from 'node:path'
 import type { ResolvedLicense } from '../../types/index.js'
 import { normalizeLicense } from '../sbom/license.js'
 import type { RawPackage } from './graph.js'
@@ -21,6 +21,8 @@ export async function readLicensesFromDisk(
   const licenses = new Map<string, ResolvedLicense[]>()
 
   const root = resolve(projectDir)
+  const physicalRoot = await realpath(root).catch(() => undefined)
+  if (!physicalRoot) return licenses
 
   await Promise.all(
     [...packages].map(async (pkg) => {
@@ -30,7 +32,11 @@ export async function readLicensesFromDisk(
 
         let raw: string
         try {
-          raw = await readFile(path, 'utf8')
+          // Keep pnpm links inside the checkout but never read through an
+          // installed package that points outside the selected project.
+          const file = await realpath(path)
+          if (within(physicalRoot, file) === undefined) continue
+          raw = await readFile(file, 'utf8')
         } catch {
           continue
         }
@@ -69,7 +75,7 @@ export async function readLicensesFromDisk(
 function within(root: string, candidate: string): string | undefined {
   const path = resolve(root, candidate)
   const rel = relative(root, path)
-  if (rel === '' || rel.startsWith('..') || rel.startsWith(`${sep}..`)) return undefined
+  if (rel === '' || isAbsolute(rel) || rel === '..' || rel.startsWith(`..${sep}`)) return undefined
   return path
 }
 

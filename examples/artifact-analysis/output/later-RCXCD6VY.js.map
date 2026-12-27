@@ -1,0 +1,7 @@
+{
+  "version": 3,
+  "sources": ["../node_modules/@cradle-study/later/node_modules/small-lib/index.js", "../node_modules/@cradle-study/later/index.js"],
+  "sourcesContent": ["\nexport const marker=\"payload_c72cfab8819a39eeca76\";\n", "import { marker as child } from \"small-lib\";\nexport const marker=[\"payload_543c12291caee2459db8\",child];\n"],
+  "mappings": "AACO,IAAMA,EAAO,+BCAb,IAAMC,EAAO,CAAC,+BAA+BA,CAAK",
+  "names": ["marker", "marker"]
+}

@@ -31,6 +31,7 @@ CI runs the following checks on Node 22 and 24 across Linux, macOS and Windows.
 npm run lint        # biome check --error-on-warnings .
 npm run typecheck   # tsc --noEmit
 npm test            # vitest run
+npm --prefix research/lab test  # verify local research data with Node alone
 npm run build       # tsdown
 npm run test:package
 ```
@@ -39,6 +40,19 @@ The package check installs the npm archive outside the checkout with lifecycle
 scripts disabled. npm needs access to its registry or cache. The test scans
 the example offline, compares both SBOMs, exercises license decisions and
 checks the ESM entry point and declarations as an external TypeScript consumer.
+It also verifies the build commands against the installed package and checks
+that changing a file without changing its size fails verification.
+
+### Artifact analysis and experiments
+
+The normal test suite consumes local data and does not require bundlers.
+Run `npm --prefix research/lab test` to validate the archived decisions,
+measurements and scoring logic with Node alone. To regenerate the
+synthetic projects and measurements, follow the
+[research protocol](research/METHODOLOGY.md). Keep experimental tools in
+the private lab package. Never run an untrusted target project's build,
+load its configuration or execute its output to collect evidence.
+Record method changes separately from held-out evaluations.
 
 `npm run lint:fix` applies what Biome can fix on its own. Warnings are errors
 here: a lint warning that nobody has to act on is a lint warning nobody reads.

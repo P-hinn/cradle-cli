@@ -642,6 +642,7 @@ nichts direkt auf die Platte oder die Konsole. Dateizugriff und Ausgabe passiere
   | `npm-basic` | Scoped Package, transitive Kette, prod/dev-Trennung |
   | `npm-workspaces` | Workspace-Links, automatisch installierter Peer-Dep, Paket ohne Lizenzfeld, privates Root |
   | `npm-duplicates` | Dasselbe Paket zweimal im Baum, verschachtelt unter einem Dependent |
+  | `examples/artifact-analysis` | Vorab erzeugte esbuild-Ausgaben mit zwei Chunks, Alias, Re-Export, externer Abhängigkeit und zwei Versionen. Das getrennte Labor erzeugt weitere Fälle für alle vier Bundler (§21). |
   | `yarn-classic-workspaces`, `yarn-berry-workspaces` | Gleiche Monorepos mit lokalen Referenzen, getrennten Entwicklungswerkzeugen und gemeinsamem Laufzeitgraphen |
   | `pnpm-basic`, `yarn-classic-basic`, `yarn-berry-basic` | Dieselben Abhängigkeiten wie `npm-basic`, damit die vier Parser gegeneinander geprüft werden können |
   | `npm-edge-cases` | `npm:`-Alias, `git+`, `file:`, `bundledDependencies`, optionale Dep, `overrides`, private Registry, deklariert-aber-nicht-in-der-Lockfile (§15) |
@@ -1443,3 +1444,72 @@ und Gesamtumfang und hängt vier SBOMs sowie den HTML-Bericht an das
 GitHub-Release. npm verwendet Trusted Publishing mit Provenance.
 Der Action-Alias `v1` löst keine Veröffentlichung aus. Eine exakte
 Release-Version wird nicht umgehängt.
+
+## 21. Lokale Artefaktanalyse
+
+Die bisherigen acht Befehle und die vorhandene Bibliothek bleiben
+kompatibel. Die neue Analyse ergänzt den Abhängigkeitsgraphen durch
+Beobachtungen je Installation. Sie arbeitet lokal. Sie lädt keine
+Projektkonfiguration und führt weder Build noch Quellcode eines
+untersuchten Projekts aus. Die vier Laufzeitabhängigkeiten bleiben
+unverändert. Die Werkzeuge zur Erzeugung eigener Testprojekte sind in
+einem getrennten, privaten npm-Projekt unter `research/lab/` festgeschrieben.
+Sie sind kein Bestandteil des ausgelieferten Pakets.
+
+### 21.1 Auswertung
+
+`src/core/build/` trennt Adapter, physische Identität, Positionsdekodierung
+und Entscheidung. Die Adapter liefern Beobachtungen zu Modulen und ihren
+jeweiligen Ausgaben. Jeder Beleg enthält mindestens Quelle, Fundstelle,
+Signal, qualitative Zuverlässigkeit und Erläuterung. Ein Vite-Einstieg,
+die bloße Quellenliste einer Map und eine Eingabedatei allein reichen
+nicht aus. Für esbuild zählt der Ausgabebeitrag, für Rollup die gerenderte
+Länge, für Webpack die Verbindung zum ausgegebenen Chunk einschließlich
+verschachtelter Module. Widersprüche bleiben in den Belegen sichtbar.
+
+`DECLARED`, `RESOLVED` und `BUILD_INCLUDED` sind unterschiedliche
+Fortschrittsstufen. Für `ARTIFACT_CONFIRMED` ist eine zugeordnete
+Ausgabeposition oder eine mitgelieferte Installation mit Manifest und
+Code erforderlich. `EXCLUDED` setzt ausdrücklich erklärte und überprüfbare
+Vollständigkeit sowie negative Evidenz voraus. Unsichere Vorkommen
+bleiben offen. `UNKNOWN` verwirft nicht die zuvor beobachteten Stufen.
+Der zusätzliche Wert `delivery` unterscheidet bestätigt, ausgeschlossen
+und ungeklärt auch für bereits aufgelöste Pakete. Die Entscheidung über
+eine Installation ist eine andere als die Zählung eindeutiger
+Paketversionen im Methodenvergleich.
+
+`analyzeBuild` wertet übergebene Daten synchron aus. Die asynchrone
+Variante `analyzeBuildWithSources` darf für den explizit angeforderten
+Inhaltsvergleich begrenzt lokale npm-Installationen lesen. Weder Variante
+schreibt Dateien. Der CLI-Adapter kontrolliert Dateigrenzen, liest lokale
+Artefakte und schreibt die Berichte getrennt vom Untersuchungsgegenstand.
+
+### 21.2 Befehle und Dokumente
+
+* `analyze-build` umfasst standardmäßig auch Entwicklungsabhängigkeiten.
+  `--production` entspricht dem Standardscope von `scan`.
+  `analysis.json` (Schema 1, `kind: cradle-build`) enthält Dateihashes,
+  Graphbindung, Eingaben, Komponenten, Probleme und Ergebniszähler.
+  Daneben entstehen ein HTML-Bericht sowie je Format eine aufgelöste
+  und eine auf bestätigte Komponenten beschränkte SBOM.
+* `verify-artifact` prüft alle Dateien gegen eine Momentaufnahme. Optional
+  werden die angegebenen Paketversionen und gespeicherten Prüfsummen einer
+  SBOM gegen die Analyse verglichen.
+* `compare-builds` unterscheidet Dateiänderung, geänderte Evidenz,
+  verlorene Bestätigung und Ausschluss. Der Verlust eines Nachweises
+  allein belegt keine Entfernung.
+* `sbom-quality` prüft Feldbelegung und Vergleichbarkeit mit beobachteten
+  Paketversionen. Es gibt keine automatische Konformitätsaussage.
+* `scan --build-analysis` übernimmt Belege nur bei passendem Projekt,
+  Arbeitsbereich, Scope und Graph. Es verändert keine Schwachstellen-
+  oder Lizenzentscheidung. Ohne Option bleiben die bisherigen Ausgaben
+  unverändert.
+
+Der [englische Bedienleitfaden](docs/artifact-analysis.md) spezifiziert
+Optionen, Eingabegrenzen und Fehlersignale. Die Herkunftsangaben für
+CycloneDX nutzen Fundorte und Eigenschaften, für SPDX Paketkommentare.
+Paket- und Artefaktprüfsummen bleiben getrennt. Es werden keine
+Zwischenkanten erfunden, um eine Teilmenge zusammenhängend aussehen zu
+lassen. Der [Forschungsplan](research/WORK_PACKAGES.md) und die
+[Messungen](research/RESULTS.md) sind getrennt von dieser Produktvorgabe
+dokumentiert.

@@ -14,6 +14,47 @@ export {
   serializeBaseline,
   toBaseline,
 } from './core/baseline/diff.js'
+export { analyzeBuild, analyzeBuildWithSources } from './core/build/analyze.js'
+export {
+  BUILD_CHANGES,
+  type BuildChange,
+  type BuildComparison,
+  type BuildInputDelta,
+  buildFailures,
+  compareBuilds,
+} from './core/build/compare.js'
+export { parseBuildAnalysis } from './core/build/document.js'
+export type { BuildProvenance } from './core/build/provenance.js'
+export {
+  type QualityRow,
+  qualityFailures,
+  type SbomQuality,
+  sbomQuality,
+} from './core/build/quality.js'
+export type {
+  ArtifactRecord,
+  BuildAnalysis,
+  BuildComponent,
+  BuildEvidence,
+  BuildInput,
+  BuildInputFile,
+  BuildIssue,
+  BuildMethod,
+  BuildSignal,
+  BuildState,
+  Bundler,
+  MetadataDocument,
+  Reliability,
+} from './core/build/types.js'
+export { BUILD_STATES } from './core/build/types.js'
+export {
+  type ArtifactCoverage,
+  type ArtifactVerification,
+  artifactCoverage,
+  type FileAttribution,
+  type FileDelta,
+  verifyArtifact,
+} from './core/build/verify.js'
 export { CradleError } from './core/errors.js'
 export {
   buildHistory,

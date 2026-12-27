@@ -41,6 +41,8 @@ jobs:
       - run: npm run lint
       - run: npm run typecheck
       - run: npm test
+      # Recompute the archived study without installing or running bundlers.
+      - run: npm --prefix research/lab test
       - run: npm run build
       - run: npm run test:package
 

@@ -8,10 +8,18 @@ export const reviewOptions = {
   help: { type: 'boolean', short: 'h', default: false },
 } as const
 
-export function reviewOutput(values: { format: string; lang: string }) {
+export function reviewOutput(values: { format: string; lang: string }, allowHtml = false) {
   const { format, lang } = values
-  if (format !== 'text' && format !== 'markdown' && format !== 'json') {
-    throw new CradleError(`Unknown --format '${format}'`, 'Use text, markdown or json.')
+  if (
+    format !== 'text' &&
+    format !== 'markdown' &&
+    format !== 'json' &&
+    !(allowHtml && format === 'html')
+  ) {
+    throw new CradleError(
+      `Unknown --format '${format}'`,
+      allowHtml ? 'Use text, markdown, json or html.' : 'Use text, markdown or json.',
+    )
   }
   if (!isLanguage(lang)) throw new CradleError(`Unknown --lang '${lang}'`, 'Use en or de.')
   return {

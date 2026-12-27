@@ -134,6 +134,48 @@ try {
   assert.equal(check.licenses.counts.blocked, 4)
   cradle(['check', '--offline', '--from-sbom', 'missing.json'], 2)
 
+  // The consumer gets the packed CLI and declarations, with no lab or bundler dependencies.
+  const artifacts = join(project, 'dist')
+  const analysisPath = join(output, 'build', 'analysis.json')
+  const artifactBom = join(output, 'build', 'artifact.cdx.json')
+  mkdirSync(artifacts)
+  const code = 'globalThis.sample=42;\n//# sourceMappingURL=app.js.map\n'
+  writeFileSync(join(artifacts, 'app.js'), code)
+  writeFileSync(
+    join(artifacts, 'app.js.map'),
+    JSON.stringify({
+      version: 3,
+      file: 'app.js',
+      sources: ['../node_modules/debug/index.js'],
+      names: [],
+      mappings: 'AAAA',
+    }),
+  )
+  const analysis = JSON.parse(
+    cradle(['analyze-build', '--production', '--format', 'json', '--sbom-format', 'both']),
+  )
+  assert.equal(analysis.summary.confirmed, 1)
+  assert.deepEqual(analysis, JSON.parse(readFileSync(analysisPath, 'utf8')))
+  const verified = JSON.parse(
+    cradle(['verify-artifact', '--sbom', artifactBom, '--format', 'json']),
+  )
+  assert.equal(verified.status, 'match')
+  assert.equal(verified.comparison.binding, 'match')
+  const compared = JSON.parse(
+    cradle(['compare-builds', analysisPath, analysisPath, '--fail-on', 'any', '--format', 'json']),
+  )
+  assert.deepEqual(compared.kinds, [])
+  const quality = JSON.parse(
+    cradle(['sbom-quality', artifactBom, '--analysis', analysisPath, '--format', 'json']),
+  )
+  assert.equal(quality.comparison.covered, 1)
+  assert.equal(quality.counts.documented, 1)
+  cradle(['scan', '--offline', '--build-analysis', analysisPath, '--sbom-format', 'both'])
+  assert.match(readFileSync(join(output, 'report.html'), 'utf8'), /id="build"/)
+  writeFileSync(join(artifacts, 'app.js'), code.replace('42', '43'))
+  cradle(['verify-artifact'], 1)
+  writeFileSync(join(artifacts, 'app.js'), code)
+
   // Exercise the runtime and the declaration bundle through package exports.
   node([
     '--input-type=module',
@@ -141,27 +183,47 @@ try {
     `
     import assert from 'node:assert/strict'
     import { readFileSync } from 'node:fs'
-    import { TOOL_VERSION, readSbom, diffSboms, evaluateLicenses } from 'cradle-cli'
+    import { TOOL_VERSION, readSbom, diffSboms, evaluateLicenses, analyzeBuild,
+      analyzeBuildWithSources, parseBuildAnalysis, compareBuilds, verifyArtifact, sbomQuality, resolveNpm } from 'cradle-cli'
     const read = path => readSbom(readFileSync(path,'utf8'),{ path, projectDir:'.' })
     const graph = read(process.argv[1])
     assert.equal(TOOL_VERSION,process.argv[3])
     assert.equal(diffSboms(graph,read(process.argv[2])).unchanged,4)
     assert.equal(evaluateLicenses(graph).counts.allowed,4)
+    const snapshot=parseBuildAnalysis(readFileSync(process.argv[4],'utf8'))
+    const artifacts=snapshot.artifacts.map(({path})=>({path,content:readFileSync(process.argv[5]+'/'+path)}))
+    assert.equal(verifyArtifact(snapshot,artifacts).status,'match')
+    assert.deepEqual(compareBuilds(snapshot,snapshot).kinds,[])
+    const input={graph:await resolveNpm({projectDir:process.argv[6],includeDev:false}),directory:'dist',artifacts}
+    assert.equal(analyzeBuild(input).summary.confirmed,1)
+    assert.equal((await analyzeBuildWithSources(input)).summary.confirmed,1)
+    assert.equal(sbomQuality(readFileSync(process.argv[1],'utf8'),snapshot).comparison.binding,'match')
   `,
     cdx,
     spdx,
     version,
+    analysisPath,
+    artifacts,
+    project,
   ])
   writeFileSync(
     join(dir, 'consumer.mts'),
     `
-    import { readSbom, diffSboms, evaluateLicenses, failingFindings, buildSarif, planUpgrades, buildHistory, type SbomDiff } from 'cradle-cli'
+    import { analyzeBuild, analyzeBuildWithSources, compareBuilds, parseBuildAnalysis, verifyArtifact,
+      sbomQuality, type BuildAnalysis, type BuildInput, type BuildState, type SbomQuality,
+      readSbom, diffSboms, evaluateLicenses, failingFindings, buildSarif, planUpgrades, buildHistory, type SbomDiff } from 'cradle-cli'
     const graph = readSbom('{}',{ projectDir:'.',path:'input.json' })
     const result: SbomDiff = diffSboms(graph,graph)
     evaluateLicenses(graph)
     failingFindings([], {severity:'high',kev:true})
     buildHistory([])
-    void [result,buildSarif,planUpgrades]
+    declare const input: BuildInput
+    const snapshot: BuildAnalysis = analyzeBuild(input)
+    const state: BuildState = snapshot.components[0].state
+    const quality: SbomQuality = sbomQuality('{}', snapshot)
+    compareBuilds(snapshot, parseBuildAnalysis('{}'))
+    verifyArtifact(snapshot, input.artifacts)
+    void [result,buildSarif,planUpgrades,state,quality,analyzeBuildWithSources]
   `,
   )
   node([

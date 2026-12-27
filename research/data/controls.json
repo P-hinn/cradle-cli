@@ -1,0 +1,724 @@
+{
+  "started": "2026-12-27T11:39:03.492Z",
+  "finished": "2026-12-27T11:39:04.989Z",
+  "node": "v26.15.1",
+  "engine": "166d28b1d3f34eea5b3e3075d265793b94f61f2624f9a175141efa9fbb37e8bc",
+  "protocol": "f63dd6a48674d6378ee0612d9e623642b54d8f5efdd3ca68dc96d78afd67ab4f",
+  "script": "0c4c5fed727117fb46c8a50aaf0b674a4cb531e05ceac18e24523edaf063566e",
+  "duplicates": [
+    {
+      "provider": "vite",
+      "bodies": [
+        "a08a5a1080cca3fd05203d6baf9e398920d1cbf97788c5c0463d2691bdc387cf",
+        "a08a5a1080cca3fd05203d6baf9e398920d1cbf97788c5c0463d2691bdc387cf",
+        "39aba1910cbbf6ff0d57e26b6aaaf71fbde37b1fc65c2e7b72afe0579c89cf4f"
+      ],
+      "cases": [
+        {
+          "copies": "distinct",
+          "path": "original",
+          "rootHash": "fcdc94c41df6f75aa8249ccb69f04fa90edc54e92a46592cea8c1894608f069a",
+          "nestedHash": "dd2067a106280f01ec51e2b72b99582d6cc101bc01661178e20552031dae9b7f",
+          "edits": 0,
+          "expected": "@control/paired@2.0.0",
+          "D": {
+            "confirmed": [
+              "@control/paired@2.0.0"
+            ],
+            "excluded": [],
+            "issues": []
+          },
+          "D+": {
+            "confirmed": [
+              "@control/paired@2.0.0"
+            ],
+            "excluded": [],
+            "issues": []
+          }
+        },
+        {
+          "copies": "distinct",
+          "path": "ambiguous",
+          "rootHash": "fcdc94c41df6f75aa8249ccb69f04fa90edc54e92a46592cea8c1894608f069a",
+          "nestedHash": "dd2067a106280f01ec51e2b72b99582d6cc101bc01661178e20552031dae9b7f",
+          "edits": 1,
+          "expected": "@control/paired@2.0.0",
+          "D": {
+            "confirmed": [],
+            "excluded": [],
+            "issues": [
+              "ambiguous-installation"
+            ]
+          },
+          "D+": {
+            "confirmed": [
+              "@control/paired@2.0.0"
+            ],
+            "excluded": [],
+            "issues": []
+          }
+        },
+        {
+          "copies": "distinct",
+          "path": "incorrect",
+          "rootHash": "fcdc94c41df6f75aa8249ccb69f04fa90edc54e92a46592cea8c1894608f069a",
+          "nestedHash": "dd2067a106280f01ec51e2b72b99582d6cc101bc01661178e20552031dae9b7f",
+          "edits": 1,
+          "expected": "@control/paired@2.0.0",
+          "D": {
+            "confirmed": [
+              "@control/paired@1.0.0"
+            ],
+            "excluded": [],
+            "issues": []
+          },
+          "D+": {
+            "confirmed": [],
+            "excluded": [],
+            "issues": [
+              "source-version-conflict"
+            ]
+          }
+        },
+        {
+          "copies": "identical",
+          "path": "original",
+          "rootHash": "dd2067a106280f01ec51e2b72b99582d6cc101bc01661178e20552031dae9b7f",
+          "nestedHash": "dd2067a106280f01ec51e2b72b99582d6cc101bc01661178e20552031dae9b7f",
+          "edits": 0,
+          "expected": "@control/paired@2.0.0",
+          "D": {
+            "confirmed": [
+              "@control/paired@2.0.0"
+            ],
+            "excluded": [],
+            "issues": []
+          },
+          "D+": {
+            "confirmed": [
+              "@control/paired@2.0.0"
+            ],
+            "excluded": [],
+            "issues": []
+          }
+        },
+        {
+          "copies": "identical",
+          "path": "ambiguous",
+          "rootHash": "dd2067a106280f01ec51e2b72b99582d6cc101bc01661178e20552031dae9b7f",
+          "nestedHash": "dd2067a106280f01ec51e2b72b99582d6cc101bc01661178e20552031dae9b7f",
+          "edits": 1,
+          "expected": "@control/paired@2.0.0",
+          "D": {
+            "confirmed": [],
+            "excluded": [],
+            "issues": [
+              "ambiguous-installation"
+            ]
+          },
+          "D+": {
+            "confirmed": [],
+            "excluded": [],
+            "issues": [
+              "ambiguous-installation"
+            ]
+          }
+        },
+        {
+          "copies": "identical",
+          "path": "incorrect",
+          "rootHash": "dd2067a106280f01ec51e2b72b99582d6cc101bc01661178e20552031dae9b7f",
+          "nestedHash": "dd2067a106280f01ec51e2b72b99582d6cc101bc01661178e20552031dae9b7f",
+          "edits": 1,
+          "expected": "@control/paired@2.0.0",
+          "D": {
+            "confirmed": [
+              "@control/paired@1.0.0"
+            ],
+            "excluded": [],
+            "issues": []
+          },
+          "D+": {
+            "confirmed": [
+              "@control/paired@1.0.0"
+            ],
+            "excluded": [],
+            "issues": []
+          }
+        }
+      ]
+    },
+    {
+      "provider": "esbuild",
+      "bodies": [
+        "016ea34b87f2b9f01ad6c0fd4f8266f9e6b5d99c9aaa12b37e731fba920c9492",
+        "016ea34b87f2b9f01ad6c0fd4f8266f9e6b5d99c9aaa12b37e731fba920c9492",
+        "99d422d8f99517e109593d2e825378dd8d45c8f13fc020049d8770fa4e92f361"
+      ],
+      "cases": [
+        {
+          "copies": "distinct",
+          "path": "original",
+          "rootHash": "fcdc94c41df6f75aa8249ccb69f04fa90edc54e92a46592cea8c1894608f069a",
+          "nestedHash": "dd2067a106280f01ec51e2b72b99582d6cc101bc01661178e20552031dae9b7f",
+          "edits": 0,
+          "expected": "@control/paired@2.0.0",
+          "D": {
+            "confirmed": [
+              "@control/paired@2.0.0"
+            ],
+            "excluded": [],
+            "issues": []
+          },
+          "D+": {
+            "confirmed": [
+              "@control/paired@2.0.0"
+            ],
+            "excluded": [],
+            "issues": []
+          }
+        },
+        {
+          "copies": "distinct",
+          "path": "ambiguous",
+          "rootHash": "fcdc94c41df6f75aa8249ccb69f04fa90edc54e92a46592cea8c1894608f069a",
+          "nestedHash": "dd2067a106280f01ec51e2b72b99582d6cc101bc01661178e20552031dae9b7f",
+          "edits": 1,
+          "expected": "@control/paired@2.0.0",
+          "D": {
+            "confirmed": [],
+            "excluded": [],
+            "issues": [
+              "ambiguous-installation"
+            ]
+          },
+          "D+": {
+            "confirmed": [
+              "@control/paired@2.0.0"
+            ],
+            "excluded": [],
+            "issues": []
+          }
+        },
+        {
+          "copies": "distinct",
+          "path": "incorrect",
+          "rootHash": "fcdc94c41df6f75aa8249ccb69f04fa90edc54e92a46592cea8c1894608f069a",
+          "nestedHash": "dd2067a106280f01ec51e2b72b99582d6cc101bc01661178e20552031dae9b7f",
+          "edits": 1,
+          "expected": "@control/paired@2.0.0",
+          "D": {
+            "confirmed": [
+              "@control/paired@1.0.0"
+            ],
+            "excluded": [],
+            "issues": []
+          },
+          "D+": {
+            "confirmed": [],
+            "excluded": [],
+            "issues": [
+              "source-version-conflict"
+            ]
+          }
+        },
+        {
+          "copies": "identical",
+          "path": "original",
+          "rootHash": "dd2067a106280f01ec51e2b72b99582d6cc101bc01661178e20552031dae9b7f",
+          "nestedHash": "dd2067a106280f01ec51e2b72b99582d6cc101bc01661178e20552031dae9b7f",
+          "edits": 0,
+          "expected": "@control/paired@2.0.0",
+          "D": {
+            "confirmed": [
+              "@control/paired@2.0.0"
+            ],
+            "excluded": [],
+            "issues": []
+          },
+          "D+": {
+            "confirmed": [
+              "@control/paired@2.0.0"
+            ],
+            "excluded": [],
+            "issues": []
+          }
+        },
+        {
+          "copies": "identical",
+          "path": "ambiguous",
+          "rootHash": "dd2067a106280f01ec51e2b72b99582d6cc101bc01661178e20552031dae9b7f",
+          "nestedHash": "dd2067a106280f01ec51e2b72b99582d6cc101bc01661178e20552031dae9b7f",
+          "edits": 1,
+          "expected": "@control/paired@2.0.0",
+          "D": {
+            "confirmed": [],
+            "excluded": [],
+            "issues": [
+              "ambiguous-installation"
+            ]
+          },
+          "D+": {
+            "confirmed": [],
+            "excluded": [],
+            "issues": [
+              "ambiguous-installation"
+            ]
+          }
+        },
+        {
+          "copies": "identical",
+          "path": "incorrect",
+          "rootHash": "dd2067a106280f01ec51e2b72b99582d6cc101bc01661178e20552031dae9b7f",
+          "nestedHash": "dd2067a106280f01ec51e2b72b99582d6cc101bc01661178e20552031dae9b7f",
+          "edits": 1,
+          "expected": "@control/paired@2.0.0",
+          "D": {
+            "confirmed": [
+              "@control/paired@1.0.0"
+            ],
+            "excluded": [],
+            "issues": []
+          },
+          "D+": {
+            "confirmed": [
+              "@control/paired@1.0.0"
+            ],
+            "excluded": [],
+            "issues": []
+          }
+        }
+      ]
+    },
+    {
+      "provider": "rollup",
+      "bodies": [
+        "add7773bda440dafce01f1a89e8e8958e7581bc9f083b342d065ab26fd2b9248",
+        "add7773bda440dafce01f1a89e8e8958e7581bc9f083b342d065ab26fd2b9248",
+        "b8d2e729a7a0c30cab067b004fa6382ce5bfe74249becf0ff5921dcd34feecc0"
+      ],
+      "cases": [
+        {
+          "copies": "distinct",
+          "path": "original",
+          "rootHash": "fcdc94c41df6f75aa8249ccb69f04fa90edc54e92a46592cea8c1894608f069a",
+          "nestedHash": "dd2067a106280f01ec51e2b72b99582d6cc101bc01661178e20552031dae9b7f",
+          "edits": 0,
+          "expected": "@control/paired@2.0.0",
+          "D": {
+            "confirmed": [
+              "@control/paired@2.0.0"
+            ],
+            "excluded": [],
+            "issues": []
+          },
+          "D+": {
+            "confirmed": [
+              "@control/paired@2.0.0"
+            ],
+            "excluded": [],
+            "issues": []
+          }
+        },
+        {
+          "copies": "distinct",
+          "path": "ambiguous",
+          "rootHash": "fcdc94c41df6f75aa8249ccb69f04fa90edc54e92a46592cea8c1894608f069a",
+          "nestedHash": "dd2067a106280f01ec51e2b72b99582d6cc101bc01661178e20552031dae9b7f",
+          "edits": 1,
+          "expected": "@control/paired@2.0.0",
+          "D": {
+            "confirmed": [],
+            "excluded": [],
+            "issues": [
+              "ambiguous-installation"
+            ]
+          },
+          "D+": {
+            "confirmed": [
+              "@control/paired@2.0.0"
+            ],
+            "excluded": [],
+            "issues": []
+          }
+        },
+        {
+          "copies": "distinct",
+          "path": "incorrect",
+          "rootHash": "fcdc94c41df6f75aa8249ccb69f04fa90edc54e92a46592cea8c1894608f069a",
+          "nestedHash": "dd2067a106280f01ec51e2b72b99582d6cc101bc01661178e20552031dae9b7f",
+          "edits": 1,
+          "expected": "@control/paired@2.0.0",
+          "D": {
+            "confirmed": [
+              "@control/paired@1.0.0"
+            ],
+            "excluded": [],
+            "issues": []
+          },
+          "D+": {
+            "confirmed": [],
+            "excluded": [],
+            "issues": [
+              "source-version-conflict"
+            ]
+          }
+        },
+        {
+          "copies": "identical",
+          "path": "original",
+          "rootHash": "dd2067a106280f01ec51e2b72b99582d6cc101bc01661178e20552031dae9b7f",
+          "nestedHash": "dd2067a106280f01ec51e2b72b99582d6cc101bc01661178e20552031dae9b7f",
+          "edits": 0,
+          "expected": "@control/paired@2.0.0",
+          "D": {
+            "confirmed": [
+              "@control/paired@2.0.0"
+            ],
+            "excluded": [],
+            "issues": []
+          },
+          "D+": {
+            "confirmed": [
+              "@control/paired@2.0.0"
+            ],
+            "excluded": [],
+            "issues": []
+          }
+        },
+        {
+          "copies": "identical",
+          "path": "ambiguous",
+          "rootHash": "dd2067a106280f01ec51e2b72b99582d6cc101bc01661178e20552031dae9b7f",
+          "nestedHash": "dd2067a106280f01ec51e2b72b99582d6cc101bc01661178e20552031dae9b7f",
+          "edits": 1,
+          "expected": "@control/paired@2.0.0",
+          "D": {
+            "confirmed": [],
+            "excluded": [],
+            "issues": [
+              "ambiguous-installation"
+            ]
+          },
+          "D+": {
+            "confirmed": [],
+            "excluded": [],
+            "issues": [
+              "ambiguous-installation"
+            ]
+          }
+        },
+        {
+          "copies": "identical",
+          "path": "incorrect",
+          "rootHash": "dd2067a106280f01ec51e2b72b99582d6cc101bc01661178e20552031dae9b7f",
+          "nestedHash": "dd2067a106280f01ec51e2b72b99582d6cc101bc01661178e20552031dae9b7f",
+          "edits": 1,
+          "expected": "@control/paired@2.0.0",
+          "D": {
+            "confirmed": [
+              "@control/paired@1.0.0"
+            ],
+            "excluded": [],
+            "issues": []
+          },
+          "D+": {
+            "confirmed": [
+              "@control/paired@1.0.0"
+            ],
+            "excluded": [],
+            "issues": []
+          }
+        }
+      ]
+    },
+    {
+      "provider": "webpack",
+      "bodies": [
+        "d172a993068525630dea25be06f981f867cdf3ac7c6c4607a39863ac20b2acbc",
+        "d172a993068525630dea25be06f981f867cdf3ac7c6c4607a39863ac20b2acbc",
+        "2a2a1e8db47d09058ad336adecd8435f13663805a1f98818981cb6777a9437db"
+      ],
+      "cases": [
+        {
+          "copies": "distinct",
+          "path": "original",
+          "rootHash": "fcdc94c41df6f75aa8249ccb69f04fa90edc54e92a46592cea8c1894608f069a",
+          "nestedHash": "dd2067a106280f01ec51e2b72b99582d6cc101bc01661178e20552031dae9b7f",
+          "edits": 0,
+          "expected": "@control/paired@2.0.0",
+          "D": {
+            "confirmed": [
+              "@control/paired@2.0.0"
+            ],
+            "excluded": [],
+            "issues": []
+          },
+          "D+": {
+            "confirmed": [
+              "@control/paired@2.0.0"
+            ],
+            "excluded": [],
+            "issues": []
+          }
+        },
+        {
+          "copies": "distinct",
+          "path": "ambiguous",
+          "rootHash": "fcdc94c41df6f75aa8249ccb69f04fa90edc54e92a46592cea8c1894608f069a",
+          "nestedHash": "dd2067a106280f01ec51e2b72b99582d6cc101bc01661178e20552031dae9b7f",
+          "edits": 1,
+          "expected": "@control/paired@2.0.0",
+          "D": {
+            "confirmed": [],
+            "excluded": [],
+            "issues": [
+              "ambiguous-installation"
+            ]
+          },
+          "D+": {
+            "confirmed": [
+              "@control/paired@2.0.0"
+            ],
+            "excluded": [],
+            "issues": []
+          }
+        },
+        {
+          "copies": "distinct",
+          "path": "incorrect",
+          "rootHash": "fcdc94c41df6f75aa8249ccb69f04fa90edc54e92a46592cea8c1894608f069a",
+          "nestedHash": "dd2067a106280f01ec51e2b72b99582d6cc101bc01661178e20552031dae9b7f",
+          "edits": 1,
+          "expected": "@control/paired@2.0.0",
+          "D": {
+            "confirmed": [
+              "@control/paired@1.0.0"
+            ],
+            "excluded": [],
+            "issues": []
+          },
+          "D+": {
+            "confirmed": [],
+            "excluded": [],
+            "issues": [
+              "source-version-conflict"
+            ]
+          }
+        },
+        {
+          "copies": "identical",
+          "path": "original",
+          "rootHash": "dd2067a106280f01ec51e2b72b99582d6cc101bc01661178e20552031dae9b7f",
+          "nestedHash": "dd2067a106280f01ec51e2b72b99582d6cc101bc01661178e20552031dae9b7f",
+          "edits": 0,
+          "expected": "@control/paired@2.0.0",
+          "D": {
+            "confirmed": [
+              "@control/paired@2.0.0"
+            ],
+            "excluded": [],
+            "issues": []
+          },
+          "D+": {
+            "confirmed": [
+              "@control/paired@2.0.0"
+            ],
+            "excluded": [],
+            "issues": []
+          }
+        },
+        {
+          "copies": "identical",
+          "path": "ambiguous",
+          "rootHash": "dd2067a106280f01ec51e2b72b99582d6cc101bc01661178e20552031dae9b7f",
+          "nestedHash": "dd2067a106280f01ec51e2b72b99582d6cc101bc01661178e20552031dae9b7f",
+          "edits": 1,
+          "expected": "@control/paired@2.0.0",
+          "D": {
+            "confirmed": [],
+            "excluded": [],
+            "issues": [
+              "ambiguous-installation"
+            ]
+          },
+          "D+": {
+            "confirmed": [],
+            "excluded": [],
+            "issues": [
+              "ambiguous-installation"
+            ]
+          }
+        },
+        {
+          "copies": "identical",
+          "path": "incorrect",
+          "rootHash": "dd2067a106280f01ec51e2b72b99582d6cc101bc01661178e20552031dae9b7f",
+          "nestedHash": "dd2067a106280f01ec51e2b72b99582d6cc101bc01661178e20552031dae9b7f",
+          "edits": 1,
+          "expected": "@control/paired@2.0.0",
+          "D": {
+            "confirmed": [
+              "@control/paired@1.0.0"
+            ],
+            "excluded": [],
+            "issues": []
+          },
+          "D+": {
+            "confirmed": [
+              "@control/paired@1.0.0"
+            ],
+            "excluded": [],
+            "issues": []
+          }
+        }
+      ]
+    }
+  ],
+  "swaps": [
+    {
+      "provider": "vite",
+      "path": "assets/main-DnqhxGF0.js",
+      "bytes": 103,
+      "expected": "control-b@1.0.0",
+      "before": {
+        "confirmed": [
+          "control-a@1.0.0"
+        ],
+        "excluded": [],
+        "issues": []
+      },
+      "independentSecond": {
+        "confirmed": [
+          "control-b@1.0.0"
+        ],
+        "excluded": [],
+        "issues": []
+      },
+      "stale": {
+        "confirmed": [
+          "control-a@1.0.0"
+        ],
+        "excluded": [],
+        "issues": []
+      },
+      "verification": "different",
+      "changes": [
+        {
+          "path": "assets/main-DnqhxGF0.js",
+          "change": "changed",
+          "before": "fe02f1a6eb8bfdd224bf4024c1c58e2e46c08240cd4763065b2e43216c8376a4",
+          "after": "85267bb0e42ec0759f155f55fa9de4ceaf901a85a2a80d61abd5a8f0a1888f6c"
+        }
+      ]
+    },
+    {
+      "provider": "esbuild",
+      "path": "main.js",
+      "bytes": 95,
+      "expected": "control-b@1.0.0",
+      "before": {
+        "confirmed": [
+          "control-a@1.0.0"
+        ],
+        "excluded": [],
+        "issues": []
+      },
+      "independentSecond": {
+        "confirmed": [
+          "control-b@1.0.0"
+        ],
+        "excluded": [],
+        "issues": []
+      },
+      "stale": {
+        "confirmed": [
+          "control-a@1.0.0"
+        ],
+        "excluded": [],
+        "issues": []
+      },
+      "verification": "different",
+      "changes": [
+        {
+          "path": "main.js",
+          "change": "changed",
+          "before": "02c8241a8457b2ed6df95cf59938f7f0d12e21bba87c43d328768851ea3277e7",
+          "after": "6fa7e9d826ad358edc0eb5e9d264f84a80e1626f69340d3ee1021e9cbb613122"
+        }
+      ]
+    },
+    {
+      "provider": "rollup",
+      "path": "main.js",
+      "bytes": 97,
+      "expected": "control-b@1.0.0",
+      "before": {
+        "confirmed": [
+          "control-a@1.0.0"
+        ],
+        "excluded": [],
+        "issues": []
+      },
+      "independentSecond": {
+        "confirmed": [
+          "control-b@1.0.0"
+        ],
+        "excluded": [],
+        "issues": []
+      },
+      "stale": {
+        "confirmed": [
+          "control-a@1.0.0"
+        ],
+        "excluded": [],
+        "issues": []
+      },
+      "verification": "different",
+      "changes": [
+        {
+          "path": "main.js",
+          "change": "changed",
+          "before": "b430f6bb27ec2607af079b48036a92a3a0463ab4daf9680e45350b6e7809a5d3",
+          "after": "f4ea228d4dcf779e138fde92e199863c91a0f95ac79796041de0cb614f23a168"
+        }
+      ]
+    },
+    {
+      "provider": "webpack",
+      "path": "main.js",
+      "bytes": 117,
+      "expected": "control-b@1.0.0",
+      "before": {
+        "confirmed": [
+          "control-a@1.0.0"
+        ],
+        "excluded": [],
+        "issues": []
+      },
+      "independentSecond": {
+        "confirmed": [
+          "control-b@1.0.0"
+        ],
+        "excluded": [],
+        "issues": []
+      },
+      "stale": {
+        "confirmed": [
+          "control-a@1.0.0"
+        ],
+        "excluded": [],
+        "issues": []
+      },
+      "verification": "different",
+      "changes": [
+        {
+          "path": "main.js",
+          "change": "changed",
+          "before": "86f519a3e1018a0fbfc457618b5ab96599ddaa605087459a72ea2a57dafac0b8",
+          "after": "3db2e70b92f9fa39497b4e43ecd31de93e33c7c66c574c728e25edda59e648bc"
+        }
+      ]
+    }
+  ]
+}

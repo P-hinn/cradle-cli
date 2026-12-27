@@ -1,0 +1,172 @@
+{
+  "split": "development",
+  "started": "2026-12-27T11:15:07.177Z",
+  "finished": "2026-12-27T11:15:09.880Z",
+  "dataset": "5fe47d96622201c722853e29711e033368c90216fc718e637879bc00c19f17f4",
+  "tools": {
+    "syft": "1.58.0",
+    "cdxgen": "12.9.3",
+    "webpack": "5.114.4",
+    "plugin": "5.3.3"
+  },
+  "results": [
+    {
+      "project": "development-split",
+      "payload": "0ee24608d9f3720815cd34634bb5a4f6c6cd68dbadb0a4ca74ad7c8f9b66eb9b",
+      "identicalPluginOutput": true,
+      "answer": {
+        "candidates": [
+          "@cradle-study/active@1.2.0",
+          "@cradle-study/later@2.0.1",
+          "@cradle-study/unused@1.0.1",
+          "build-tool@1.0.1",
+          "real-dependency@3.2.1",
+          "reexport-only@1.0.0",
+          "runtime-external@4.0.1",
+          "small-lib@1.0.0",
+          "small-lib@2.0.0"
+        ],
+        "truth": [
+          "@cradle-study/active@1.2.0",
+          "@cradle-study/later@2.0.1",
+          "real-dependency@3.2.1",
+          "small-lib@1.0.0",
+          "small-lib@2.0.0"
+        ],
+        "files": [
+          "827.js",
+          "main.js"
+        ]
+      },
+      "observations": [
+        {
+          "tool": "CycloneDX Webpack Plugin",
+          "scope": "compilation",
+          "predicted": [
+            "@cradle-study/active@1.2.0",
+            "@cradle-study/later@2.0.1",
+            "@cradle-study/unused@1.0.1",
+            "real-dependency@3.2.1",
+            "reexport-only@1.0.0",
+            "small-lib@1.0.0",
+            "small-lib@2.0.0"
+          ],
+          "unscored": 0,
+          "tp": 5,
+          "fp": 2,
+          "fn": 0,
+          "versionErrors": 0
+        },
+        {
+          "tool": "Syft",
+          "scope": "inventory",
+          "predicted": [
+            "@cradle-study/active@1.2.0",
+            "@cradle-study/later@2.0.1",
+            "@cradle-study/unused@1.0.1",
+            "build-tool@1.0.1",
+            "real-dependency@3.2.1",
+            "reexport-only@1.0.0",
+            "runtime-external@4.0.1",
+            "small-lib@1.0.0",
+            "small-lib@2.0.0"
+          ],
+          "unscored": 2,
+          "tp": 5,
+          "fp": 4,
+          "fn": 0,
+          "versionErrors": 0
+        },
+        {
+          "tool": "cdxgen",
+          "scope": "inventory",
+          "predicted": [
+            "@cradle-study/active@1.2.0",
+            "@cradle-study/later@2.0.1",
+            "@cradle-study/unused@1.0.1",
+            "build-tool@1.0.1",
+            "real-dependency@3.2.1",
+            "reexport-only@1.0.0",
+            "runtime-external@4.0.1",
+            "small-lib@1.0.0",
+            "small-lib@2.0.0"
+          ],
+          "unscored": 0,
+          "tp": 5,
+          "fp": 4,
+          "fn": 0,
+          "versionErrors": 0
+        },
+        {
+          "tool": "Syft",
+          "scope": "bundle",
+          "predicted": [],
+          "unscored": 0,
+          "tp": 0,
+          "fp": 0,
+          "fn": 5,
+          "versionErrors": 0
+        },
+        {
+          "tool": "cdxgen",
+          "scope": "bundle",
+          "predicted": [],
+          "unscored": 0,
+          "tp": 0,
+          "fp": 0,
+          "fn": 5,
+          "versionErrors": 0
+        },
+        {
+          "tool": "Cradle A",
+          "scope": "inventory",
+          "predicted": [
+            "@cradle-study/active@1.2.0",
+            "@cradle-study/later@2.0.1",
+            "@cradle-study/unused@1.0.1",
+            "build-tool@1.0.1",
+            "real-dependency@3.2.1",
+            "reexport-only@1.0.0",
+            "runtime-external@4.0.1",
+            "small-lib@1.0.0",
+            "small-lib@2.0.0"
+          ],
+          "tp": 5,
+          "fp": 4,
+          "fn": 0,
+          "versionErrors": 0
+        },
+        {
+          "tool": "Cradle B",
+          "scope": "compilation",
+          "predicted": [
+            "@cradle-study/active@1.2.0",
+            "@cradle-study/later@2.0.1",
+            "real-dependency@3.2.1",
+            "small-lib@1.0.0",
+            "small-lib@2.0.0"
+          ],
+          "tp": 5,
+          "fp": 0,
+          "fn": 0,
+          "versionErrors": 0
+        },
+        {
+          "tool": "Cradle D",
+          "scope": "combined",
+          "predicted": [
+            "@cradle-study/active@1.2.0",
+            "@cradle-study/later@2.0.1",
+            "real-dependency@3.2.1",
+            "small-lib@1.0.0",
+            "small-lib@2.0.0"
+          ],
+          "tp": 5,
+          "fp": 0,
+          "fn": 0,
+          "versionErrors": 0
+        }
+      ]
+    }
+  ]
+}

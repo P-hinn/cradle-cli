@@ -1,5 +1,7 @@
 import type { DependencyGraph, ResolvedComponent, ResolvedLicense } from '../../types/index.js'
 import { TOOL_NAME, TOOL_VERSION } from '../../version.generated.js'
+import { serializeInventory } from '../build/document.js'
+import { type BuildProvenance, componentProvenance, evidenceIndex } from '../build/provenance.js'
 
 /**
  * SPDX 2.3 (JSON) from the same graph the CycloneDX output comes from.
@@ -60,6 +62,7 @@ export interface SpdxRelationship {
 }
 
 export interface BuildSpdxOptions {
+  build?: BuildProvenance
   /** ISO 8601. Shared with the CycloneDX document so the two describe one scan. */
   timestamp: string
   /** A document namespace must be unique per document; derived from the serial number. */
@@ -75,7 +78,8 @@ export interface BuildSpdxOptions {
  */
 const NOASSERTION = 'NOASSERTION'
 
-export function buildSpdx(graph: DependencyGraph, options: BuildSpdxOptions): SpdxDocument {
+export function buildSpdx(source: DependencyGraph, options: BuildSpdxOptions): SpdxDocument {
+  const { graph, entries } = evidenceIndex(source, options.build)
   const ids = assignSpdxIds(graph)
   const rootId = ids.get(graph.root.bomRef) ?? 'SPDXRef-Package-root'
 
@@ -103,10 +107,21 @@ export function buildSpdx(graph: DependencyGraph, options: BuildSpdxOptions): Sp
     },
   ]
 
+  if (options.build && packages[0])
+    packages[0].comment = `cradle:build:inventory=${serializeInventory(options.build)}`
   for (const component of graph.components) {
     const id = ids.get(component.bomRef)
     if (id === undefined) continue
-    packages.push(toPackage(component, id))
+    const pkg = toPackage(component, id)
+    const row = entries.get(component.bomRef)
+    if (row)
+      pkg.comment = [
+        pkg.comment,
+        `cradle:build:provenance=${JSON.stringify(componentProvenance(row))}`,
+      ]
+        .filter(Boolean)
+        .join('\n')
+    packages.push(pkg)
   }
 
   const relationships: SpdxRelationship[] = [

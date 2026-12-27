@@ -1,5 +1,7 @@
 import { CradleError } from '../core/errors.js'
 import { TOOL_VERSION } from '../version.generated.js'
+import { runAnalyzeBuild } from './analyze-build.js'
+import { runCompareBuilds, runSbomQuality, runVerifyArtifact } from './build-review.js'
 import { type CheckDependencies, runCheck } from './check.js'
 import { runDiff } from './diff.js'
 import { runHistory } from './history.js'
@@ -15,14 +17,18 @@ Usage:
   cradle <command> [options]
 
 Commands:
-  scan        Resolve dependencies and write an SBOM to .cradle/
-  plan        Check upgrade candidates and suggest next steps
-  history     Show local scan trends and changes in active findings
-  licenses    Inventory licenses and enforce an offline policy
-  diff        Compare two CycloneDX or SPDX inventories offline
-  check       Fail CI on findings that are new since the baseline
-  suppress    Record why a finding does not apply, as an OpenVEX statement
-  notify      Draft a CRA Article 14 report for one advisory
+  analyze-build    Reconstruct local artifact composition from build evidence
+  verify-artifact  Check emitted files against a saved build analysis
+  compare-builds   Compare file changes, package versions and evidence
+  sbom-quality     Inspect SBOM fields and coverage of confirmed packages
+  scan             Resolve dependencies and write an SBOM to .cradle/
+  plan             Check upgrade candidates and suggest next steps
+  history          Show local scan trends and changes in active findings
+  licenses         Inventory licenses and enforce an offline policy
+  diff             Compare two CycloneDX or SPDX inventories offline
+  check            Fail CI on findings that are new since the baseline
+  suppress         Record why a finding does not apply, as an OpenVEX statement
+  notify           Draft a CRA Article 14 report for one advisory
 
 Options:
   -h, --help      Show this help
@@ -58,6 +64,14 @@ export async function main(
 
   try {
     switch (command) {
+      case 'verify-artifact':
+        return await runVerifyArtifact(rest, stdout)
+      case 'compare-builds':
+        return await runCompareBuilds(rest, stdout)
+      case 'sbom-quality':
+        return await runSbomQuality(rest, stdout)
+      case 'analyze-build':
+        return await runAnalyzeBuild(rest, stdout, dependencies)
       case 'scan':
         return await runScan(rest, stdout, dependencies)
       case 'suppress':

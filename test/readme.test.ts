@@ -65,6 +65,10 @@ describe('README', () => {
       'cradle plan',
       'cradle history',
       'cradle diff',
+      'cradle analyze-build',
+      'cradle verify-artifact',
+      'cradle compare-builds',
+      'cradle sbom-quality',
     ]) {
       expect(README, command).toContain(command)
     }
@@ -90,6 +94,16 @@ describe('README', () => {
       '--plan',
       '--compare',
       '--issues-only',
+      '--build-analysis',
+      '--analysis',
+      '--artifact',
+      '--metadata',
+      '--map',
+      '--bundler',
+      '--match-sources',
+      '--complete-metadata',
+      '--production',
+      '--strict',
     ]) {
       expect(README, flag).toContain(flag)
     }

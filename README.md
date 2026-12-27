@@ -2,7 +2,7 @@
 
 # cradle
 
-**See what ships, what changed and which dependencies to upgrade. Generate CycloneDX and SPDX SBOMs, enforce CI policies and share a self-contained HTML report for npm, pnpm and Yarn.**
+**Trace npm packages from a lockfile to a deployed build. Compare releases, generate CycloneDX and SPDX SBOMs and review dependency risks in a self-contained HTML report.**
 
 [![npm](https://img.shields.io/npm/v/cradle-cli?color=1f4e79&label=npm)](https://www.npmjs.com/package/cradle-cli)
 [![ci](https://github.com/P-hinn/cradle-cli/actions/workflows/ci.yml/badge.svg)](https://github.com/P-hinn/cradle-cli/actions/workflows/ci.yml)
@@ -45,7 +45,7 @@ npx cradle-cli licenses --issues-only
 npx cradle-cli check --fail-on high
 ```
 
-[Review a release](#reviewing-a-release) · [Plan upgrades](#plan-upgrades) ·
+[Analyze a build](#analyzing-a-build) · [Review a release](#reviewing-a-release) · [Plan upgrades](#plan-upgrades) ·
 [License rules](#enforce-a-license-policy) · [History](#track-changes-over-time) ·
 [GitHub Action](#in-ci) · [Upgrade from 0.4](#upgrading-from-04)
 
@@ -109,6 +109,7 @@ decision down somewhere an auditor can read it.
 | ✅ **A CRA readiness checklist** | The documentation and process questions, not just the packages. Where cradle cannot tell, it says so rather than guessing. |
 | 🎯 **Triage by exploitation, not only severity** | EPSS and the CISA KEV catalogue. A medium somebody is actually exploiting outranks a critical nobody has touched — `check --sort exploit` says so. |
 | 🇩🇪 **Built for the German and EU case** | A BSI TR-03183-2 profile, CSAF, Article 14 drafts and a German report. [See below.](#for-german-and-eu-teams) |
+| **Artifact evidence** | Match Vite, esbuild, Rollup and Webpack exports to local files. Inspect source-map positions, version ambiguity and conflicting observations. |
 | **Release comparison** | Compare CycloneDX and SPDX inventories and gate selected differences offline. |
 | **Checked upgrade suggestions** | Follow proposed fixes through OSV, verify published targets and review parent packages. |
 | **License policies** | Check SPDX declarations locally, including compound expressions and exceptions. |
@@ -128,6 +129,49 @@ Deliberately, so you know it is a decision and not a gap:
   owe anyone a report. cradle shows the signals and drafts the paperwork; the
   determination is yours
 - **Telemetry.** Not now, not later
+
+## Analyzing a build
+
+Use the new offline commands from this checkout after building Cradle. The
+published 1.0.0 CLI predates these commands. A [prebuilt example](examples/artifact-analysis)
+is included. For your own project, select the directory you plan to ship.
+
+```bash
+cradle analyze-build --artifact dist --sbom-format both
+cradle verify-artifact --artifact dist --sbom .cradle/build/artifact.cdx.json
+cradle sbom-quality .cradle/build/sbom.spdx.json --analysis .cradle/build/analysis.json
+cradle compare-builds previous/analysis.json .cradle/build/analysis.json --fail-on lost,conflict
+```
+
+Cradle reads existing files. It never loads bundler configuration or executes
+a project's code. All four commands accept `--format text|json|html|markdown`
+and `--lang en|de`. Save an earlier analysis separately before measuring a
+later build. Verification compares every file against a trusted snapshot.
+
+| File in `.cradle/build/` | Question it answers |
+| --- | --- |
+| `analysis.json` | Which declarations, installations, output contributions and mapped positions support each decision? |
+| `report.html` | Where are the conflicts and gaps? |
+| `sbom.cdx.json`, `sbom.spdx.json` | Which packages were resolved, and what build evidence do we have for them? |
+| `artifact.cdx.json`, `artifact.spdx.json` | Which package versions have a local artifact confirmation? |
+
+CycloneDX is the default. Use `--sbom-format both` to get all four SBOM files.
+**The confirmed subset can be incomplete.** A lockfile alone says nothing
+about removal. A positive bundler contribution reaches `BUILD_INCLUDED`.
+A valid mapped output position or an identified distributed package with code
+can support `ARTIFACT_CONFIRMED`. Missing maps, ambiguous versions and
+conflicts can leave delivery open. A runtime external may still be required.
+
+Analysis includes development dependencies by default because they can ship.
+Use `cradle scan --include-dev --offline --build-analysis .cradle/build/analysis.json`
+to add evidence to a regular scan of the same graph. For a production-only
+scan, generate the evidence with `analyze-build --production`. Neither option
+silences vulnerabilities based on missing build evidence.
+
+See the [artifact analysis guide](docs/artifact-analysis.md) for all six states,
+format examples, CI gates, optional local version checks and trust boundaries.
+The [research record](research/PROJECT_DESCRIPTION.md) and
+[experimental results](research/RESULTS.md) are in German.
 
 ## Reviewing a release
 
@@ -674,12 +718,19 @@ and pass an explicit `--output-dir` when generating its report.
 ```
 cradle scan      [path] [--from-sbom <file>] [--include-dev] [--offline] [--no-cache]
                         [--no-priority] [--plan] [--history] [--compare <file>]
-                        [--license-policy <file>]
+                        [--license-policy <file>] [--build-analysis <file>]
                         [--spec-version 1.6|1.7] [--sbom-format cyclonedx|spdx|both]
                         [--vex-format openvex|csaf|both] [--lang en|de]
                         [--workspace <name|all>] [--profile bsi-tr-03183]
                         [--timestamp <iso>] [--serial-number <urn>]
                         [--output-dir <dir>]
+cradle analyze-build [path] [--artifact <dir>] [--metadata <file>] [--map <file>]
+                        [--bundler auto|vite|esbuild|rollup|webpack] [--match-sources]
+                        [--complete-metadata] [--production] [--workspace <name>]
+                        [--output-dir <dir>] [--sbom-format cyclonedx|spdx|both]
+cradle verify-artifact [path] [--artifact <dir>] [--analysis <file>] [--sbom <file>] [--strict]
+cradle compare-builds <before.json> <after.json> [--fail-on <list>]
+cradle sbom-quality <sbom.json> [--analysis <file>] [--strict]
 cradle check     [path] [--from-sbom <file>]
                         [--fail-on <severity>] [--fail-on-kev] [--fail-on-epss <0-1>]
                         [--baseline | --no-baseline] [--offline] [--no-cache] [--include-dev]
@@ -724,7 +775,7 @@ pull-request comment, and neither can honestly speak for several packages.
 The workspace graph supports npm, pnpm, Yarn Classic and Yarn Berry. Include
 each member's `package.json` in the checkout. Classic uses the declared
 workspace patterns. Berry uses the workspace paths in its lockfile. The default
-scope includes runtime dependencies. `--include-dev` also follows the selected
+scan scope includes runtime dependencies. `--include-dev` also follows the selected
 member's own development dependencies. A sibling's development tools stay out
 of its consumers' reports. `plan` and `licenses` accept one workspace name.
 
@@ -757,9 +808,11 @@ The ESM entry point also exports `readSbom`, `buildSpdx`, `diffSboms`,
 `sliceWorkspace`, `buildHistory`, `failingFindings` and `buildSarif` with
 TypeScript declarations.
 
-Everything under `core/` takes its input as arguments and returns values. It
-reads a lockfile where it must, but never writes files and never prints. File
-access and output live in the CLI layer.
+The [build API](docs/artifact-analysis.md#library-api) exports `analyzeBuild`,
+`analyzeBuildWithSources`, `parseBuildAnalysis`, `verifyArtifact`,
+`compareBuilds` and `sbomQuality`. Core functions return data and never
+write reports or print. The optional source comparison can read installed
+files from the project directory.
 
 ## Requirements
 
@@ -793,7 +846,9 @@ public KEV catalogue from `www.cisa.gov` and matches it locally.
 
 Use `--no-priority` to skip EPSS and KEV. Use `scan --offline` or
 `check --offline` to skip all Cradle network requests. `history`, `diff` and
-`licenses` always run offline. `--no-cache` bypasses the advisory cache.
+`licenses` always run offline. Build analysis, file verification, build comparison
+and SBOM quality review are also local. The optional `--match-sources` check
+reads selected npm module files to compare their hashes. `--no-cache` bypasses the advisory cache.
 `cradle suppress` uses `git config --get user.email` when no `--author` is
 supplied. There is no telemetry. See [SECURITY.md](SECURITY.md).
 

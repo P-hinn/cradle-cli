@@ -1,0 +1,7 @@
+{
+  "version": 3,
+  "sources": ["../node_modules/small-lib/index.js", "../node_modules/@cradle-study/active/index.js", "../node_modules/local-alias/index.js", "../main.js"],
+  "sourcesContent": ["\nexport const marker=\"payload_5b762c56c842b2269505\";\n", "import { marker as child } from \"small-lib\";\nexport const marker=[\"payload_309a62c9c98d6fb204e4\",child];\n", "\nexport const marker=\"payload_c13a929f990d7a08426e\";\n", "import {marker} from 'reexport-only'\nimport {marker as alias} from 'local-alias'\nimport {marker as unused} from '@cradle-study/unused'\nimport {marker as remote} from 'runtime-external'\nglobalThis.snapshot=[marker,alias,remote,()=>import('@cradle-study/later').then(m=>m.marker)]"],
+  "mappings": "AACO,IAAMA,EAAO,+BCAb,IAAMC,EAAO,CAAC,+BAA+BA,CAAK,ECAlD,IAAMC,EAAO,+BCEpB,OAAQ,UAAUC,MAAa,mBAC/B,WAAW,SAAS,CAACC,EAAOA,EAAMD,EAAO,IAAI,OAAO,qBAAqB,EAAE,KAAK,GAAG,EAAE,MAAM,CAAC",
+  "names": ["marker", "marker", "marker", "remote", "marker"]
+}

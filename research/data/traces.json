@@ -1,0 +1,606 @@
+[
+  {
+    "caseId": "validation-interop/esbuild/full",
+    "method": "D",
+    "inputSha256": "9428d76a7c163bc2cf87d7de9c5a9b364c4998d72acf988a45d2a6a524476964",
+    "sameInput": true,
+    "issues": [],
+    "components": [
+      {
+        "ref": "pkg:npm/facade-bridge@2.5.0",
+        "name": "facade-bridge",
+        "version": "2.5.0",
+        "location": "node_modules/facade-bridge",
+        "state": "ARTIFACT_CONFIRMED",
+        "stages": [
+          "DECLARED",
+          "RESOLVED",
+          "BUILD_INCLUDED",
+          "ARTIFACT_CONFIRMED"
+        ],
+        "delivery": "confirmed",
+        "evidence": [
+          {
+            "module": "node_modules/facade-bridge/index.js",
+            "artifact": "main.js",
+            "signal": "rendered",
+            "reliability": "moderate",
+            "detail": "bytesInOutput=15.",
+            "bytes": 15,
+            "provider": "esbuild",
+            "origin": "metafile.json"
+          },
+          {
+            "module": "node_modules/facade-bridge/index.js",
+            "signal": "input",
+            "reliability": "weak",
+            "detail": "Parsed as an input. May have been tree-shaken.",
+            "provider": "esbuild",
+            "origin": "metafile.json"
+          },
+          {
+            "origin": "dist/main.js.map",
+            "provider": "sourcemap",
+            "module": "node_modules/facade-bridge/index.js",
+            "artifact": "main.js",
+            "positions": 3,
+            "signal": "mapped",
+            "reliability": "strong",
+            "detail": "Mapped output positions in a linked source map."
+          },
+          {
+            "provider": "lockfile",
+            "origin": "package-lock.json",
+            "signal": "resolved",
+            "module": "node_modules/facade-bridge",
+            "reliability": "strong",
+            "detail": "Resolved installation in the dependency graph."
+          },
+          {
+            "provider": "manifest",
+            "origin": "package.json",
+            "signal": "declared",
+            "reliability": "strong",
+            "module": "facade-bridge",
+            "detail": "dependencies: 2.5.0"
+          }
+        ],
+        "conflicts": [],
+        "uncertainties": [
+          "Attribution depends on the accuracy of the supplied map and its source paths."
+        ]
+      }
+    ]
+  },
+  {
+    "caseId": "validation-interop/esbuild/readable",
+    "method": "D",
+    "inputSha256": "01f20cf1d96559f3e4517ef92c768a1982ddb189b6152d6f52fca59aca874451",
+    "sameInput": true,
+    "issues": [],
+    "components": [
+      {
+        "ref": "pkg:npm/facade-bridge@2.5.0",
+        "name": "facade-bridge",
+        "version": "2.5.0",
+        "location": "node_modules/facade-bridge",
+        "state": "ARTIFACT_CONFIRMED",
+        "stages": [
+          "DECLARED",
+          "RESOLVED",
+          "BUILD_INCLUDED",
+          "ARTIFACT_CONFIRMED"
+        ],
+        "delivery": "confirmed",
+        "evidence": [
+          {
+            "module": "node_modules/facade-bridge/index.js",
+            "artifact": "main.js",
+            "signal": "rendered",
+            "reliability": "moderate",
+            "detail": "bytesInOutput=64.",
+            "bytes": 64,
+            "provider": "esbuild",
+            "origin": "metafile.json"
+          },
+          {
+            "module": "node_modules/facade-bridge/index.js",
+            "signal": "input",
+            "reliability": "weak",
+            "detail": "Parsed as an input. May have been tree-shaken.",
+            "provider": "esbuild",
+            "origin": "metafile.json"
+          },
+          {
+            "origin": "dist/main.js.map",
+            "provider": "sourcemap",
+            "module": "node_modules/facade-bridge/index.js",
+            "artifact": "main.js",
+            "positions": 2,
+            "signal": "mapped",
+            "reliability": "strong",
+            "detail": "Mapped output positions in a linked source map."
+          },
+          {
+            "provider": "lockfile",
+            "origin": "package-lock.json",
+            "signal": "resolved",
+            "module": "node_modules/facade-bridge",
+            "reliability": "strong",
+            "detail": "Resolved installation in the dependency graph."
+          },
+          {
+            "provider": "manifest",
+            "origin": "package.json",
+            "signal": "declared",
+            "reliability": "strong",
+            "module": "facade-bridge",
+            "detail": "dependencies: 2.5.0"
+          }
+        ],
+        "conflicts": [],
+        "uncertainties": [
+          "Attribution depends on the accuracy of the supplied map and its source paths."
+        ]
+      }
+    ]
+  },
+  {
+    "caseId": "validation-nested/webpack/flattened",
+    "method": "D",
+    "inputSha256": "baa982183a0372611d0d921765c2f41316cdd88cf7bea557f8670871c11fb8eb",
+    "sameInput": true,
+    "issues": [],
+    "components": [
+      {
+        "ref": "pkg:npm/%40isolated/shared@1.4.0",
+        "name": "@isolated/shared",
+        "version": "1.4.0",
+        "location": "node_modules/@isolated/shared",
+        "state": "UNKNOWN",
+        "stages": [
+          "DECLARED",
+          "RESOLVED",
+          "ARTIFACT_CONFIRMED"
+        ],
+        "delivery": "unknown",
+        "evidence": [
+          {
+            "module": "node_modules/@isolated/shared/index.js",
+            "signal": "discarded",
+            "reliability": "moderate",
+            "detail": "Orphan module without generated code or used exports.",
+            "provider": "webpack",
+            "origin": "stats.json"
+          },
+          {
+            "origin": "dist/829.js.map",
+            "provider": "sourcemap",
+            "module": "node_modules/@isolated/shared/index.js",
+            "artifact": "829.js",
+            "positions": 1,
+            "signal": "mapped",
+            "reliability": "strong",
+            "detail": "Mapped output positions in a linked source map.",
+            "disputed": true
+          },
+          {
+            "provider": "lockfile",
+            "origin": "package-lock.json",
+            "signal": "resolved",
+            "module": "node_modules/@isolated/shared",
+            "reliability": "strong",
+            "detail": "Resolved installation in the dependency graph."
+          },
+          {
+            "provider": "manifest",
+            "origin": "package.json",
+            "signal": "declared",
+            "reliability": "strong",
+            "module": "@isolated/shared",
+            "detail": "dependencies: 1.4.0"
+          }
+        ],
+        "conflicts": [
+          "Contradictory output evidence for node_modules/@isolated/shared/index.js in 829.js (dist/829.js.map, stats.json)."
+        ],
+        "uncertainties": [
+          "Attribution depends on the accuracy of the supplied map and its source paths.",
+          "Insufficient evidence to decide artifact membership."
+        ]
+      },
+      {
+        "ref": "pkg:npm/%40isolated/shared@3.8.2",
+        "name": "@isolated/shared",
+        "version": "3.8.2",
+        "location": "node_modules/delayed-consumer/node_modules/@isolated/shared",
+        "state": "BUILD_INCLUDED",
+        "stages": [
+          "RESOLVED",
+          "BUILD_INCLUDED"
+        ],
+        "delivery": "unknown",
+        "evidence": [
+          {
+            "module": "node_modules/delayed-consumer/node_modules/@isolated/shared/index.js",
+            "artifact": "829.js",
+            "signal": "rendered",
+            "reliability": "moderate",
+            "detail": "Member of webpack chunk 829 via a parent. The module size is not an output size.",
+            "provider": "webpack",
+            "origin": "stats.json"
+          },
+          {
+            "module": "node_modules/delayed-consumer/node_modules/@isolated/shared/index.js",
+            "signal": "input",
+            "reliability": "weak",
+            "detail": "No associated output chunk in this module record.",
+            "provider": "webpack",
+            "origin": "stats.json"
+          },
+          {
+            "provider": "lockfile",
+            "origin": "package-lock.json",
+            "signal": "resolved",
+            "module": "node_modules/delayed-consumer/node_modules/@isolated/shared",
+            "reliability": "strong",
+            "detail": "Resolved installation in the dependency graph."
+          }
+        ],
+        "conflicts": [],
+        "uncertainties": [
+          "The bundler reports a contribution, but no local mapping or copied payload proves it."
+        ]
+      }
+    ]
+  },
+  {
+    "caseId": "validation-nested/esbuild/flattened",
+    "method": "D+",
+    "inputSha256": "c9010b17883888a0058d2ab407ebe35025aaa18552df7d116dfe2cc75a309bf3",
+    "sameInput": true,
+    "issues": [
+      {
+        "code": "source-version-conflict",
+        "origin": "dist/delayed-consumer-SCZBLYBI.js.map",
+        "detail": "The embedded source for node_modules/@isolated/shared/index.js matches only node_modules/delayed-consumer/node_modules/@isolated/shared/index.js (@isolated/shared@3.8.2). The path points to a different installation."
+      }
+    ],
+    "components": [
+      {
+        "ref": "pkg:npm/%40isolated/shared@1.4.0",
+        "name": "@isolated/shared",
+        "version": "1.4.0",
+        "location": "node_modules/@isolated/shared",
+        "state": "UNKNOWN",
+        "stages": [
+          "DECLARED",
+          "RESOLVED"
+        ],
+        "delivery": "unknown",
+        "evidence": [
+          {
+            "module": "node_modules/@isolated/shared/index.js",
+            "signal": "input",
+            "reliability": "weak",
+            "detail": "Parsed as an input. May have been tree-shaken.",
+            "provider": "esbuild",
+            "origin": "metafile.json"
+          },
+          {
+            "origin": "dist/delayed-consumer-SCZBLYBI.js.map",
+            "provider": "sourcemap",
+            "module": "node_modules/@isolated/shared/index.js",
+            "artifact": "delayed-consumer-SCZBLYBI.js",
+            "positions": 9,
+            "sourceSha256": "963c2fbc1fe70145ac6acf97979e59e8323bf9420657222dd67fafb3b382476f",
+            "signal": "unbound",
+            "reliability": "weak",
+            "detail": "The embedded source for node_modules/@isolated/shared/index.js matches only node_modules/delayed-consumer/node_modules/@isolated/shared/index.js (@isolated/shared@3.8.2). The path points to a different installation.",
+            "matchedSource": "node_modules/delayed-consumer/node_modules/@isolated/shared/index.js"
+          },
+          {
+            "provider": "lockfile",
+            "origin": "package-lock.json",
+            "signal": "resolved",
+            "module": "node_modules/@isolated/shared",
+            "reliability": "strong",
+            "detail": "Resolved installation in the dependency graph."
+          },
+          {
+            "provider": "manifest",
+            "origin": "package.json",
+            "signal": "declared",
+            "reliability": "strong",
+            "module": "@isolated/shared",
+            "detail": "dependencies: 1.4.0"
+          }
+        ],
+        "conflicts": [
+          "The embedded source for node_modules/@isolated/shared/index.js matches only node_modules/delayed-consumer/node_modules/@isolated/shared/index.js (@isolated/shared@3.8.2). The path points to a different installation."
+        ],
+        "uncertainties": [
+          "An observation could not be tied to a unique installation or output.",
+          "Insufficient evidence to decide artifact membership."
+        ]
+      },
+      {
+        "ref": "pkg:npm/%40isolated/shared@3.8.2",
+        "name": "@isolated/shared",
+        "version": "3.8.2",
+        "location": "node_modules/delayed-consumer/node_modules/@isolated/shared",
+        "state": "BUILD_INCLUDED",
+        "stages": [
+          "RESOLVED",
+          "BUILD_INCLUDED"
+        ],
+        "delivery": "unknown",
+        "evidence": [
+          {
+            "module": "node_modules/delayed-consumer/node_modules/@isolated/shared/index.js",
+            "artifact": "delayed-consumer-SCZBLYBI.js",
+            "signal": "rendered",
+            "reliability": "moderate",
+            "detail": "bytesInOutput=58.",
+            "bytes": 58,
+            "provider": "esbuild",
+            "origin": "metafile.json"
+          },
+          {
+            "module": "node_modules/delayed-consumer/node_modules/@isolated/shared/index.js",
+            "signal": "input",
+            "reliability": "weak",
+            "detail": "Parsed as an input. May have been tree-shaken.",
+            "provider": "esbuild",
+            "origin": "metafile.json"
+          },
+          {
+            "provider": "lockfile",
+            "origin": "package-lock.json",
+            "signal": "resolved",
+            "module": "node_modules/delayed-consumer/node_modules/@isolated/shared",
+            "reliability": "strong",
+            "detail": "Resolved installation in the dependency graph."
+          }
+        ],
+        "conflicts": [],
+        "uncertainties": [
+          "The bundler reports a contribution, but no local mapping or copied payload proves it."
+        ]
+      }
+    ]
+  },
+  {
+    "caseId": "validation-nested/esbuild/ambiguous",
+    "method": "D",
+    "inputSha256": "f8b439afb22a672babc7b343fb41bd932acf885ad785f9a3439a7cc0c01bcb61",
+    "sameInput": true,
+    "issues": [],
+    "components": [
+      {
+        "ref": "pkg:npm/%40isolated/shared@1.4.0",
+        "name": "@isolated/shared",
+        "version": "1.4.0",
+        "location": "node_modules/@isolated/shared",
+        "state": "UNKNOWN",
+        "stages": [
+          "DECLARED",
+          "RESOLVED"
+        ],
+        "delivery": "unknown",
+        "evidence": [
+          {
+            "module": "node_modules/@isolated/shared/index.js",
+            "signal": "input",
+            "reliability": "weak",
+            "detail": "Parsed as an input. May have been tree-shaken.",
+            "provider": "esbuild",
+            "origin": "metafile.json"
+          },
+          {
+            "provider": "lockfile",
+            "origin": "package-lock.json",
+            "signal": "resolved",
+            "module": "node_modules/@isolated/shared",
+            "reliability": "strong",
+            "detail": "Resolved installation in the dependency graph."
+          },
+          {
+            "provider": "manifest",
+            "origin": "package.json",
+            "signal": "declared",
+            "reliability": "strong",
+            "module": "@isolated/shared",
+            "detail": "dependencies: 1.4.0"
+          }
+        ],
+        "conflicts": [],
+        "uncertainties": [
+          "Insufficient evidence to decide artifact membership."
+        ]
+      },
+      {
+        "ref": "pkg:npm/%40isolated/shared@3.8.2",
+        "name": "@isolated/shared",
+        "version": "3.8.2",
+        "location": "node_modules/delayed-consumer/node_modules/@isolated/shared",
+        "state": "ARTIFACT_CONFIRMED",
+        "stages": [
+          "RESOLVED",
+          "BUILD_INCLUDED",
+          "ARTIFACT_CONFIRMED"
+        ],
+        "delivery": "confirmed",
+        "evidence": [
+          {
+            "module": "node_modules/delayed-consumer/node_modules/@isolated/shared/index.js",
+            "artifact": "delayed-consumer-SCZBLYBI.js",
+            "signal": "rendered",
+            "reliability": "moderate",
+            "detail": "bytesInOutput=58.",
+            "bytes": 58,
+            "provider": "esbuild",
+            "origin": "metafile.json"
+          },
+          {
+            "module": "node_modules/delayed-consumer/node_modules/@isolated/shared/index.js",
+            "signal": "input",
+            "reliability": "weak",
+            "detail": "Parsed as an input. May have been tree-shaken.",
+            "provider": "esbuild",
+            "origin": "metafile.json"
+          },
+          {
+            "origin": "dist/delayed-consumer-SCZBLYBI.js.map",
+            "provider": "sourcemap",
+            "module": "node_modules/delayed-consumer/node_modules/@isolated/shared/index.js",
+            "artifact": "delayed-consumer-SCZBLYBI.js",
+            "positions": 9,
+            "signal": "mapped",
+            "reliability": "moderate",
+            "detail": "Mapped output positions in a linked source map. Installation inferred from the matching output contribution in metafile.json.",
+            "sourceModule": "virtual/node_modules/@isolated/shared/index.js"
+          },
+          {
+            "provider": "lockfile",
+            "origin": "package-lock.json",
+            "signal": "resolved",
+            "module": "node_modules/delayed-consumer/node_modules/@isolated/shared",
+            "reliability": "strong",
+            "detail": "Resolved installation in the dependency graph."
+          }
+        ],
+        "conflicts": [],
+        "uncertainties": [
+          "Attribution depends on the accuracy of the supplied map and its source paths.",
+          "The mapped installation relies on a unique matching module contribution in this output."
+        ]
+      }
+    ]
+  },
+  {
+    "caseId": "validation-workspaces/webpack/full",
+    "method": "D",
+    "inputSha256": "f9ca2643b03e9c153f5e0869c422b610610f8ed2943d3c8570533b8f13164815",
+    "sameInput": true,
+    "issues": [],
+    "components": [
+      {
+        "ref": "pkg:npm/dev-shipped@3.0.1",
+        "name": "dev-shipped",
+        "version": "3.0.1",
+        "location": "node_modules/dev-shipped",
+        "state": "ARTIFACT_CONFIRMED",
+        "stages": [
+          "DECLARED",
+          "RESOLVED",
+          "BUILD_INCLUDED",
+          "ARTIFACT_CONFIRMED"
+        ],
+        "delivery": "confirmed",
+        "evidence": [
+          {
+            "module": "node_modules/dev-shipped/index.js",
+            "artifact": "main.js",
+            "signal": "rendered",
+            "reliability": "moderate",
+            "detail": "Member of webpack chunk 792 via a parent. The module size is not an output size.",
+            "provider": "webpack",
+            "origin": "stats.json"
+          },
+          {
+            "module": "node_modules/dev-shipped/index.js",
+            "signal": "input",
+            "reliability": "weak",
+            "detail": "No associated output chunk in this module record.",
+            "provider": "webpack",
+            "origin": "stats.json"
+          },
+          {
+            "origin": "dist/main.js.map",
+            "provider": "sourcemap",
+            "module": "node_modules/dev-shipped/index.js",
+            "artifact": "main.js",
+            "positions": 1,
+            "signal": "mapped",
+            "reliability": "strong",
+            "detail": "Mapped output positions in a linked source map."
+          },
+          {
+            "provider": "lockfile",
+            "origin": "package-lock.json",
+            "signal": "resolved",
+            "module": "node_modules/dev-shipped",
+            "reliability": "strong",
+            "detail": "Resolved installation in the dependency graph."
+          },
+          {
+            "provider": "manifest",
+            "origin": "package.json",
+            "signal": "declared",
+            "reliability": "strong",
+            "module": "dev-shipped",
+            "detail": "devDependencies: 3.0.1"
+          }
+        ],
+        "conflicts": [],
+        "uncertainties": [
+          "Attribution depends on the accuracy of the supplied map and its source paths."
+        ]
+      }
+    ]
+  },
+  {
+    "caseId": "validation-workspaces/vite/full",
+    "method": "D",
+    "inputSha256": "0c907397775fb15d0ab4531f1e836e42a4be6506fdf4d38d0b740b3409b0f9f1",
+    "sameInput": true,
+    "issues": [],
+    "components": [
+      {
+        "ref": "pkg:npm/dev-shipped@3.0.1",
+        "name": "dev-shipped",
+        "version": "3.0.1",
+        "location": "node_modules/dev-shipped",
+        "state": "UNKNOWN",
+        "stages": [
+          "DECLARED",
+          "RESOLVED"
+        ],
+        "delivery": "unknown",
+        "evidence": [
+          {
+            "origin": "dist/assets/main-CDv7H66b.js.map",
+            "provider": "sourcemap",
+            "module": "node_modules/dev-shipped/index.js",
+            "artifact": "assets/main-CDv7H66b.js",
+            "positions": 0,
+            "signal": "listed",
+            "reliability": "weak",
+            "detail": "Listed without a mapped output position."
+          },
+          {
+            "provider": "lockfile",
+            "origin": "package-lock.json",
+            "signal": "resolved",
+            "module": "node_modules/dev-shipped",
+            "reliability": "strong",
+            "detail": "Resolved installation in the dependency graph."
+          },
+          {
+            "provider": "manifest",
+            "origin": "package.json",
+            "signal": "declared",
+            "reliability": "strong",
+            "module": "dev-shipped",
+            "detail": "devDependencies: 3.0.1"
+          }
+        ],
+        "conflicts": [],
+        "uncertainties": [
+          "Insufficient evidence to decide artifact membership."
+        ]
+      }
+    ]
+  }
+]

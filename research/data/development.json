@@ -1,0 +1,4405 @@
+{
+  "split": "development",
+  "started": "2026-12-27T11:10:54.886Z",
+  "repetitions": 3,
+  "engine": "166d28b1d3f34eea5b3e3075d265793b94f61f2624f9a175141efa9fbb37e8bc",
+  "protocol": "393cec83f21391c168e17b2dbeabbe270d558d942872dad0f3da628c1c0da58d",
+  "dataset": "5fe47d96622201c722853e29711e033368c90216fc718e637879bc00c19f17f4",
+  "platform": {
+    "node": "v26.15.1",
+    "platform": "darwin",
+    "release": "27.0.0",
+    "arch": "arm64",
+    "cpu": "Apple M4 Pro"
+  },
+  "tools": {
+    "@cyclonedx/webpack-plugin": "5.3.3",
+    "@rollup/plugin-commonjs": "29.1.2",
+    "@rollup/plugin-node-resolve": "16.1.0",
+    "esbuild": "0.28.2",
+    "rollup": "5.2.1",
+    "vite": "8.4.6",
+    "webpack": "5.114.4"
+  },
+  "projects": [
+    {
+      "name": "development-split",
+      "inventory": [
+        {
+          "name": "@cradle-study/active",
+          "version": "1.2.0",
+          "present": true
+        },
+        {
+          "name": "small-lib",
+          "version": "1.0.0",
+          "present": true
+        },
+        {
+          "name": "@cradle-study/unused",
+          "version": "1.0.1",
+          "present": false
+        },
+        {
+          "name": "@cradle-study/later",
+          "version": "2.0.1",
+          "present": true
+        },
+        {
+          "name": "small-lib",
+          "version": "2.0.0",
+          "present": true
+        },
+        {
+          "name": "reexport-only",
+          "version": "1.0.0",
+          "present": false
+        },
+        {
+          "name": "runtime-external",
+          "version": "4.0.1",
+          "present": false
+        },
+        {
+          "name": "real-dependency",
+          "version": "3.2.1",
+          "present": true
+        },
+        {
+          "name": "build-tool",
+          "version": "1.0.1",
+          "present": false
+        }
+      ]
+    }
+  ],
+  "builds": [
+    {
+      "project": "development-split",
+      "bundler": "vite",
+      "variant": "full",
+      "first": {
+        "payload": "2ea1aff4ff2eabe4bead21bd01a7cc79e7cd68aa1d1013257aad832b3a0473a9",
+        "bodies": "34d0536cff1af8b176a7c9dbb19a14022baad949237cb338cf34199acd85697c",
+        "maps": "28a2bb08ffa3ccac614cca99b3d48afc978d07f40a7dce79fbd0b7fdce46828f",
+        "metadata": "774988cf1005255a9e41017bde2472b9c1cfe69d7468f20b2ae1f126dfa1afa8"
+      },
+      "replica": {
+        "payload": "074b5a6e4c5f62e79f709c046ffcc52bb3d5bf714ec1ab812fb5e7aeb307224e",
+        "bodies": "34d0536cff1af8b176a7c9dbb19a14022baad949237cb338cf34199acd85697c",
+        "maps": "0ec8ad7c5c5c2a65776e16d6e1f7ad5caa3c4905366f732e7065a0b45506f29d",
+        "metadata": "fdd99b08223f752b2abc95302ef904569e968213f528e6f40edfc3a49efec186"
+      },
+      "sameDecisions": {
+        "A": true,
+        "B": true,
+        "C": true,
+        "D": true,
+        "D+": true
+      }
+    },
+    {
+      "project": "development-split",
+      "bundler": "vite",
+      "variant": "readable",
+      "first": {
+        "payload": "32af67b01628628329ef6e0e3e5121a0cd6f0374e41c3d09e1fdf6cd56ec084e",
+        "bodies": "d48a15d16130a565a2d429eccb82af0a807f43258ebfa66ff119631dd7c61b8d",
+        "maps": "84057c8945ccc1a277fe18a6f4f8c85d774bb5fc011b86b4c669bffed00fcfdf",
+        "metadata": "7720f09b3a0a7b3e4e7ad56118fb97dea39316ca6de52b9f42a061d24216b892"
+      },
+      "replica": {
+        "payload": "d794684b5c92abb4c192e0785ae6fe892542a870d0f323603fc61a2c8341f837",
+        "bodies": "36d51d316934bc74db5152b882652963f1d6b8858527cca246051da221b40d22",
+        "maps": "664f929afcbae4eaf8819e71defe6bbdef7ad7f1cab92faca651559512a097f0",
+        "metadata": "2186bcbc5f4b84276350dd4e7be9ba67a66c842daed815b72bb8965cab2d3d13"
+      },
+      "sameDecisions": {
+        "A": true,
+        "B": true,
+        "C": true,
+        "D": true,
+        "D+": true
+      }
+    },
+    {
+      "project": "development-split",
+      "bundler": "vite",
+      "variant": "no-maps",
+      "first": {
+        "payload": "7b85213e2d6db74a203dcc122f4019180034ca268925b7be1bfb7f7f2404bb67",
+        "bodies": "a267bf189d15e9acceece161a45326e023a8ca4a06e256f6db7eabfe9c4c3c31",
+        "maps": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "metadata": "e90e67a5a0eefbb53978526d4026c173ab97f73f516832064d923f633a253d71"
+      },
+      "replica": {
+        "payload": "85d05e9053483bdd295cbb517c00d5317bc9c2a51d606026fdc458cd966e5c85",
+        "bodies": "a267bf189d15e9acceece161a45326e023a8ca4a06e256f6db7eabfe9c4c3c31",
+        "maps": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "metadata": "a8922cd6ebe7777055226dc3f83bc251f3a49866046dca82a90b1994e5ea0b6b"
+      },
+      "sameDecisions": {
+        "A": true,
+        "B": true,
+        "C": true,
+        "D": true,
+        "D+": true
+      }
+    },
+    {
+      "project": "development-split",
+      "bundler": "esbuild",
+      "variant": "full",
+      "first": {
+        "payload": "69eebe4b59370789841ff0bf7f19dd4f728bb6d310a4cfd756110fa58697d073",
+        "bodies": "106b23fc4aaa7c3607370c0915ef8af642b13b64b010607d24602f2e5b93f8dc",
+        "maps": "fc332f0459229c931d3f12d5aa62d4861e1ce000a4c0ff93d3315570ce93bd92",
+        "metadata": "e1399600928bd60729cb763442bb354f061d651b7554ccc10f6dada23e5a2014"
+      },
+      "replica": {
+        "payload": "69eebe4b59370789841ff0bf7f19dd4f728bb6d310a4cfd756110fa58697d073",
+        "bodies": "106b23fc4aaa7c3607370c0915ef8af642b13b64b010607d24602f2e5b93f8dc",
+        "maps": "fc332f0459229c931d3f12d5aa62d4861e1ce000a4c0ff93d3315570ce93bd92",
+        "metadata": "e1399600928bd60729cb763442bb354f061d651b7554ccc10f6dada23e5a2014"
+      },
+      "sameDecisions": {
+        "A": true,
+        "B": true,
+        "C": true,
+        "D": true,
+        "D+": true
+      }
+    },
+    {
+      "project": "development-split",
+      "bundler": "esbuild",
+      "variant": "readable",
+      "first": {
+        "payload": "b9280235a973b4a902cd012a4ebdac89b014154fff56283ddbee89c5ae001a8d",
+        "bodies": "abaae3286cbe5d4b90a71e1a7b5b1c4715250b5e24f804aa4a273bc1215ed3a1",
+        "maps": "9b48defc9cb266d48d806493028f529ddeaed7e1c576ea95567891782b0bd5de",
+        "metadata": "fb1fb19120927ac3c13600a274363e40a42db00d6ee4e4548090317bc220b067"
+      },
+      "replica": {
+        "payload": "b9280235a973b4a902cd012a4ebdac89b014154fff56283ddbee89c5ae001a8d",
+        "bodies": "abaae3286cbe5d4b90a71e1a7b5b1c4715250b5e24f804aa4a273bc1215ed3a1",
+        "maps": "9b48defc9cb266d48d806493028f529ddeaed7e1c576ea95567891782b0bd5de",
+        "metadata": "fb1fb19120927ac3c13600a274363e40a42db00d6ee4e4548090317bc220b067"
+      },
+      "sameDecisions": {
+        "A": true,
+        "B": true,
+        "C": true,
+        "D": true,
+        "D+": true
+      }
+    },
+    {
+      "project": "development-split",
+      "bundler": "esbuild",
+      "variant": "no-maps",
+      "first": {
+        "payload": "0321210bf25be6f3cc76e9f025d57305d657f7d8c78a20562d204ddb6db482b6",
+        "bodies": "ebd83b7287582ed861c98ad66bb5308251cc40000bf1c4aa5b2956ae574591e5",
+        "maps": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "metadata": "536337d2e6d81375dcc6cf0eafc28c6001c46ea24d35e585f8df08a9b360e9eb"
+      },
+      "replica": {
+        "payload": "0321210bf25be6f3cc76e9f025d57305d657f7d8c78a20562d204ddb6db482b6",
+        "bodies": "ebd83b7287582ed861c98ad66bb5308251cc40000bf1c4aa5b2956ae574591e5",
+        "maps": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "metadata": "536337d2e6d81375dcc6cf0eafc28c6001c46ea24d35e585f8df08a9b360e9eb"
+      },
+      "sameDecisions": {
+        "A": true,
+        "B": true,
+        "C": true,
+        "D": true,
+        "D+": true
+      }
+    },
+    {
+      "project": "development-split",
+      "bundler": "rollup",
+      "variant": "full",
+      "first": {
+        "payload": "b1e51d2a893355c05d153ba76628b1d8eebff0642688d25d3f810dc9d49f654c",
+        "bodies": "fc67f76a4bfbe03c492b8519f9894eebbe67f61a48a9f55ed1146853f1a4ce68",
+        "maps": "e75d7b19991cabaef6fc0c7bd97b2d0f93ffe327886ac7b134416356c83f44b0",
+        "metadata": "15c0d6d6dfb12dcce37bb64b1a88332cec60c70f1fdb6864af281d69caab43b6"
+      },
+      "replica": {
+        "payload": "b1e51d2a893355c05d153ba76628b1d8eebff0642688d25d3f810dc9d49f654c",
+        "bodies": "fc67f76a4bfbe03c492b8519f9894eebbe67f61a48a9f55ed1146853f1a4ce68",
+        "maps": "e75d7b19991cabaef6fc0c7bd97b2d0f93ffe327886ac7b134416356c83f44b0",
+        "metadata": "15c0d6d6dfb12dcce37bb64b1a88332cec60c70f1fdb6864af281d69caab43b6"
+      },
+      "sameDecisions": {
+        "A": true,
+        "B": true,
+        "C": true,
+        "D": true,
+        "D+": true
+      }
+    },
+    {
+      "project": "development-split",
+      "bundler": "rollup",
+      "variant": "readable",
+      "first": {
+        "payload": "87e1407acc1c0251ad07e153e1779d64b54c720abfca1202f9471d9c57abe8ab",
+        "bodies": "ef45a292f583db896b7cfdcd0c4226fcc9ce1cc944434ed28e95ad0d603623bc",
+        "maps": "6ca5dfa10c78cc48a746160c73c026596d167ea0309cd2c49eb4c4aa9c0d1090",
+        "metadata": "ecb0b43f9073f94081e234c5f035a25841908e495dc588d9381c5ca274441ffa"
+      },
+      "replica": {
+        "payload": "87e1407acc1c0251ad07e153e1779d64b54c720abfca1202f9471d9c57abe8ab",
+        "bodies": "ef45a292f583db896b7cfdcd0c4226fcc9ce1cc944434ed28e95ad0d603623bc",
+        "maps": "6ca5dfa10c78cc48a746160c73c026596d167ea0309cd2c49eb4c4aa9c0d1090",
+        "metadata": "ecb0b43f9073f94081e234c5f035a25841908e495dc588d9381c5ca274441ffa"
+      },
+      "sameDecisions": {
+        "A": true,
+        "B": true,
+        "C": true,
+        "D": true,
+        "D+": true
+      }
+    },
+    {
+      "project": "development-split",
+      "bundler": "rollup",
+      "variant": "no-maps",
+      "first": {
+        "payload": "228fd484fdcf8f74cb981dff1cb62ba1bd289ca263ef0c466f56da4776a20a8b",
+        "bodies": "9537e08aba9c6ec52714dc74dac6420867fea477322bc6a3bfc244f40898689c",
+        "maps": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "metadata": "a9f70c4f29f0c9932cb493bda30ddc0c9180fd81743bc7e16cc3e5535bee856d"
+      },
+      "replica": {
+        "payload": "228fd484fdcf8f74cb981dff1cb62ba1bd289ca263ef0c466f56da4776a20a8b",
+        "bodies": "9537e08aba9c6ec52714dc74dac6420867fea477322bc6a3bfc244f40898689c",
+        "maps": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "metadata": "a9f70c4f29f0c9932cb493bda30ddc0c9180fd81743bc7e16cc3e5535bee856d"
+      },
+      "sameDecisions": {
+        "A": true,
+        "B": true,
+        "C": true,
+        "D": true,
+        "D+": true
+      }
+    },
+    {
+      "project": "development-split",
+      "bundler": "webpack",
+      "variant": "full",
+      "first": {
+        "payload": "0ee24608d9f3720815cd34634bb5a4f6c6cd68dbadb0a4ca74ad7c8f9b66eb9b",
+        "bodies": "64666ebf5e29a292dcc11027f3c7e89f10b7195044ff2e9ffe28a353ffaea9ea",
+        "maps": "79131fca60c0a22354484b8215c872b56323c70982b24498f6502fe8e3572c3d",
+        "metadata": "4396ebf2a9e2227b3ebc8945b853c608f293041c1282988ecee29d5b568fe7fa"
+      },
+      "replica": {
+        "payload": "0ee24608d9f3720815cd34634bb5a4f6c6cd68dbadb0a4ca74ad7c8f9b66eb9b",
+        "bodies": "64666ebf5e29a292dcc11027f3c7e89f10b7195044ff2e9ffe28a353ffaea9ea",
+        "maps": "79131fca60c0a22354484b8215c872b56323c70982b24498f6502fe8e3572c3d",
+        "metadata": "4396ebf2a9e2227b3ebc8945b853c608f293041c1282988ecee29d5b568fe7fa"
+      },
+      "sameDecisions": {
+        "A": true,
+        "B": true,
+        "C": true,
+        "D": true,
+        "D+": true
+      }
+    },
+    {
+      "project": "development-split",
+      "bundler": "webpack",
+      "variant": "readable",
+      "first": {
+        "payload": "7f38dba1952fe5782eb6d2a453bd3077b360e3db8febd37e1636bded5f887af4",
+        "bodies": "40d309b37b8db6c199d597cb53b23143d7fe9a4961081bc0f73c4333f49aee59",
+        "maps": "258d3e2becbf427464e53407332cba7ba59341ce910ddc93f3d014e60b0c95d8",
+        "metadata": "5498dc10aa001ea349cf57ecc0b2df5fc177949fbf0276fb5e332f3ebf74afd9"
+      },
+      "replica": {
+        "payload": "7f38dba1952fe5782eb6d2a453bd3077b360e3db8febd37e1636bded5f887af4",
+        "bodies": "40d309b37b8db6c199d597cb53b23143d7fe9a4961081bc0f73c4333f49aee59",
+        "maps": "258d3e2becbf427464e53407332cba7ba59341ce910ddc93f3d014e60b0c95d8",
+        "metadata": "5498dc10aa001ea349cf57ecc0b2df5fc177949fbf0276fb5e332f3ebf74afd9"
+      },
+      "sameDecisions": {
+        "A": true,
+        "B": true,
+        "C": true,
+        "D": true,
+        "D+": true
+      }
+    },
+    {
+      "project": "development-split",
+      "bundler": "webpack",
+      "variant": "no-maps",
+      "first": {
+        "payload": "80d6948f6109adcbfb5faca6a88495815b5ccde7485a35ae02ea477d1b505168",
+        "bodies": "64666ebf5e29a292dcc11027f3c7e89f10b7195044ff2e9ffe28a353ffaea9ea",
+        "maps": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "metadata": "1c6e3418796b92d2a61f012fc7a0838506e0ff27286069c15d050e0768367065"
+      },
+      "replica": {
+        "payload": "80d6948f6109adcbfb5faca6a88495815b5ccde7485a35ae02ea477d1b505168",
+        "bodies": "64666ebf5e29a292dcc11027f3c7e89f10b7195044ff2e9ffe28a353ffaea9ea",
+        "maps": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "metadata": "1c6e3418796b92d2a61f012fc7a0838506e0ff27286069c15d050e0768367065"
+      },
+      "sameDecisions": {
+        "A": true,
+        "B": true,
+        "C": true,
+        "D": true,
+        "D+": true
+      }
+    }
+  ],
+  "cases": [
+    {
+      "caseId": "development-split/vite/full",
+      "inputSha256": "3a7036a34685e497378a8cb415d385594fe16af9c86d34ac4ff9ba344a80adcd",
+      "results": {
+        "A": {
+          "predicted": [
+            "@cradle-study/active@1.2.0",
+            "@cradle-study/later@2.0.1",
+            "@cradle-study/unused@1.0.1",
+            "build-tool@1.0.1",
+            "real-dependency@3.2.1",
+            "reexport-only@1.0.0",
+            "runtime-external@4.0.1",
+            "small-lib@1.0.0",
+            "small-lib@2.0.0"
+          ],
+          "confirmed": [],
+          "excluded": [],
+          "conflicts": [],
+          "issues": [],
+          "closed": false
+        },
+        "B": {
+          "predicted": [],
+          "confirmed": [],
+          "excluded": [],
+          "conflicts": [],
+          "issues": [],
+          "closed": false
+        },
+        "C": {
+          "predicted": [
+            "@cradle-study/active@1.2.0",
+            "@cradle-study/later@2.0.1"
+          ],
+          "confirmed": [
+            "@cradle-study/active@1.2.0",
+            "@cradle-study/later@2.0.1"
+          ],
+          "excluded": [],
+          "conflicts": [],
+          "issues": [],
+          "closed": false
+        },
+        "D": {
+          "predicted": [
+            "@cradle-study/active@1.2.0",
+            "@cradle-study/later@2.0.1"
+          ],
+          "confirmed": [
+            "@cradle-study/active@1.2.0",
+            "@cradle-study/later@2.0.1"
+          ],
+          "excluded": [],
+          "conflicts": [],
+          "issues": [],
+          "closed": false
+        },
+        "D+": {
+          "predicted": [
+            "@cradle-study/active@1.2.0",
+            "@cradle-study/later@2.0.1"
+          ],
+          "confirmed": [
+            "@cradle-study/active@1.2.0",
+            "@cradle-study/later@2.0.1"
+          ],
+          "excluded": [],
+          "conflicts": [],
+          "issues": [],
+          "closed": false
+        },
+        "closed": {
+          "predicted": [
+            "@cradle-study/active@1.2.0",
+            "@cradle-study/later@2.0.1"
+          ],
+          "confirmed": [
+            "@cradle-study/active@1.2.0",
+            "@cradle-study/later@2.0.1"
+          ],
+          "excluded": [],
+          "conflicts": [],
+          "issues": [
+            "open-inventory"
+          ],
+          "closed": false
+        }
+      }
+    },
+    {
+      "caseId": "development-split/vite/readable",
+      "inputSha256": "3d63d751130a21f6c1763ac4f17fe59ed3d2307a1028481c1368e407b140b9f6",
+      "results": {
+        "A": {
+          "predicted": [
+            "@cradle-study/active@1.2.0",
+            "@cradle-study/later@2.0.1",
+            "@cradle-study/unused@1.0.1",
+            "build-tool@1.0.1",
+            "real-dependency@3.2.1",
+            "reexport-only@1.0.0",
+            "runtime-external@4.0.1",
+            "small-lib@1.0.0",
+            "small-lib@2.0.0"
+          ],
+          "confirmed": [],
+          "excluded": [],
+          "conflicts": [],
+          "issues": [],
+          "closed": false
+        },
+        "B": {
+          "predicted": [],
+          "confirmed": [],
+          "excluded": [],
+          "conflicts": [],
+          "issues": [],
+          "closed": false
+        },
+        "C": {
+          "predicted": [
+            "@cradle-study/active@1.2.0",
+            "@cradle-study/later@2.0.1",
+            "real-dependency@3.2.1"
+          ],
+          "confirmed": [
+            "@cradle-study/active@1.2.0",
+            "@cradle-study/later@2.0.1",
+            "real-dependency@3.2.1"
+          ],
+          "excluded": [],
+          "conflicts": [],
+          "issues": [],
+          "closed": false
+        },
+        "D": {
+          "predicted": [
+            "@cradle-study/active@1.2.0",
+            "@cradle-study/later@2.0.1",
+            "real-dependency@3.2.1"
+          ],
+          "confirmed": [
+            "@cradle-study/active@1.2.0",
+            "@cradle-study/later@2.0.1",
+            "real-dependency@3.2.1"
+          ],
+          "excluded": [],
+          "conflicts": [],
+          "issues": [],
+          "closed": false
+        },
+        "D+": {
+          "predicted": [
+            "@cradle-study/active@1.2.0",
+            "@cradle-study/later@2.0.1",
+            "real-dependency@3.2.1"
+          ],
+          "confirmed": [
+            "@cradle-study/active@1.2.0",
+            "@cradle-study/later@2.0.1",
+            "real-dependency@3.2.1"
+          ],
+          "excluded": [],
+          "conflicts": [],
+          "issues": [],
+          "closed": false
+        }
+      }
+    },
+    {
+      "caseId": "development-split/vite/no-maps",
+      "inputSha256": "dfe97a745ab8cf2d662e1b460e30f3f91dd99d09b42a2c21863de3f5c19ce9bf",
+      "results": {
+        "A": {
+          "predicted": [
+            "@cradle-study/active@1.2.0",
+            "@cradle-study/later@2.0.1",
+            "@cradle-study/unused@1.0.1",
+            "build-tool@1.0.1",
+            "real-dependency@3.2.1",
+            "reexport-only@1.0.0",
+            "runtime-external@4.0.1",
+            "small-lib@1.0.0",
+            "small-lib@2.0.0"
+          ],
+          "confirmed": [],
+          "excluded": [],
+          "conflicts": [],
+          "issues": [],
+          "closed": false
+        },
+        "B": {
+          "predicted": [],
+          "confirmed": [],
+          "excluded": [],
+          "conflicts": [],
+          "issues": [],
+          "closed": false
+        },
+        "C": {
+          "predicted": [],
+          "confirmed": [],
+          "excluded": [],
+          "conflicts": [],
+          "issues": [],
+          "closed": false
+        },
+        "D": {
+          "predicted": [],
+          "confirmed": [],
+          "excluded": [],
+          "conflicts": [],
+          "issues": [],
+          "closed": false
+        },
+        "D+": {
+          "predicted": [],
+          "confirmed": [],
+          "excluded": [],
+          "conflicts": [],
+          "issues": [],
+          "closed": false
+        },
+        "closed": {
+          "predicted": [],
+          "confirmed": [],
+          "excluded": [],
+          "conflicts": [],
+          "issues": [
+            "open-inventory"
+          ],
+          "closed": false
+        }
+      }
+    },
+    {
+      "caseId": "development-split/vite/maps-only",
+      "inputSha256": "43a050c47dd08b1af7f910644d03ef846f572c45e936d6b330abdfae3f506367",
+      "results": {
+        "A": {
+          "predicted": [
+            "@cradle-study/active@1.2.0",
+            "@cradle-study/later@2.0.1",
+            "@cradle-study/unused@1.0.1",
+            "build-tool@1.0.1",
+            "real-dependency@3.2.1",
+            "reexport-only@1.0.0",
+            "runtime-external@4.0.1",
+            "small-lib@1.0.0",
+            "small-lib@2.0.0"
+          ],
+          "confirmed": [],
+          "excluded": [],
+          "conflicts": [],
+          "issues": [],
+          "closed": false
+        },
+        "B": {
+          "predicted": [],
+          "confirmed": [],
+          "excluded": [],
+          "conflicts": [],
+          "issues": [],
+          "closed": false
+        },
+        "C": {
+          "predicted": [
+            "@cradle-study/active@1.2.0",
+            "@cradle-study/later@2.0.1"
+          ],
+          "confirmed": [
+            "@cradle-study/active@1.2.0",
+            "@cradle-study/later@2.0.1"
+          ],
+          "excluded": [],
+          "conflicts": [],
+          "issues": [],
+          "closed": false
+        },
+        "D": {
+          "predicted": [
+            "@cradle-study/active@1.2.0",
+            "@cradle-study/later@2.0.1"
+          ],
+          "confirmed": [
+            "@cradle-study/active@1.2.0",
+            "@cradle-study/later@2.0.1"
+          ],
+          "excluded": [],
+          "conflicts": [],
+          "issues": [],
+          "closed": false
+        },
+        "D+": {
+          "predicted": [
+            "@cradle-study/active@1.2.0",
+            "@cradle-study/later@2.0.1"
+          ],
+          "confirmed": [
+            "@cradle-study/active@1.2.0",
+            "@cradle-study/later@2.0.1"
+          ],
+          "excluded": [],
+          "conflicts": [],
+          "issues": [],
+          "closed": false
+        }
+      }
+    },
+    {
+      "caseId": "development-split/vite/bare",
+      "inputSha256": "ce58f88de9d479edfd5ea1d2a6454729a75bf995de55650fea2c29d2bb217697",
+      "results": {
+        "A": {
+          "predicted": [
+            "@cradle-study/active@1.2.0",
+            "@cradle-study/later@2.0.1",
+            "@cradle-study/unused@1.0.1",
+            "build-tool@1.0.1",
+            "real-dependency@3.2.1",
+            "reexport-only@1.0.0",
+            "runtime-external@4.0.1",
+            "small-lib@1.0.0",
+            "small-lib@2.0.0"
+          ],
+          "confirmed": [],
+          "excluded": [],
+          "conflicts": [],
+          "issues": [],
+          "closed": false
+        },
+        "B": {
+          "predicted": [],
+          "confirmed": [],
+          "excluded": [],
+          "conflicts": [],
+          "issues": [],
+          "closed": false
+        },
+        "C": {
+          "predicted": [],
+          "confirmed": [],
+          "excluded": [],
+          "conflicts": [],
+          "issues": [],
+          "closed": false
+        },
+        "D": {
+          "predicted": [],
+          "confirmed": [],
+          "excluded": [],
+          "conflicts": [],
+          "issues": [],
+          "closed": false
+        },
+        "D+": {
+          "predicted": [],
+          "confirmed": [],
+          "excluded": [],
+          "conflicts": [],
+          "issues": [],
+          "closed": false
+        }
+      }
+    },
+    {
+      "caseId": "development-split/vite/partial",
+      "inputSha256": "96ec2a40edd1af5c72b039ded99650b051024bf7be9b69238bf2e85a1c09c644",
+      "results": {
+        "A": {
+          "predicted": [
+            "@cradle-study/active@1.2.0",
+            "@cradle-study/later@2.0.1",
+            "@cradle-study/unused@1.0.1",
+            "build-tool@1.0.1",
+            "real-dependency@3.2.1",
+            "reexport-only@1.0.0",
+            "runtime-external@4.0.1",
+            "small-lib@1.0.0",
+            "small-lib@2.0.0"
+          ],
+          "confirmed": [],
+          "excluded": [],
+          "conflicts": [],
+          "issues": [],
+          "closed": false
+        },
+        "B": {
+          "predicted": [],
+          "confirmed": [],
+          "excluded": [],
+          "conflicts": [],
+          "issues": [
+            "missing-chunk"
+          ],
+          "closed": false
+        },
+        "C": {
+          "predicted": [
+            "@cradle-study/later@2.0.1"
+          ],
+          "confirmed": [
+            "@cradle-study/later@2.0.1"
+          ],
+          "excluded": [],
+          "conflicts": [],
+          "issues": [
+            "missing-map"
+          ],
+          "closed": false
+        },
+        "D": {
+          "predicted": [
+            "@cradle-study/later@2.0.1"
+          ],
+          "confirmed": [
+            "@cradle-study/later@2.0.1"
+          ],
+          "excluded": [],
+          "conflicts": [],
+          "issues": [
+            "missing-chunk",
+            "missing-map"
+          ],
+          "closed": false
+        },
+        "D+": {
+          "predicted": [
+            "@cradle-study/later@2.0.1"
+          ],
+          "confirmed": [
+            "@cradle-study/later@2.0.1"
+          ],
+          "excluded": [],
+          "conflicts": [],
+          "issues": [
+            "missing-chunk",
+            "missing-map"
+          ],
+          "closed": false
+        }
+      }
+    },
+    {
+      "caseId": "development-split/vite/conflict",
+      "inputSha256": "57853176127fad6b3f7824373a0be4925b621f0160358b5f94d76297d6042c76",
+      "results": {
+        "A": {
+          "predicted": [
+            "@cradle-study/active@1.2.0",
+            "@cradle-study/later@2.0.1",
+            "@cradle-study/unused@1.0.1",
+            "build-tool@1.0.1",
+            "real-dependency@3.2.1",
+            "reexport-only@1.0.0",
+            "runtime-external@4.0.1",
+            "small-lib@1.0.0",
+            "small-lib@2.0.0"
+          ],
+          "confirmed": [],
+          "excluded": [],
+          "conflicts": [],
+          "issues": [],
+          "closed": false
+        },
+        "B": {
+          "predicted": [],
+          "confirmed": [],
+          "excluded": [],
+          "conflicts": [],
+          "issues": [],
+          "closed": false
+        },
+        "C": {
+          "predicted": [
+            "@cradle-study/active@1.2.0",
+            "@cradle-study/later@2.0.1"
+          ],
+          "confirmed": [
+            "@cradle-study/active@1.2.0",
+            "@cradle-study/later@2.0.1"
+          ],
+          "excluded": [],
+          "conflicts": [],
+          "issues": [],
+          "closed": false
+        },
+        "D": {
+          "predicted": [
+            "@cradle-study/later@2.0.1"
+          ],
+          "confirmed": [
+            "@cradle-study/later@2.0.1"
+          ],
+          "excluded": [],
+          "conflicts": [
+            "@cradle-study/active@1.2.0"
+          ],
+          "issues": [],
+          "closed": false
+        },
+        "D+": {
+          "predicted": [
+            "@cradle-study/later@2.0.1"
+          ],
+          "confirmed": [
+            "@cradle-study/later@2.0.1"
+          ],
+          "excluded": [],
+          "conflicts": [
+            "@cradle-study/active@1.2.0"
+          ],
+          "issues": [],
+          "closed": false
+        }
+      }
+    },
+    {
+      "caseId": "development-split/vite/ambiguous",
+      "inputSha256": "caa99a331470cd12d79febac22f2bb833ca6597a28722ea7dd6b83f7337d23ae",
+      "edits": 1,
+      "results": {
+        "A": {
+          "predicted": [
+            "@cradle-study/active@1.2.0",
+            "@cradle-study/later@2.0.1",
+            "@cradle-study/unused@1.0.1",
+            "build-tool@1.0.1",
+            "real-dependency@3.2.1",
+            "reexport-only@1.0.0",
+            "runtime-external@4.0.1",
+            "small-lib@1.0.0",
+            "small-lib@2.0.0"
+          ],
+          "confirmed": [],
+          "excluded": [],
+          "conflicts": [],
+          "issues": [],
+          "closed": false
+        },
+        "B": {
+          "predicted": [],
+          "confirmed": [],
+          "excluded": [],
+          "conflicts": [],
+          "issues": [],
+          "closed": false
+        },
+        "C": {
+          "predicted": [
+            "@cradle-study/active@1.2.0",
+            "@cradle-study/later@2.0.1"
+          ],
+          "confirmed": [
+            "@cradle-study/active@1.2.0",
+            "@cradle-study/later@2.0.1"
+          ],
+          "excluded": [],
+          "conflicts": [],
+          "issues": [
+            "ambiguous-installation"
+          ],
+          "closed": false
+        },
+        "D": {
+          "predicted": [
+            "@cradle-study/active@1.2.0",
+            "@cradle-study/later@2.0.1"
+          ],
+          "confirmed": [
+            "@cradle-study/active@1.2.0",
+            "@cradle-study/later@2.0.1"
+          ],
+          "excluded": [],
+          "conflicts": [],
+          "issues": [
+            "ambiguous-installation"
+          ],
+          "closed": false
+        },
+        "D+": {
+          "predicted": [
+            "@cradle-study/active@1.2.0",
+            "@cradle-study/later@2.0.1"
+          ],
+          "confirmed": [
+            "@cradle-study/active@1.2.0",
+            "@cradle-study/later@2.0.1"
+          ],
+          "excluded": [],
+          "conflicts": [],
+          "issues": [
+            "ambiguous-installation"
+          ],
+          "closed": false
+        }
+      }
+    },
+    {
+      "caseId": "development-split/vite/ambiguous-maps",
+      "inputSha256": "3df192df15d4c45efd5481740ab59ebdc444ecc7efbb45eac8cb8f77db572402",
+      "edits": 1,
+      "results": {
+        "A": {
+          "predicted": [
+            "@cradle-study/active@1.2.0",
+            "@cradle-study/later@2.0.1",
+            "@cradle-study/unused@1.0.1",
+            "build-tool@1.0.1",
+            "real-dependency@3.2.1",
+            "reexport-only@1.0.0",
+            "runtime-external@4.0.1",
+            "small-lib@1.0.0",
+            "small-lib@2.0.0"
+          ],
+          "confirmed": [],
+          "excluded": [],
+          "conflicts": [],
+          "issues": [],
+          "closed": false
+        },
+        "B": {
+          "predicted": [],
+          "confirmed": [],
+          "excluded": [],
+          "conflicts": [],
+          "issues": [],
+          "closed": false
+        },
+        "C": {
+          "predicted": [
+            "@cradle-study/active@1.2.0",
+            "@cradle-study/later@2.0.1"
+          ],
+          "confirmed": [
+            "@cradle-study/active@1.2.0",
+            "@cradle-study/later@2.0.1"
+          ],
+          "excluded": [],
+          "conflicts": [],
+          "issues": [
+            "ambiguous-installation"
+          ],
+          "closed": false
+        },
+        "D": {
+          "predicted": [
+            "@cradle-study/active@1.2.0",
+            "@cradle-study/later@2.0.1"
+          ],
+          "confirmed": [
+            "@cradle-study/active@1.2.0",
+            "@cradle-study/later@2.0.1"
+          ],
+          "excluded": [],
+          "conflicts": [],
+          "issues": [
+            "ambiguous-installation"
+          ],
+          "closed": false
+        },
+        "D+": {
+          "predicted": [
+            "@cradle-study/active@1.2.0",
+            "@cradle-study/later@2.0.1"
+          ],
+          "confirmed": [
+            "@cradle-study/active@1.2.0",
+            "@cradle-study/later@2.0.1"
+          ],
+          "excluded": [],
+          "conflicts": [],
+          "issues": [
+            "ambiguous-installation"
+          ],
+          "closed": false
+        }
+      }
+    },
+    {
+      "caseId": "development-split/vite/flattened",
+      "inputSha256": "7adcb417fb641578dd0dd368ffdcd1bfd052a84215ae69c87d916332e48ed96b",
+      "edits": 1,
+      "results": {
+        "A": {
+          "predicted": [
+            "@cradle-study/active@1.2.0",
+            "@cradle-study/later@2.0.1",
+            "@cradle-study/unused@1.0.1",
+            "build-tool@1.0.1",
+            "real-dependency@3.2.1",
+            "reexport-only@1.0.0",
+            "runtime-external@4.0.1",
+            "small-lib@1.0.0",
+            "small-lib@2.0.0"
+          ],
+          "confirmed": [],
+          "excluded": [],
+          "conflicts": [],
+          "issues": [],
+          "closed": false
+        },
+        "B": {
+          "predicted": [],
+          "confirmed": [],
+          "excluded": [],
+          "conflicts": [],
+          "issues": [],
+          "closed": false
+        },
+        "C": {
+          "predicted": [
+            "@cradle-study/active@1.2.0",
+            "@cradle-study/later@2.0.1"
+          ],
+          "confirmed": [
+            "@cradle-study/active@1.2.0",
+            "@cradle-study/later@2.0.1"
+          ],
+          "excluded": [],
+          "conflicts": [],
+          "issues": [],
+          "closed": false
+        },
+        "D": {
+          "predicted": [
+            "@cradle-study/active@1.2.0",
+            "@cradle-study/later@2.0.1"
+          ],
+          "confirmed": [
+            "@cradle-study/active@1.2.0",
+            "@cradle-study/later@2.0.1"
+          ],
+          "excluded": [],
+          "conflicts": [],
+          "issues": [],
+          "closed": false
+        },
+        "D+": {
+          "predicted": [
+            "@cradle-study/active@1.2.0",
+            "@cradle-study/later@2.0.1"
+          ],
+          "confirmed": [
+            "@cradle-study/active@1.2.0",
+            "@cradle-study/later@2.0.1"
+          ],
+          "excluded": [],
+          "conflicts": [],
+          "issues": [],
+          "closed": false
+        }
+      }
+    },
+    {
+      "caseId": "development-split/vite/flattened-maps",
+      "inputSha256": "ec031f6e7aa1c6a784c74b713cd9d0e4648bd20da5707e9fbcbb73f91394e0c8",
+      "edits": 1,
+      "results": {
+        "A": {
+          "predicted": [
+            "@cradle-study/active@1.2.0",
+            "@cradle-study/later@2.0.1",
+            "@cradle-study/unused@1.0.1",
+            "build-tool@1.0.1",
+            "real-dependency@3.2.1",
+            "reexport-only@1.0.0",
+            "runtime-external@4.0.1",
+            "small-lib@1.0.0",
+            "small-lib@2.0.0"
+          ],
+          "confirmed": [],
+          "excluded": [],
+          "conflicts": [],
+          "issues": [],
+          "closed": false
+        },
+        "B": {
+          "predicted": [],
+          "confirmed": [],
+          "excluded": [],
+          "conflicts": [],
+          "issues": [],
+          "closed": false
+        },
+        "C": {
+          "predicted": [
+            "@cradle-study/active@1.2.0",
+            "@cradle-study/later@2.0.1"
+          ],
+          "confirmed": [
+            "@cradle-study/active@1.2.0",
+            "@cradle-study/later@2.0.1"
+          ],
+          "excluded": [],
+          "conflicts": [],
+          "issues": [],
+          "closed": false
+        },
+        "D": {
+          "predicted": [
+            "@cradle-study/active@1.2.0",
+            "@cradle-study/later@2.0.1"
+          ],
+          "confirmed": [
+            "@cradle-study/active@1.2.0",
+            "@cradle-study/later@2.0.1"
+          ],
+          "excluded": [],
+          "conflicts": [],
+          "issues": [],
+          "closed": false
+        },
+        "D+": {
+          "predicted": [
+            "@cradle-study/active@1.2.0",
+            "@cradle-study/later@2.0.1"
+          ],
+          "confirmed": [
+            "@cradle-study/active@1.2.0",
+            "@cradle-study/later@2.0.1"
+          ],
+          "excluded": [],
+          "conflicts": [],
+          "issues": [],
+          "closed": false
+        }
+      }
+    },
+    {
+      "caseId": "development-split/esbuild/full",
+      "inputSha256": "420cf9402f77be4220cfa244f5bf18df57b8bf267906663a77704b093e894f76",
+      "results": {
+        "A": {
+          "predicted": [
+            "@cradle-study/active@1.2.0",
+            "@cradle-study/later@2.0.1",
+            "@cradle-study/unused@1.0.1",
+            "build-tool@1.0.1",
+            "real-dependency@3.2.1",
+            "reexport-only@1.0.0",
+            "runtime-external@4.0.1",
+            "small-lib@1.0.0",
+            "small-lib@2.0.0"
+          ],
+          "confirmed": [],
+          "excluded": [],
+          "conflicts": [],
+          "issues": [],
+          "closed": false
+        },
+        "B": {
+          "predicted": [
+            "@cradle-study/active@1.2.0",
+            "@cradle-study/later@2.0.1",
+            "real-dependency@3.2.1",
+            "small-lib@1.0.0",
+            "small-lib@2.0.0"
+          ],
+          "confirmed": [],
+          "excluded": [],
+          "conflicts": [],
+          "issues": [],
+          "closed": false
+        },
+        "C": {
+          "predicted": [
+            "@cradle-study/active@1.2.0",
+            "@cradle-study/later@2.0.1",
+            "real-dependency@3.2.1",
+            "small-lib@1.0.0",
+            "small-lib@2.0.0"
+          ],
+          "confirmed": [
+            "@cradle-study/active@1.2.0",
+            "@cradle-study/later@2.0.1",
+            "real-dependency@3.2.1",
+            "small-lib@1.0.0",
+            "small-lib@2.0.0"
+          ],
+          "excluded": [],
+          "conflicts": [],
+          "issues": [],
+          "closed": false
+        },
+        "D": {
+          "predicted": [
+            "@cradle-study/active@1.2.0",
+            "@cradle-study/later@2.0.1",
+            "real-dependency@3.2.1",
+            "small-lib@1.0.0",
+            "small-lib@2.0.0"
+          ],
+          "confirmed": [
+            "@cradle-study/active@1.2.0",
+            "@cradle-study/later@2.0.1",
+            "real-dependency@3.2.1",
+            "small-lib@1.0.0",
+            "small-lib@2.0.0"
+          ],
+          "excluded": [],
+          "conflicts": [],
+          "issues": [],
+          "closed": false
+        },
+        "D+": {
+          "predicted": [
+            "@cradle-study/active@1.2.0",
+            "@cradle-study/later@2.0.1",
+            "real-dependency@3.2.1",
+            "small-lib@1.0.0",
+            "small-lib@2.0.0"
+          ],
+          "confirmed": [
+            "@cradle-study/active@1.2.0",
+            "@cradle-study/later@2.0.1",
+            "real-dependency@3.2.1",
+            "small-lib@1.0.0",
+            "small-lib@2.0.0"
+          ],
+          "excluded": [],
+          "conflicts": [],
+          "issues": [],
+          "closed": false
+        },
+        "closed": {
+          "predicted": [
+            "@cradle-study/active@1.2.0",
+            "@cradle-study/later@2.0.1",
+            "real-dependency@3.2.1",
+            "small-lib@1.0.0",
+            "small-lib@2.0.0"
+          ],
+          "confirmed": [
+            "@cradle-study/active@1.2.0",
+            "@cradle-study/later@2.0.1",
+            "real-dependency@3.2.1",
+            "small-lib@1.0.0",
+            "small-lib@2.0.0"
+          ],
+          "excluded": [
+            "reexport-only@1.0.0",
+            "runtime-external@4.0.1"
+          ],
+          "conflicts": [],
+          "issues": [],
+          "closed": true
+        }
+      }
+    },
+    {
+      "caseId": "development-split/esbuild/readable",
+      "inputSha256": "1bb63cbfc224bf37b5d238ce328c184c71c859a89246c72fdae5f6e6721188ee",
+      "results": {
+        "A": {
+          "predicted": [
+            "@cradle-study/active@1.2.0",
+            "@cradle-study/later@2.0.1",
+            "@cradle-study/unused@1.0.1",
+            "build-tool@1.0.1",
+            "real-dependency@3.2.1",
+            "reexport-only@1.0.0",
+            "runtime-external@4.0.1",
+            "small-lib@1.0.0",
+            "small-lib@2.0.0"
+          ],
+          "confirmed": [],
+          "excluded": [],
+          "conflicts": [],
+          "issues": [],
+          "closed": false
+        },
+        "B": {
+          "predicted": [
+            "@cradle-study/active@1.2.0",
+            "@cradle-study/later@2.0.1",
+            "real-dependency@3.2.1",
+            "small-lib@1.0.0",
+            "small-lib@2.0.0"
+          ],
+          "confirmed": [],
+          "excluded": [],
+          "conflicts": [],
+          "issues": [],
+          "closed": false
+        },
+        "C": {
+          "predicted": [
+            "@cradle-study/active@1.2.0",
+            "@cradle-study/later@2.0.1",
+            "real-dependency@3.2.1",
+            "small-lib@1.0.0",
+            "small-lib@2.0.0"
+          ],
+          "confirmed": [
+            "@cradle-study/active@1.2.0",
+            "@cradle-study/later@2.0.1",
+            "real-dependency@3.2.1",
+            "small-lib@1.0.0",
+            "small-lib@2.0.0"
+          ],
+          "excluded": [],
+          "conflicts": [],
+          "issues": [],
+          "closed": false
+        },
+        "D": {
+          "predicted": [
+            "@cradle-study/active@1.2.0",
+            "@cradle-study/later@2.0.1",
+            "real-dependency@3.2.1",
+            "small-lib@1.0.0",
+            "small-lib@2.0.0"
+          ],
+          "confirmed": [
+            "@cradle-study/active@1.2.0",
+            "@cradle-study/later@2.0.1",
+            "real-dependency@3.2.1",
+            "small-lib@1.0.0",
+            "small-lib@2.0.0"
+          ],
+          "excluded": [],
+          "conflicts": [],
+          "issues": [],
+          "closed": false
+        },
+        "D+": {
+          "predicted": [
+            "@cradle-study/active@1.2.0",
+            "@cradle-study/later@2.0.1",
+            "real-dependency@3.2.1",
+            "small-lib@1.0.0",
+            "small-lib@2.0.0"
+          ],
+          "confirmed": [
+            "@cradle-study/active@1.2.0",
+            "@cradle-study/later@2.0.1",
+            "real-dependency@3.2.1",
+            "small-lib@1.0.0",
+            "small-lib@2.0.0"
+          ],
+          "excluded": [],
+          "conflicts": [],
+          "issues": [],
+          "closed": false
+        }
+      }
+    },
+    {
+      "caseId": "development-split/esbuild/no-maps",
+      "inputSha256": "2f2dabc8dcd5ea5d4591bcbdfe836d64c2a11a96255c0efbc965c472f032021d",
+      "results": {
+        "A": {
+          "predicted": [
+            "@cradle-study/active@1.2.0",
+            "@cradle-study/later@2.0.1",
+            "@cradle-study/unused@1.0.1",
+            "build-tool@1.0.1",
+            "real-dependency@3.2.1",
+            "reexport-only@1.0.0",
+            "runtime-external@4.0.1",
+            "small-lib@1.0.0",
+            "small-lib@2.0.0"
+          ],
+          "confirmed": [],
+          "excluded": [],
+          "conflicts": [],
+          "issues": [],
+          "closed": false
+        },
+        "B": {
+          "predicted": [
+            "@cradle-study/active@1.2.0",
+            "@cradle-study/later@2.0.1",
+            "real-dependency@3.2.1",
+            "small-lib@1.0.0",
+            "small-lib@2.0.0"
+          ],
+          "confirmed": [],
+          "excluded": [],
+          "conflicts": [],
+          "issues": [],
+          "closed": false
+        },
+        "C": {
+          "predicted": [],
+          "confirmed": [],
+          "excluded": [],
+          "conflicts": [],
+          "issues": [],
+          "closed": false
+        },
+        "D": {
+          "predicted": [
+            "@cradle-study/active@1.2.0",
+            "@cradle-study/later@2.0.1",
+            "real-dependency@3.2.1",
+            "small-lib@1.0.0",
+            "small-lib@2.0.0"
+          ],
+          "confirmed": [],
+          "excluded": [],
+          "conflicts": [],
+          "issues": [],
+          "closed": false
+        },
+        "D+": {
+          "predicted": [
+            "@cradle-study/active@1.2.0",
+            "@cradle-study/later@2.0.1",
+            "real-dependency@3.2.1",
+            "small-lib@1.0.0",
+            "small-lib@2.0.0"
+          ],
+          "confirmed": [],
+          "excluded": [],
+          "conflicts": [],
+          "issues": [],
+          "closed": false
+        },
+        "closed": {
+          "predicted": [
+            "@cradle-study/active@1.2.0",
+            "@cradle-study/later@2.0.1",
+            "real-dependency@3.2.1",
+            "small-lib@1.0.0",
+            "small-lib@2.0.0"
+          ],
+          "confirmed": [],
+          "excluded": [
+            "reexport-only@1.0.0",
+            "runtime-external@4.0.1"
+          ],
+          "conflicts": [],
+          "issues": [],
+          "closed": true
+        }
+      }
+    },
+    {
+      "caseId": "development-split/esbuild/maps-only",
+      "inputSha256": "ae0cfc996d071c5f1c7e2591b03ca65815cf7bc3b7c9071c51474096300d9d34",
+      "results": {
+        "A": {
+          "predicted": [
+            "@cradle-study/active@1.2.0",
+            "@cradle-study/later@2.0.1",
+            "@cradle-study/unused@1.0.1",
+            "build-tool@1.0.1",
+            "real-dependency@3.2.1",
+            "reexport-only@1.0.0",
+            "runtime-external@4.0.1",
+            "small-lib@1.0.0",
+            "small-lib@2.0.0"
+          ],
+          "confirmed": [],
+          "excluded": [],
+          "conflicts": [],
+          "issues": [],
+          "closed": false
+        },
+        "B": {
+          "predicted": [],
+          "confirmed": [],
+          "excluded": [],
+          "conflicts": [],
+          "issues": [],
+          "closed": false
+        },
+        "C": {
+          "predicted": [
+            "@cradle-study/active@1.2.0",
+            "@cradle-study/later@2.0.1",
+            "real-dependency@3.2.1",
+            "small-lib@1.0.0",
+            "small-lib@2.0.0"
+          ],
+          "confirmed": [
+            "@cradle-study/active@1.2.0",
+            "@cradle-study/later@2.0.1",
+            "real-dependency@3.2.1",
+            "small-lib@1.0.0",
+            "small-lib@2.0.0"
+          ],
+          "excluded": [],
+          "conflicts": [],
+          "issues": [],
+          "closed": false
+        },
+        "D": {
+          "predicted": [
+            "@cradle-study/active@1.2.0",
+            "@cradle-study/later@2.0.1",
+            "real-dependency@3.2.1",
+            "small-lib@1.0.0",
+            "small-lib@2.0.0"
+          ],
+          "confirmed": [
+            "@cradle-study/active@1.2.0",
+            "@cradle-study/later@2.0.1",
+            "real-dependency@3.2.1",
+            "small-lib@1.0.0",
+            "small-lib@2.0.0"
+          ],
+          "excluded": [],
+          "conflicts": [],
+          "issues": [],
+          "closed": false
+        },
+        "D+": {
+          "predicted": [
+            "@cradle-study/active@1.2.0",
+            "@cradle-study/later@2.0.1",
+            "real-dependency@3.2.1",
+            "small-lib@1.0.0",
+            "small-lib@2.0.0"
+          ],
+          "confirmed": [
+            "@cradle-study/active@1.2.0",
+            "@cradle-study/later@2.0.1",
+            "real-dependency@3.2.1",
+            "small-lib@1.0.0",
+            "small-lib@2.0.0"
+          ],
+          "excluded": [],
+          "conflicts": [],
+          "issues": [],
+          "closed": false
+        }
+      }
+    },
+    {
+      "caseId": "development-split/esbuild/bare",
+      "inputSha256": "8fe8b096196896b4b7e9222285d2ee1a9c4969d556f2dee89b34dee9ed1789ce",
+      "results": {
+        "A": {
+          "predicted": [
+            "@cradle-study/active@1.2.0",
+            "@cradle-study/later@2.0.1",
+            "@cradle-study/unused@1.0.1",
+            "build-tool@1.0.1",
+            "real-dependency@3.2.1",
+            "reexport-only@1.0.0",
+            "runtime-external@4.0.1",
+            "small-lib@1.0.0",
+            "small-lib@2.0.0"
+          ],
+          "confirmed": [],
+          "excluded": [],
+          "conflicts": [],
+          "issues": [],
+          "closed": false
+        },
+        "B": {
+          "predicted": [],
+          "confirmed": [],
+          "excluded": [],
+          "conflicts": [],
+          "issues": [],
+          "closed": false
+        },
+        "C": {
+          "predicted": [],
+          "confirmed": [],
+          "excluded": [],
+          "conflicts": [],
+          "issues": [],
+          "closed": false
+        },
+        "D": {
+          "predicted": [],
+          "confirmed": [],
+          "excluded": [],
+          "conflicts": [],
+          "issues": [],
+          "closed": false
+        },
+        "D+": {
+          "predicted": [],
+          "confirmed": [],
+          "excluded": [],
+          "conflicts": [],
+          "issues": [],
+          "closed": false
+        }
+      }
+    },
+    {
+      "caseId": "development-split/esbuild/partial",
+      "inputSha256": "4ac7672558c8b2d7ab035a54f74bbfe0467aecb6c45fb741cf11939c6686ffe6",
+      "results": {
+        "A": {
+          "predicted": [
+            "@cradle-study/active@1.2.0",
+            "@cradle-study/later@2.0.1",
+            "@cradle-study/unused@1.0.1",
+            "build-tool@1.0.1",
+            "real-dependency@3.2.1",
+            "reexport-only@1.0.0",
+            "runtime-external@4.0.1",
+            "small-lib@1.0.0",
+            "small-lib@2.0.0"
+          ],
+          "confirmed": [],
+          "excluded": [],
+          "conflicts": [],
+          "issues": [],
+          "closed": false
+        },
+        "B": {
+          "predicted": [
+            "@cradle-study/active@1.2.0",
+            "real-dependency@3.2.1",
+            "small-lib@1.0.0"
+          ],
+          "confirmed": [],
+          "excluded": [],
+          "conflicts": [],
+          "issues": [
+            "missing-chunk"
+          ],
+          "closed": false
+        },
+        "C": {
+          "predicted": [
+            "@cradle-study/later@2.0.1",
+            "small-lib@2.0.0"
+          ],
+          "confirmed": [
+            "@cradle-study/later@2.0.1",
+            "small-lib@2.0.0"
+          ],
+          "excluded": [],
+          "conflicts": [],
+          "issues": [
+            "missing-map"
+          ],
+          "closed": false
+        },
+        "D": {
+          "predicted": [
+            "@cradle-study/active@1.2.0",
+            "@cradle-study/later@2.0.1",
+            "real-dependency@3.2.1",
+            "small-lib@1.0.0",
+            "small-lib@2.0.0"
+          ],
+          "confirmed": [
+            "@cradle-study/later@2.0.1",
+            "small-lib@2.0.0"
+          ],
+          "excluded": [],
+          "conflicts": [],
+          "issues": [
+            "missing-chunk",
+            "missing-map"
+          ],
+          "closed": false
+        },
+        "D+": {
+          "predicted": [
+            "@cradle-study/active@1.2.0",
+            "@cradle-study/later@2.0.1",
+            "real-dependency@3.2.1",
+            "small-lib@1.0.0",
+            "small-lib@2.0.0"
+          ],
+          "confirmed": [
+            "@cradle-study/later@2.0.1",
+            "small-lib@2.0.0"
+          ],
+          "excluded": [],
+          "conflicts": [],
+          "issues": [
+            "missing-chunk",
+            "missing-map"
+          ],
+          "closed": false
+        }
+      }
+    },
+    {
+      "caseId": "development-split/esbuild/conflict",
+      "inputSha256": "1a387e3eec81fcc10166549a4eba8d030d0f98f088c9656dfc92e1244f65c418",
+      "results": {
+        "A": {
+          "predicted": [
+            "@cradle-study/active@1.2.0",
+            "@cradle-study/later@2.0.1",
+            "@cradle-study/unused@1.0.1",
+            "build-tool@1.0.1",
+            "real-dependency@3.2.1",
+            "reexport-only@1.0.0",
+            "runtime-external@4.0.1",
+            "small-lib@1.0.0",
+            "small-lib@2.0.0"
+          ],
+          "confirmed": [],
+          "excluded": [],
+          "conflicts": [],
+          "issues": [],
+          "closed": false
+        },
+        "B": {
+          "predicted": [
+            "@cradle-study/later@2.0.1",
+            "real-dependency@3.2.1",
+            "small-lib@1.0.0",
+            "small-lib@2.0.0"
+          ],
+          "confirmed": [],
+          "excluded": [],
+          "conflicts": [
+            "@cradle-study/active@1.2.0"
+          ],
+          "issues": [],
+          "closed": false
+        },
+        "C": {
+          "predicted": [
+            "@cradle-study/active@1.2.0",
+            "@cradle-study/later@2.0.1",
+            "real-dependency@3.2.1",
+            "small-lib@1.0.0",
+            "small-lib@2.0.0"
+          ],
+          "confirmed": [
+            "@cradle-study/active@1.2.0",
+            "@cradle-study/later@2.0.1",
+            "real-dependency@3.2.1",
+            "small-lib@1.0.0",
+            "small-lib@2.0.0"
+          ],
+          "excluded": [],
+          "conflicts": [],
+          "issues": [],
+          "closed": false
+        },
+        "D": {
+          "predicted": [
+            "@cradle-study/later@2.0.1",
+            "real-dependency@3.2.1",
+            "small-lib@1.0.0",
+            "small-lib@2.0.0"
+          ],
+          "confirmed": [
+            "@cradle-study/later@2.0.1",
+            "real-dependency@3.2.1",
+            "small-lib@1.0.0",
+            "small-lib@2.0.0"
+          ],
+          "excluded": [],
+          "conflicts": [
+            "@cradle-study/active@1.2.0"
+          ],
+          "issues": [],
+          "closed": false
+        },
+        "D+": {
+          "predicted": [
+            "@cradle-study/later@2.0.1",
+            "real-dependency@3.2.1",
+            "small-lib@1.0.0",
+            "small-lib@2.0.0"
+          ],
+          "confirmed": [
+            "@cradle-study/later@2.0.1",
+            "real-dependency@3.2.1",
+            "small-lib@1.0.0",
+            "small-lib@2.0.0"
+          ],
+          "excluded": [],
+          "conflicts": [
+            "@cradle-study/active@1.2.0"
+          ],
+          "issues": [],
+          "closed": false
+        }
+      }
+    },
+    {
+      "caseId": "development-split/esbuild/ambiguous",
+      "inputSha256": "aee0f5441d499e98ca25f5dc43894d0c244fd956f51b4d1e560d9578d7a824a0",
+      "edits": 1,
+      "results": {
+        "A": {
+          "predicted": [
+            "@cradle-study/active@1.2.0",
+            "@cradle-study/later@2.0.1",
+            "@cradle-study/unused@1.0.1",
+            "build-tool@1.0.1",
+            "real-dependency@3.2.1",
+            "reexport-only@1.0.0",
+            "runtime-external@4.0.1",
+            "small-lib@1.0.0",
+            "small-lib@2.0.0"
+          ],
+          "confirmed": [],
+          "excluded": [],
+          "conflicts": [],
+          "issues": [],
+          "closed": false
+        },
+        "B": {
+          "predicted": [
+            "@cradle-study/active@1.2.0",
+            "@cradle-study/later@2.0.1",
+            "real-dependency@3.2.1",
+            "small-lib@1.0.0",
+            "small-lib@2.0.0"
+          ],
+          "confirmed": [],
+          "excluded": [],
+          "conflicts": [],
+          "issues": [],
+          "closed": false
+        },
+        "C": {
+          "predicted": [
+            "@cradle-study/active@1.2.0",
+            "@cradle-study/later@2.0.1",
+            "real-dependency@3.2.1",
+            "small-lib@1.0.0"
+          ],
+          "confirmed": [
+            "@cradle-study/active@1.2.0",
+            "@cradle-study/later@2.0.1",
+            "real-dependency@3.2.1",
+            "small-lib@1.0.0"
+          ],
+          "excluded": [],
+          "conflicts": [],
+          "issues": [
+            "ambiguous-installation"
+          ],
+          "closed": false
+        },
+        "D": {
+          "predicted": [
+            "@cradle-study/active@1.2.0",
+            "@cradle-study/later@2.0.1",
+            "real-dependency@3.2.1",
+            "small-lib@1.0.0",
+            "small-lib@2.0.0"
+          ],
+          "confirmed": [
+            "@cradle-study/active@1.2.0",
+            "@cradle-study/later@2.0.1",
+            "real-dependency@3.2.1",
+            "small-lib@1.0.0",
+            "small-lib@2.0.0"
+          ],
+          "excluded": [],
+          "conflicts": [],
+          "issues": [],
+          "closed": false
+        },
+        "D+": {
+          "predicted": [
+            "@cradle-study/active@1.2.0",
+            "@cradle-study/later@2.0.1",
+            "real-dependency@3.2.1",
+            "small-lib@1.0.0",
+            "small-lib@2.0.0"
+          ],
+          "confirmed": [
+            "@cradle-study/active@1.2.0",
+            "@cradle-study/later@2.0.1",
+            "real-dependency@3.2.1",
+            "small-lib@1.0.0",
+            "small-lib@2.0.0"
+          ],
+          "excluded": [],
+          "conflicts": [],
+          "issues": [],
+          "closed": false
+        }
+      }
+    },
+    {
+      "caseId": "development-split/esbuild/ambiguous-maps",
+      "inputSha256": "c9bc03f6e48098ab16ef0e8865422766c91acaeeb6dd0e1bd0255bd63034fcb4",
+      "edits": 1,
+      "results": {
+        "A": {
+          "predicted": [
+            "@cradle-study/active@1.2.0",
+            "@cradle-study/later@2.0.1",
+            "@cradle-study/unused@1.0.1",
+            "build-tool@1.0.1",
+            "real-dependency@3.2.1",
+            "reexport-only@1.0.0",
+            "runtime-external@4.0.1",
+            "small-lib@1.0.0",
+            "small-lib@2.0.0"
+          ],
+          "confirmed": [],
+          "excluded": [],
+          "conflicts": [],
+          "issues": [],
+          "closed": false
+        },
+        "B": {
+          "predicted": [],
+          "confirmed": [],
+          "excluded": [],
+          "conflicts": [],
+          "issues": [],
+          "closed": false
+        },
+        "C": {
+          "predicted": [
+            "@cradle-study/active@1.2.0",
+            "@cradle-study/later@2.0.1",
+            "real-dependency@3.2.1",
+            "small-lib@1.0.0"
+          ],
+          "confirmed": [
+            "@cradle-study/active@1.2.0",
+            "@cradle-study/later@2.0.1",
+            "real-dependency@3.2.1",
+            "small-lib@1.0.0"
+          ],
+          "excluded": [],
+          "conflicts": [],
+          "issues": [
+            "ambiguous-installation"
+          ],
+          "closed": false
+        },
+        "D": {
+          "predicted": [
+            "@cradle-study/active@1.2.0",
+            "@cradle-study/later@2.0.1",
+            "real-dependency@3.2.1",
+            "small-lib@1.0.0"
+          ],
+          "confirmed": [
+            "@cradle-study/active@1.2.0",
+            "@cradle-study/later@2.0.1",
+            "real-dependency@3.2.1",
+            "small-lib@1.0.0"
+          ],
+          "excluded": [],
+          "conflicts": [],
+          "issues": [
+            "ambiguous-installation"
+          ],
+          "closed": false
+        },
+        "D+": {
+          "predicted": [
+            "@cradle-study/active@1.2.0",
+            "@cradle-study/later@2.0.1",
+            "real-dependency@3.2.1",
+            "small-lib@1.0.0",
+            "small-lib@2.0.0"
+          ],
+          "confirmed": [
+            "@cradle-study/active@1.2.0",
+            "@cradle-study/later@2.0.1",
+            "real-dependency@3.2.1",
+            "small-lib@1.0.0",
+            "small-lib@2.0.0"
+          ],
+          "excluded": [],
+          "conflicts": [],
+          "issues": [],
+          "closed": false
+        }
+      }
+    },
+    {
+      "caseId": "development-split/esbuild/flattened",
+      "inputSha256": "cbb2d2852fc323f11ccc165ff5faab07f2d8606c8fb4ce31027c47276e73d4fa",
+      "edits": 1,
+      "results": {
+        "A": {
+          "predicted": [
+            "@cradle-study/active@1.2.0",
+            "@cradle-study/later@2.0.1",
+            "@cradle-study/unused@1.0.1",
+            "build-tool@1.0.1",
+            "real-dependency@3.2.1",
+            "reexport-only@1.0.0",
+            "runtime-external@4.0.1",
+            "small-lib@1.0.0",
+            "small-lib@2.0.0"
+          ],
+          "confirmed": [],
+          "excluded": [],
+          "conflicts": [],
+          "issues": [],
+          "closed": false
+        },
+        "B": {
+          "predicted": [
+            "@cradle-study/active@1.2.0",
+            "@cradle-study/later@2.0.1",
+            "real-dependency@3.2.1",
+            "small-lib@1.0.0",
+            "small-lib@2.0.0"
+          ],
+          "confirmed": [],
+          "excluded": [],
+          "conflicts": [],
+          "issues": [],
+          "closed": false
+        },
+        "C": {
+          "predicted": [
+            "@cradle-study/active@1.2.0",
+            "@cradle-study/later@2.0.1",
+            "real-dependency@3.2.1",
+            "small-lib@1.0.0"
+          ],
+          "confirmed": [
+            "@cradle-study/active@1.2.0",
+            "@cradle-study/later@2.0.1",
+            "real-dependency@3.2.1",
+            "small-lib@1.0.0"
+          ],
+          "excluded": [],
+          "conflicts": [],
+          "issues": [],
+          "closed": false
+        },
+        "D": {
+          "predicted": [
+            "@cradle-study/active@1.2.0",
+            "@cradle-study/later@2.0.1",
+            "real-dependency@3.2.1",
+            "small-lib@1.0.0",
+            "small-lib@2.0.0"
+          ],
+          "confirmed": [
+            "@cradle-study/active@1.2.0",
+            "@cradle-study/later@2.0.1",
+            "real-dependency@3.2.1",
+            "small-lib@1.0.0"
+          ],
+          "excluded": [],
+          "conflicts": [],
+          "issues": [],
+          "closed": false
+        },
+        "D+": {
+          "predicted": [
+            "@cradle-study/active@1.2.0",
+            "@cradle-study/later@2.0.1",
+            "real-dependency@3.2.1",
+            "small-lib@1.0.0",
+            "small-lib@2.0.0"
+          ],
+          "confirmed": [
+            "@cradle-study/active@1.2.0",
+            "@cradle-study/later@2.0.1",
+            "real-dependency@3.2.1",
+            "small-lib@1.0.0"
+          ],
+          "excluded": [],
+          "conflicts": [
+            "small-lib@1.0.0"
+          ],
+          "issues": [
+            "source-version-conflict"
+          ],
+          "closed": false
+        }
+      }
+    },
+    {
+      "caseId": "development-split/esbuild/flattened-maps",
+      "inputSha256": "9e3bd91bf74604cec64bcb53c47c335cfbe631a3855c98e3f6eb16b635748158",
+      "edits": 1,
+      "results": {
+        "A": {
+          "predicted": [
+            "@cradle-study/active@1.2.0",
+            "@cradle-study/later@2.0.1",
+            "@cradle-study/unused@1.0.1",
+            "build-tool@1.0.1",
+            "real-dependency@3.2.1",
+            "reexport-only@1.0.0",
+            "runtime-external@4.0.1",
+            "small-lib@1.0.0",
+            "small-lib@2.0.0"
+          ],
+          "confirmed": [],
+          "excluded": [],
+          "conflicts": [],
+          "issues": [],
+          "closed": false
+        },
+        "B": {
+          "predicted": [],
+          "confirmed": [],
+          "excluded": [],
+          "conflicts": [],
+          "issues": [],
+          "closed": false
+        },
+        "C": {
+          "predicted": [
+            "@cradle-study/active@1.2.0",
+            "@cradle-study/later@2.0.1",
+            "real-dependency@3.2.1",
+            "small-lib@1.0.0"
+          ],
+          "confirmed": [
+            "@cradle-study/active@1.2.0",
+            "@cradle-study/later@2.0.1",
+            "real-dependency@3.2.1",
+            "small-lib@1.0.0"
+          ],
+          "excluded": [],
+          "conflicts": [],
+          "issues": [],
+          "closed": false
+        },
+        "D": {
+          "predicted": [
+            "@cradle-study/active@1.2.0",
+            "@cradle-study/later@2.0.1",
+            "real-dependency@3.2.1",
+            "small-lib@1.0.0"
+          ],
+          "confirmed": [
+            "@cradle-study/active@1.2.0",
+            "@cradle-study/later@2.0.1",
+            "real-dependency@3.2.1",
+            "small-lib@1.0.0"
+          ],
+          "excluded": [],
+          "conflicts": [],
+          "issues": [],
+          "closed": false
+        },
+        "D+": {
+          "predicted": [
+            "@cradle-study/active@1.2.0",
+            "@cradle-study/later@2.0.1",
+            "real-dependency@3.2.1",
+            "small-lib@1.0.0"
+          ],
+          "confirmed": [
+            "@cradle-study/active@1.2.0",
+            "@cradle-study/later@2.0.1",
+            "real-dependency@3.2.1",
+            "small-lib@1.0.0"
+          ],
+          "excluded": [],
+          "conflicts": [
+            "small-lib@1.0.0"
+          ],
+          "issues": [
+            "source-version-conflict"
+          ],
+          "closed": false
+        }
+      }
+    },
+    {
+      "caseId": "development-split/rollup/full",
+      "inputSha256": "b40c918027af5a50037fa3837fdbe162c1775dd892160a4e4b7ded597d62dd01",
+      "results": {
+        "A": {
+          "predicted": [
+            "@cradle-study/active@1.2.0",
+            "@cradle-study/later@2.0.1",
+            "@cradle-study/unused@1.0.1",
+            "build-tool@1.0.1",
+            "real-dependency@3.2.1",
+            "reexport-only@1.0.0",
+            "runtime-external@4.0.1",
+            "small-lib@1.0.0",
+            "small-lib@2.0.0"
+          ],
+          "confirmed": [],
+          "excluded": [],
+          "conflicts": [],
+          "issues": [],
+          "closed": false
+        },
+        "B": {
+          "predicted": [
+            "@cradle-study/active@1.2.0",
+            "@cradle-study/later@2.0.1",
+            "real-dependency@3.2.1",
+            "small-lib@1.0.0",
+            "small-lib@2.0.0"
+          ],
+          "confirmed": [],
+          "excluded": [],
+          "conflicts": [],
+          "issues": [],
+          "closed": false
+        },
+        "C": {
+          "predicted": [
+            "@cradle-study/active@1.2.0",
+            "@cradle-study/later@2.0.1",
+            "real-dependency@3.2.1",
+            "small-lib@1.0.0",
+            "small-lib@2.0.0"
+          ],
+          "confirmed": [
+            "@cradle-study/active@1.2.0",
+            "@cradle-study/later@2.0.1",
+            "real-dependency@3.2.1",
+            "small-lib@1.0.0",
+            "small-lib@2.0.0"
+          ],
+          "excluded": [],
+          "conflicts": [],
+          "issues": [],
+          "closed": false
+        },
+        "D": {
+          "predicted": [
+            "@cradle-study/active@1.2.0",
+            "@cradle-study/later@2.0.1",
+            "real-dependency@3.2.1",
+            "small-lib@1.0.0",
+            "small-lib@2.0.0"
+          ],
+          "confirmed": [
+            "@cradle-study/active@1.2.0",
+            "@cradle-study/later@2.0.1",
+            "real-dependency@3.2.1",
+            "small-lib@1.0.0",
+            "small-lib@2.0.0"
+          ],
+          "excluded": [],
+          "conflicts": [],
+          "issues": [],
+          "closed": false
+        },
+        "D+": {
+          "predicted": [
+            "@cradle-study/active@1.2.0",
+            "@cradle-study/later@2.0.1",
+            "real-dependency@3.2.1",
+            "small-lib@1.0.0",
+            "small-lib@2.0.0"
+          ],
+          "confirmed": [
+            "@cradle-study/active@1.2.0",
+            "@cradle-study/later@2.0.1",
+            "real-dependency@3.2.1",
+            "small-lib@1.0.0",
+            "small-lib@2.0.0"
+          ],
+          "excluded": [],
+          "conflicts": [],
+          "issues": [],
+          "closed": false
+        },
+        "closed": {
+          "predicted": [
+            "@cradle-study/active@1.2.0",
+            "@cradle-study/later@2.0.1",
+            "real-dependency@3.2.1",
+            "small-lib@1.0.0",
+            "small-lib@2.0.0"
+          ],
+          "confirmed": [
+            "@cradle-study/active@1.2.0",
+            "@cradle-study/later@2.0.1",
+            "real-dependency@3.2.1",
+            "small-lib@1.0.0",
+            "small-lib@2.0.0"
+          ],
+          "excluded": [
+            "runtime-external@4.0.1"
+          ],
+          "conflicts": [],
+          "issues": [],
+          "closed": true
+        }
+      }
+    },
+    {
+      "caseId": "development-split/rollup/readable",
+      "inputSha256": "4867eb138cc57b8ac6ef823de54ec1238488b5a391e07b1bcc515ac06acc51d1",
+      "results": {
+        "A": {
+          "predicted": [
+            "@cradle-study/active@1.2.0",
+            "@cradle-study/later@2.0.1",
+            "@cradle-study/unused@1.0.1",
+            "build-tool@1.0.1",
+            "real-dependency@3.2.1",
+            "reexport-only@1.0.0",
+            "runtime-external@4.0.1",
+            "small-lib@1.0.0",
+            "small-lib@2.0.0"
+          ],
+          "confirmed": [],
+          "excluded": [],
+          "conflicts": [],
+          "issues": [],
+          "closed": false
+        },
+        "B": {
+          "predicted": [
+            "@cradle-study/active@1.2.0",
+            "@cradle-study/later@2.0.1",
+            "real-dependency@3.2.1",
+            "small-lib@1.0.0",
+            "small-lib@2.0.0"
+          ],
+          "confirmed": [],
+          "excluded": [],
+          "conflicts": [],
+          "issues": [],
+          "closed": false
+        },
+        "C": {
+          "predicted": [
+            "@cradle-study/active@1.2.0",
+            "@cradle-study/later@2.0.1",
+            "real-dependency@3.2.1",
+            "small-lib@1.0.0",
+            "small-lib@2.0.0"
+          ],
+          "confirmed": [
+            "@cradle-study/active@1.2.0",
+            "@cradle-study/later@2.0.1",
+            "real-dependency@3.2.1",
+            "small-lib@1.0.0",
+            "small-lib@2.0.0"
+          ],
+          "excluded": [],
+          "conflicts": [],
+          "issues": [],
+          "closed": false
+        },
+        "D": {
+          "predicted": [
+            "@cradle-study/active@1.2.0",
+            "@cradle-study/later@2.0.1",
+            "real-dependency@3.2.1",
+            "small-lib@1.0.0",
+            "small-lib@2.0.0"
+          ],
+          "confirmed": [
+            "@cradle-study/active@1.2.0",
+            "@cradle-study/later@2.0.1",
+            "real-dependency@3.2.1",
+            "small-lib@1.0.0",
+            "small-lib@2.0.0"
+          ],
+          "excluded": [],
+          "conflicts": [],
+          "issues": [],
+          "closed": false
+        },
+        "D+": {
+          "predicted": [
+            "@cradle-study/active@1.2.0",
+            "@cradle-study/later@2.0.1",
+            "real-dependency@3.2.1",
+            "small-lib@1.0.0",
+            "small-lib@2.0.0"
+          ],
+          "confirmed": [
+            "@cradle-study/active@1.2.0",
+            "@cradle-study/later@2.0.1",
+            "real-dependency@3.2.1",
+            "small-lib@1.0.0",
+            "small-lib@2.0.0"
+          ],
+          "excluded": [],
+          "conflicts": [],
+          "issues": [],
+          "closed": false
+        }
+      }
+    },
+    {
+      "caseId": "development-split/rollup/no-maps",
+      "inputSha256": "8124d5928a9cb6f5cb20005c6e3e756e70ea8599862bf44ad594f6244362edd5",
+      "results": {
+        "A": {
+          "predicted": [
+            "@cradle-study/active@1.2.0",
+            "@cradle-study/later@2.0.1",
+            "@cradle-study/unused@1.0.1",
+            "build-tool@1.0.1",
+            "real-dependency@3.2.1",
+            "reexport-only@1.0.0",
+            "runtime-external@4.0.1",
+            "small-lib@1.0.0",
+            "small-lib@2.0.0"
+          ],
+          "confirmed": [],
+          "excluded": [],
+          "conflicts": [],
+          "issues": [],
+          "closed": false
+        },
+        "B": {
+          "predicted": [
+            "@cradle-study/active@1.2.0",
+            "@cradle-study/later@2.0.1",
+            "real-dependency@3.2.1",
+            "small-lib@1.0.0",
+            "small-lib@2.0.0"
+          ],
+          "confirmed": [],
+          "excluded": [],
+          "conflicts": [],
+          "issues": [],
+          "closed": false
+        },
+        "C": {
+          "predicted": [],
+          "confirmed": [],
+          "excluded": [],
+          "conflicts": [],
+          "issues": [],
+          "closed": false
+        },
+        "D": {
+          "predicted": [
+            "@cradle-study/active@1.2.0",
+            "@cradle-study/later@2.0.1",
+            "real-dependency@3.2.1",
+            "small-lib@1.0.0",
+            "small-lib@2.0.0"
+          ],
+          "confirmed": [],
+          "excluded": [],
+          "conflicts": [],
+          "issues": [],
+          "closed": false
+        },
+        "D+": {
+          "predicted": [
+            "@cradle-study/active@1.2.0",
+            "@cradle-study/later@2.0.1",
+            "real-dependency@3.2.1",
+            "small-lib@1.0.0",
+            "small-lib@2.0.0"
+          ],
+          "confirmed": [],
+          "excluded": [],
+          "conflicts": [],
+          "issues": [],
+          "closed": false
+        },
+        "closed": {
+          "predicted": [
+            "@cradle-study/active@1.2.0",
+            "@cradle-study/later@2.0.1",
+            "real-dependency@3.2.1",
+            "small-lib@1.0.0",
+            "small-lib@2.0.0"
+          ],
+          "confirmed": [],
+          "excluded": [
+            "runtime-external@4.0.1"
+          ],
+          "conflicts": [],
+          "issues": [],
+          "closed": true
+        }
+      }
+    },
+    {
+      "caseId": "development-split/rollup/maps-only",
+      "inputSha256": "dbad5f8b5efeba66192683f38585fce9d80a146868497557184889498b9cce51",
+      "results": {
+        "A": {
+          "predicted": [
+            "@cradle-study/active@1.2.0",
+            "@cradle-study/later@2.0.1",
+            "@cradle-study/unused@1.0.1",
+            "build-tool@1.0.1",
+            "real-dependency@3.2.1",
+            "reexport-only@1.0.0",
+            "runtime-external@4.0.1",
+            "small-lib@1.0.0",
+            "small-lib@2.0.0"
+          ],
+          "confirmed": [],
+          "excluded": [],
+          "conflicts": [],
+          "issues": [],
+          "closed": false
+        },
+        "B": {
+          "predicted": [],
+          "confirmed": [],
+          "excluded": [],
+          "conflicts": [],
+          "issues": [],
+          "closed": false
+        },
+        "C": {
+          "predicted": [
+            "@cradle-study/active@1.2.0",
+            "@cradle-study/later@2.0.1",
+            "real-dependency@3.2.1",
+            "small-lib@1.0.0",
+            "small-lib@2.0.0"
+          ],
+          "confirmed": [
+            "@cradle-study/active@1.2.0",
+            "@cradle-study/later@2.0.1",
+            "real-dependency@3.2.1",
+            "small-lib@1.0.0",
+            "small-lib@2.0.0"
+          ],
+          "excluded": [],
+          "conflicts": [],
+          "issues": [],
+          "closed": false
+        },
+        "D": {
+          "predicted": [
+            "@cradle-study/active@1.2.0",
+            "@cradle-study/later@2.0.1",
+            "real-dependency@3.2.1",
+            "small-lib@1.0.0",
+            "small-lib@2.0.0"
+          ],
+          "confirmed": [
+            "@cradle-study/active@1.2.0",
+            "@cradle-study/later@2.0.1",
+            "real-dependency@3.2.1",
+            "small-lib@1.0.0",
+            "small-lib@2.0.0"
+          ],
+          "excluded": [],
+          "conflicts": [],
+          "issues": [],
+          "closed": false
+        },
+        "D+": {
+          "predicted": [
+            "@cradle-study/active@1.2.0",
+            "@cradle-study/later@2.0.1",
+            "real-dependency@3.2.1",
+            "small-lib@1.0.0",
+            "small-lib@2.0.0"
+          ],
+          "confirmed": [
+            "@cradle-study/active@1.2.0",
+            "@cradle-study/later@2.0.1",
+            "real-dependency@3.2.1",
+            "small-lib@1.0.0",
+            "small-lib@2.0.0"
+          ],
+          "excluded": [],
+          "conflicts": [],
+          "issues": [],
+          "closed": false
+        }
+      }
+    },
+    {
+      "caseId": "development-split/rollup/bare",
+      "inputSha256": "fe374def8a5838c54af2ecb0ad877ff6afbd759319fdee9a45d53405c7d248a3",
+      "results": {
+        "A": {
+          "predicted": [
+            "@cradle-study/active@1.2.0",
+            "@cradle-study/later@2.0.1",
+            "@cradle-study/unused@1.0.1",
+            "build-tool@1.0.1",
+            "real-dependency@3.2.1",
+            "reexport-only@1.0.0",
+            "runtime-external@4.0.1",
+            "small-lib@1.0.0",
+            "small-lib@2.0.0"
+          ],
+          "confirmed": [],
+          "excluded": [],
+          "conflicts": [],
+          "issues": [],
+          "closed": false
+        },
+        "B": {
+          "predicted": [],
+          "confirmed": [],
+          "excluded": [],
+          "conflicts": [],
+          "issues": [],
+          "closed": false
+        },
+        "C": {
+          "predicted": [],
+          "confirmed": [],
+          "excluded": [],
+          "conflicts": [],
+          "issues": [],
+          "closed": false
+        },
+        "D": {
+          "predicted": [],
+          "confirmed": [],
+          "excluded": [],
+          "conflicts": [],
+          "issues": [],
+          "closed": false
+        },
+        "D+": {
+          "predicted": [],
+          "confirmed": [],
+          "excluded": [],
+          "conflicts": [],
+          "issues": [],
+          "closed": false
+        }
+      }
+    },
+    {
+      "caseId": "development-split/rollup/partial",
+      "inputSha256": "6de011e14dd0ffbb0efcfe5cef4b05756d565f7a9327126518d324dee624487e",
+      "results": {
+        "A": {
+          "predicted": [
+            "@cradle-study/active@1.2.0",
+            "@cradle-study/later@2.0.1",
+            "@cradle-study/unused@1.0.1",
+            "build-tool@1.0.1",
+            "real-dependency@3.2.1",
+            "reexport-only@1.0.0",
+            "runtime-external@4.0.1",
+            "small-lib@1.0.0",
+            "small-lib@2.0.0"
+          ],
+          "confirmed": [],
+          "excluded": [],
+          "conflicts": [],
+          "issues": [],
+          "closed": false
+        },
+        "B": {
+          "predicted": [
+            "@cradle-study/active@1.2.0",
+            "real-dependency@3.2.1",
+            "small-lib@1.0.0"
+          ],
+          "confirmed": [],
+          "excluded": [],
+          "conflicts": [],
+          "issues": [
+            "missing-chunk"
+          ],
+          "closed": false
+        },
+        "C": {
+          "predicted": [
+            "@cradle-study/later@2.0.1",
+            "small-lib@2.0.0"
+          ],
+          "confirmed": [
+            "@cradle-study/later@2.0.1",
+            "small-lib@2.0.0"
+          ],
+          "excluded": [],
+          "conflicts": [],
+          "issues": [
+            "missing-map"
+          ],
+          "closed": false
+        },
+        "D": {
+          "predicted": [
+            "@cradle-study/active@1.2.0",
+            "@cradle-study/later@2.0.1",
+            "real-dependency@3.2.1",
+            "small-lib@1.0.0",
+            "small-lib@2.0.0"
+          ],
+          "confirmed": [
+            "@cradle-study/later@2.0.1",
+            "small-lib@2.0.0"
+          ],
+          "excluded": [],
+          "conflicts": [],
+          "issues": [
+            "missing-chunk",
+            "missing-map"
+          ],
+          "closed": false
+        },
+        "D+": {
+          "predicted": [
+            "@cradle-study/active@1.2.0",
+            "@cradle-study/later@2.0.1",
+            "real-dependency@3.2.1",
+            "small-lib@1.0.0",
+            "small-lib@2.0.0"
+          ],
+          "confirmed": [
+            "@cradle-study/later@2.0.1",
+            "small-lib@2.0.0"
+          ],
+          "excluded": [],
+          "conflicts": [],
+          "issues": [
+            "missing-chunk",
+            "missing-map"
+          ],
+          "closed": false
+        }
+      }
+    },
+    {
+      "caseId": "development-split/rollup/conflict",
+      "inputSha256": "508519c40dd54c7b7f49ef00e4986701581eec22524c81432203c1144d8afe6e",
+      "results": {
+        "A": {
+          "predicted": [
+            "@cradle-study/active@1.2.0",
+            "@cradle-study/later@2.0.1",
+            "@cradle-study/unused@1.0.1",
+            "build-tool@1.0.1",
+            "real-dependency@3.2.1",
+            "reexport-only@1.0.0",
+            "runtime-external@4.0.1",
+            "small-lib@1.0.0",
+            "small-lib@2.0.0"
+          ],
+          "confirmed": [],
+          "excluded": [],
+          "conflicts": [],
+          "issues": [],
+          "closed": false
+        },
+        "B": {
+          "predicted": [
+            "@cradle-study/later@2.0.1",
+            "real-dependency@3.2.1",
+            "small-lib@1.0.0",
+            "small-lib@2.0.0"
+          ],
+          "confirmed": [],
+          "excluded": [],
+          "conflicts": [
+            "@cradle-study/active@1.2.0"
+          ],
+          "issues": [],
+          "closed": false
+        },
+        "C": {
+          "predicted": [
+            "@cradle-study/active@1.2.0",
+            "@cradle-study/later@2.0.1",
+            "real-dependency@3.2.1",
+            "small-lib@1.0.0",
+            "small-lib@2.0.0"
+          ],
+          "confirmed": [
+            "@cradle-study/active@1.2.0",
+            "@cradle-study/later@2.0.1",
+            "real-dependency@3.2.1",
+            "small-lib@1.0.0",
+            "small-lib@2.0.0"
+          ],
+          "excluded": [],
+          "conflicts": [],
+          "issues": [],
+          "closed": false
+        },
+        "D": {
+          "predicted": [
+            "@cradle-study/later@2.0.1",
+            "real-dependency@3.2.1",
+            "small-lib@1.0.0",
+            "small-lib@2.0.0"
+          ],
+          "confirmed": [
+            "@cradle-study/later@2.0.1",
+            "real-dependency@3.2.1",
+            "small-lib@1.0.0",
+            "small-lib@2.0.0"
+          ],
+          "excluded": [],
+          "conflicts": [
+            "@cradle-study/active@1.2.0"
+          ],
+          "issues": [],
+          "closed": false
+        },
+        "D+": {
+          "predicted": [
+            "@cradle-study/later@2.0.1",
+            "real-dependency@3.2.1",
+            "small-lib@1.0.0",
+            "small-lib@2.0.0"
+          ],
+          "confirmed": [
+            "@cradle-study/later@2.0.1",
+            "real-dependency@3.2.1",
+            "small-lib@1.0.0",
+            "small-lib@2.0.0"
+          ],
+          "excluded": [],
+          "conflicts": [
+            "@cradle-study/active@1.2.0"
+          ],
+          "issues": [],
+          "closed": false
+        }
+      }
+    },
+    {
+      "caseId": "development-split/rollup/ambiguous",
+      "inputSha256": "8445949223df3d06beb0d4889d8c17ecfcf19543d201f92d93e25a3831834d64",
+      "edits": 1,
+      "results": {
+        "A": {
+          "predicted": [
+            "@cradle-study/active@1.2.0",
+            "@cradle-study/later@2.0.1",
+            "@cradle-study/unused@1.0.1",
+            "build-tool@1.0.1",
+            "real-dependency@3.2.1",
+            "reexport-only@1.0.0",
+            "runtime-external@4.0.1",
+            "small-lib@1.0.0",
+            "small-lib@2.0.0"
+          ],
+          "confirmed": [],
+          "excluded": [],
+          "conflicts": [],
+          "issues": [],
+          "closed": false
+        },
+        "B": {
+          "predicted": [
+            "@cradle-study/active@1.2.0",
+            "@cradle-study/later@2.0.1",
+            "real-dependency@3.2.1",
+            "small-lib@1.0.0",
+            "small-lib@2.0.0"
+          ],
+          "confirmed": [],
+          "excluded": [],
+          "conflicts": [],
+          "issues": [],
+          "closed": false
+        },
+        "C": {
+          "predicted": [
+            "@cradle-study/active@1.2.0",
+            "@cradle-study/later@2.0.1",
+            "real-dependency@3.2.1",
+            "small-lib@1.0.0"
+          ],
+          "confirmed": [
+            "@cradle-study/active@1.2.0",
+            "@cradle-study/later@2.0.1",
+            "real-dependency@3.2.1",
+            "small-lib@1.0.0"
+          ],
+          "excluded": [],
+          "conflicts": [],
+          "issues": [
+            "ambiguous-installation"
+          ],
+          "closed": false
+        },
+        "D": {
+          "predicted": [
+            "@cradle-study/active@1.2.0",
+            "@cradle-study/later@2.0.1",
+            "real-dependency@3.2.1",
+            "small-lib@1.0.0",
+            "small-lib@2.0.0"
+          ],
+          "confirmed": [
+            "@cradle-study/active@1.2.0",
+            "@cradle-study/later@2.0.1",
+            "real-dependency@3.2.1",
+            "small-lib@1.0.0",
+            "small-lib@2.0.0"
+          ],
+          "excluded": [],
+          "conflicts": [],
+          "issues": [],
+          "closed": false
+        },
+        "D+": {
+          "predicted": [
+            "@cradle-study/active@1.2.0",
+            "@cradle-study/later@2.0.1",
+            "real-dependency@3.2.1",
+            "small-lib@1.0.0",
+            "small-lib@2.0.0"
+          ],
+          "confirmed": [
+            "@cradle-study/active@1.2.0",
+            "@cradle-study/later@2.0.1",
+            "real-dependency@3.2.1",
+            "small-lib@1.0.0",
+            "small-lib@2.0.0"
+          ],
+          "excluded": [],
+          "conflicts": [],
+          "issues": [],
+          "closed": false
+        }
+      }
+    },
+    {
+      "caseId": "development-split/rollup/ambiguous-maps",
+      "inputSha256": "aa226fa7ea5ecf83fef7cb558d14291053a0d1a5e6975194fb821fb9d6635bea",
+      "edits": 1,
+      "results": {
+        "A": {
+          "predicted": [
+            "@cradle-study/active@1.2.0",
+            "@cradle-study/later@2.0.1",
+            "@cradle-study/unused@1.0.1",
+            "build-tool@1.0.1",
+            "real-dependency@3.2.1",
+            "reexport-only@1.0.0",
+            "runtime-external@4.0.1",
+            "small-lib@1.0.0",
+            "small-lib@2.0.0"
+          ],
+          "confirmed": [],
+          "excluded": [],
+          "conflicts": [],
+          "issues": [],
+          "closed": false
+        },
+        "B": {
+          "predicted": [],
+          "confirmed": [],
+          "excluded": [],
+          "conflicts": [],
+          "issues": [],
+          "closed": false
+        },
+        "C": {
+          "predicted": [
+            "@cradle-study/active@1.2.0",
+            "@cradle-study/later@2.0.1",
+            "real-dependency@3.2.1",
+            "small-lib@1.0.0"
+          ],
+          "confirmed": [
+            "@cradle-study/active@1.2.0",
+            "@cradle-study/later@2.0.1",
+            "real-dependency@3.2.1",
+            "small-lib@1.0.0"
+          ],
+          "excluded": [],
+          "conflicts": [],
+          "issues": [
+            "ambiguous-installation"
+          ],
+          "closed": false
+        },
+        "D": {
+          "predicted": [
+            "@cradle-study/active@1.2.0",
+            "@cradle-study/later@2.0.1",
+            "real-dependency@3.2.1",
+            "small-lib@1.0.0"
+          ],
+          "confirmed": [
+            "@cradle-study/active@1.2.0",
+            "@cradle-study/later@2.0.1",
+            "real-dependency@3.2.1",
+            "small-lib@1.0.0"
+          ],
+          "excluded": [],
+          "conflicts": [],
+          "issues": [
+            "ambiguous-installation"
+          ],
+          "closed": false
+        },
+        "D+": {
+          "predicted": [
+            "@cradle-study/active@1.2.0",
+            "@cradle-study/later@2.0.1",
+            "real-dependency@3.2.1",
+            "small-lib@1.0.0",
+            "small-lib@2.0.0"
+          ],
+          "confirmed": [
+            "@cradle-study/active@1.2.0",
+            "@cradle-study/later@2.0.1",
+            "real-dependency@3.2.1",
+            "small-lib@1.0.0",
+            "small-lib@2.0.0"
+          ],
+          "excluded": [],
+          "conflicts": [],
+          "issues": [],
+          "closed": false
+        }
+      }
+    },
+    {
+      "caseId": "development-split/rollup/flattened",
+      "inputSha256": "e8005b327df835a94456f72b3f811e5f2661f21ef8139a7b9c7c515011e69a4a",
+      "edits": 1,
+      "results": {
+        "A": {
+          "predicted": [
+            "@cradle-study/active@1.2.0",
+            "@cradle-study/later@2.0.1",
+            "@cradle-study/unused@1.0.1",
+            "build-tool@1.0.1",
+            "real-dependency@3.2.1",
+            "reexport-only@1.0.0",
+            "runtime-external@4.0.1",
+            "small-lib@1.0.0",
+            "small-lib@2.0.0"
+          ],
+          "confirmed": [],
+          "excluded": [],
+          "conflicts": [],
+          "issues": [],
+          "closed": false
+        },
+        "B": {
+          "predicted": [
+            "@cradle-study/active@1.2.0",
+            "@cradle-study/later@2.0.1",
+            "real-dependency@3.2.1",
+            "small-lib@1.0.0",
+            "small-lib@2.0.0"
+          ],
+          "confirmed": [],
+          "excluded": [],
+          "conflicts": [],
+          "issues": [],
+          "closed": false
+        },
+        "C": {
+          "predicted": [
+            "@cradle-study/active@1.2.0",
+            "@cradle-study/later@2.0.1",
+            "real-dependency@3.2.1",
+            "small-lib@1.0.0"
+          ],
+          "confirmed": [
+            "@cradle-study/active@1.2.0",
+            "@cradle-study/later@2.0.1",
+            "real-dependency@3.2.1",
+            "small-lib@1.0.0"
+          ],
+          "excluded": [],
+          "conflicts": [],
+          "issues": [],
+          "closed": false
+        },
+        "D": {
+          "predicted": [
+            "@cradle-study/active@1.2.0",
+            "@cradle-study/later@2.0.1",
+            "real-dependency@3.2.1",
+            "small-lib@1.0.0",
+            "small-lib@2.0.0"
+          ],
+          "confirmed": [
+            "@cradle-study/active@1.2.0",
+            "@cradle-study/later@2.0.1",
+            "real-dependency@3.2.1",
+            "small-lib@1.0.0"
+          ],
+          "excluded": [],
+          "conflicts": [],
+          "issues": [],
+          "closed": false
+        },
+        "D+": {
+          "predicted": [
+            "@cradle-study/active@1.2.0",
+            "@cradle-study/later@2.0.1",
+            "real-dependency@3.2.1",
+            "small-lib@1.0.0",
+            "small-lib@2.0.0"
+          ],
+          "confirmed": [
+            "@cradle-study/active@1.2.0",
+            "@cradle-study/later@2.0.1",
+            "real-dependency@3.2.1",
+            "small-lib@1.0.0"
+          ],
+          "excluded": [],
+          "conflicts": [
+            "small-lib@1.0.0"
+          ],
+          "issues": [
+            "source-version-conflict"
+          ],
+          "closed": false
+        }
+      }
+    },
+    {
+      "caseId": "development-split/rollup/flattened-maps",
+      "inputSha256": "4e3fe63164118a2633fee747b7eae58872b0d597c57ffe8e3391f95d57604bb0",
+      "edits": 1,
+      "results": {
+        "A": {
+          "predicted": [
+            "@cradle-study/active@1.2.0",
+            "@cradle-study/later@2.0.1",
+            "@cradle-study/unused@1.0.1",
+            "build-tool@1.0.1",
+            "real-dependency@3.2.1",
+            "reexport-only@1.0.0",
+            "runtime-external@4.0.1",
+            "small-lib@1.0.0",
+            "small-lib@2.0.0"
+          ],
+          "confirmed": [],
+          "excluded": [],
+          "conflicts": [],
+          "issues": [],
+          "closed": false
+        },
+        "B": {
+          "predicted": [],
+          "confirmed": [],
+          "excluded": [],
+          "conflicts": [],
+          "issues": [],
+          "closed": false
+        },
+        "C": {
+          "predicted": [
+            "@cradle-study/active@1.2.0",
+            "@cradle-study/later@2.0.1",
+            "real-dependency@3.2.1",
+            "small-lib@1.0.0"
+          ],
+          "confirmed": [
+            "@cradle-study/active@1.2.0",
+            "@cradle-study/later@2.0.1",
+            "real-dependency@3.2.1",
+            "small-lib@1.0.0"
+          ],
+          "excluded": [],
+          "conflicts": [],
+          "issues": [],
+          "closed": false
+        },
+        "D": {
+          "predicted": [
+            "@cradle-study/active@1.2.0",
+            "@cradle-study/later@2.0.1",
+            "real-dependency@3.2.1",
+            "small-lib@1.0.0"
+          ],
+          "confirmed": [
+            "@cradle-study/active@1.2.0",
+            "@cradle-study/later@2.0.1",
+            "real-dependency@3.2.1",
+            "small-lib@1.0.0"
+          ],
+          "excluded": [],
+          "conflicts": [],
+          "issues": [],
+          "closed": false
+        },
+        "D+": {
+          "predicted": [
+            "@cradle-study/active@1.2.0",
+            "@cradle-study/later@2.0.1",
+            "real-dependency@3.2.1",
+            "small-lib@1.0.0"
+          ],
+          "confirmed": [
+            "@cradle-study/active@1.2.0",
+            "@cradle-study/later@2.0.1",
+            "real-dependency@3.2.1",
+            "small-lib@1.0.0"
+          ],
+          "excluded": [],
+          "conflicts": [
+            "small-lib@1.0.0"
+          ],
+          "issues": [
+            "source-version-conflict"
+          ],
+          "closed": false
+        }
+      }
+    },
+    {
+      "caseId": "development-split/webpack/full",
+      "inputSha256": "6f4ea0c852d6932436c05bb8a3f3de0bd291d5a4eaa4efd09f6f9568629079ad",
+      "results": {
+        "A": {
+          "predicted": [
+            "@cradle-study/active@1.2.0",
+            "@cradle-study/later@2.0.1",
+            "@cradle-study/unused@1.0.1",
+            "build-tool@1.0.1",
+            "real-dependency@3.2.1",
+            "reexport-only@1.0.0",
+            "runtime-external@4.0.1",
+            "small-lib@1.0.0",
+            "small-lib@2.0.0"
+          ],
+          "confirmed": [],
+          "excluded": [],
+          "conflicts": [],
+          "issues": [],
+          "closed": false
+        },
+        "B": {
+          "predicted": [
+            "@cradle-study/active@1.2.0",
+            "@cradle-study/later@2.0.1",
+            "real-dependency@3.2.1",
+            "small-lib@1.0.0",
+            "small-lib@2.0.0"
+          ],
+          "confirmed": [],
+          "excluded": [],
+          "conflicts": [],
+          "issues": [],
+          "closed": false
+        },
+        "C": {
+          "predicted": [
+            "@cradle-study/active@1.2.0",
+            "@cradle-study/later@2.0.1",
+            "real-dependency@3.2.1",
+            "small-lib@2.0.0"
+          ],
+          "confirmed": [
+            "@cradle-study/active@1.2.0",
+            "@cradle-study/later@2.0.1",
+            "real-dependency@3.2.1",
+            "small-lib@2.0.0"
+          ],
+          "excluded": [],
+          "conflicts": [],
+          "issues": [],
+          "closed": false
+        },
+        "D": {
+          "predicted": [
+            "@cradle-study/active@1.2.0",
+            "@cradle-study/later@2.0.1",
+            "real-dependency@3.2.1",
+            "small-lib@1.0.0",
+            "small-lib@2.0.0"
+          ],
+          "confirmed": [
+            "@cradle-study/active@1.2.0",
+            "@cradle-study/later@2.0.1",
+            "real-dependency@3.2.1",
+            "small-lib@2.0.0"
+          ],
+          "excluded": [],
+          "conflicts": [],
+          "issues": [],
+          "closed": false
+        },
+        "D+": {
+          "predicted": [
+            "@cradle-study/active@1.2.0",
+            "@cradle-study/later@2.0.1",
+            "real-dependency@3.2.1",
+            "small-lib@1.0.0",
+            "small-lib@2.0.0"
+          ],
+          "confirmed": [
+            "@cradle-study/active@1.2.0",
+            "@cradle-study/later@2.0.1",
+            "real-dependency@3.2.1",
+            "small-lib@2.0.0"
+          ],
+          "excluded": [],
+          "conflicts": [],
+          "issues": [],
+          "closed": false
+        },
+        "closed": {
+          "predicted": [
+            "@cradle-study/active@1.2.0",
+            "@cradle-study/later@2.0.1",
+            "real-dependency@3.2.1",
+            "small-lib@1.0.0",
+            "small-lib@2.0.0"
+          ],
+          "confirmed": [
+            "@cradle-study/active@1.2.0",
+            "@cradle-study/later@2.0.1",
+            "real-dependency@3.2.1",
+            "small-lib@2.0.0"
+          ],
+          "excluded": [],
+          "conflicts": [],
+          "issues": [
+            "open-inventory"
+          ],
+          "closed": false
+        }
+      }
+    },
+    {
+      "caseId": "development-split/webpack/readable",
+      "inputSha256": "4d567c4d3213282a87b1dd41fd5a371215847a341432439055945183eddcd684",
+      "results": {
+        "A": {
+          "predicted": [
+            "@cradle-study/active@1.2.0",
+            "@cradle-study/later@2.0.1",
+            "@cradle-study/unused@1.0.1",
+            "build-tool@1.0.1",
+            "real-dependency@3.2.1",
+            "reexport-only@1.0.0",
+            "runtime-external@4.0.1",
+            "small-lib@1.0.0",
+            "small-lib@2.0.0"
+          ],
+          "confirmed": [],
+          "excluded": [],
+          "conflicts": [],
+          "issues": [],
+          "closed": false
+        },
+        "B": {
+          "predicted": [
+            "@cradle-study/active@1.2.0",
+            "@cradle-study/later@2.0.1",
+            "real-dependency@3.2.1",
+            "small-lib@1.0.0",
+            "small-lib@2.0.0"
+          ],
+          "confirmed": [],
+          "excluded": [],
+          "conflicts": [],
+          "issues": [],
+          "closed": false
+        },
+        "C": {
+          "predicted": [
+            "@cradle-study/active@1.2.0",
+            "@cradle-study/later@2.0.1",
+            "real-dependency@3.2.1",
+            "small-lib@1.0.0",
+            "small-lib@2.0.0"
+          ],
+          "confirmed": [
+            "@cradle-study/active@1.2.0",
+            "@cradle-study/later@2.0.1",
+            "real-dependency@3.2.1",
+            "small-lib@1.0.0",
+            "small-lib@2.0.0"
+          ],
+          "excluded": [],
+          "conflicts": [],
+          "issues": [],
+          "closed": false
+        },
+        "D": {
+          "predicted": [
+            "@cradle-study/active@1.2.0",
+            "@cradle-study/later@2.0.1",
+            "real-dependency@3.2.1",
+            "small-lib@1.0.0",
+            "small-lib@2.0.0"
+          ],
+          "confirmed": [
+            "@cradle-study/active@1.2.0",
+            "@cradle-study/later@2.0.1",
+            "real-dependency@3.2.1",
+            "small-lib@1.0.0",
+            "small-lib@2.0.0"
+          ],
+          "excluded": [],
+          "conflicts": [],
+          "issues": [],
+          "closed": false
+        },
+        "D+": {
+          "predicted": [
+            "@cradle-study/active@1.2.0",
+            "@cradle-study/later@2.0.1",
+            "real-dependency@3.2.1",
+            "small-lib@1.0.0",
+            "small-lib@2.0.0"
+          ],
+          "confirmed": [
+            "@cradle-study/active@1.2.0",
+            "@cradle-study/later@2.0.1",
+            "real-dependency@3.2.1",
+            "small-lib@1.0.0",
+            "small-lib@2.0.0"
+          ],
+          "excluded": [],
+          "conflicts": [],
+          "issues": [],
+          "closed": false
+        }
+      }
+    },
+    {
+      "caseId": "development-split/webpack/no-maps",
+      "inputSha256": "8105d9e4f9be5a37b0b546e7abea01c9461c623463f8ae97eba8c5fc073ee204",
+      "results": {
+        "A": {
+          "predicted": [
+            "@cradle-study/active@1.2.0",
+            "@cradle-study/later@2.0.1",
+            "@cradle-study/unused@1.0.1",
+            "build-tool@1.0.1",
+            "real-dependency@3.2.1",
+            "reexport-only@1.0.0",
+            "runtime-external@4.0.1",
+            "small-lib@1.0.0",
+            "small-lib@2.0.0"
+          ],
+          "confirmed": [],
+          "excluded": [],
+          "conflicts": [],
+          "issues": [],
+          "closed": false
+        },
+        "B": {
+          "predicted": [
+            "@cradle-study/active@1.2.0",
+            "@cradle-study/later@2.0.1",
+            "real-dependency@3.2.1",
+            "small-lib@1.0.0",
+            "small-lib@2.0.0"
+          ],
+          "confirmed": [],
+          "excluded": [],
+          "conflicts": [],
+          "issues": [],
+          "closed": false
+        },
+        "C": {
+          "predicted": [],
+          "confirmed": [],
+          "excluded": [],
+          "conflicts": [],
+          "issues": [],
+          "closed": false
+        },
+        "D": {
+          "predicted": [
+            "@cradle-study/active@1.2.0",
+            "@cradle-study/later@2.0.1",
+            "real-dependency@3.2.1",
+            "small-lib@1.0.0",
+            "small-lib@2.0.0"
+          ],
+          "confirmed": [],
+          "excluded": [],
+          "conflicts": [],
+          "issues": [],
+          "closed": false
+        },
+        "D+": {
+          "predicted": [
+            "@cradle-study/active@1.2.0",
+            "@cradle-study/later@2.0.1",
+            "real-dependency@3.2.1",
+            "small-lib@1.0.0",
+            "small-lib@2.0.0"
+          ],
+          "confirmed": [],
+          "excluded": [],
+          "conflicts": [],
+          "issues": [],
+          "closed": false
+        },
+        "closed": {
+          "predicted": [
+            "@cradle-study/active@1.2.0",
+            "@cradle-study/later@2.0.1",
+            "real-dependency@3.2.1",
+            "small-lib@1.0.0",
+            "small-lib@2.0.0"
+          ],
+          "confirmed": [],
+          "excluded": [],
+          "conflicts": [],
+          "issues": [
+            "open-inventory"
+          ],
+          "closed": false
+        }
+      }
+    },
+    {
+      "caseId": "development-split/webpack/maps-only",
+      "inputSha256": "f8ca09967caba41f7d2a63e3c170d57885ae60911b1b15b9f53812826c72eb74",
+      "results": {
+        "A": {
+          "predicted": [
+            "@cradle-study/active@1.2.0",
+            "@cradle-study/later@2.0.1",
+            "@cradle-study/unused@1.0.1",
+            "build-tool@1.0.1",
+            "real-dependency@3.2.1",
+            "reexport-only@1.0.0",
+            "runtime-external@4.0.1",
+            "small-lib@1.0.0",
+            "small-lib@2.0.0"
+          ],
+          "confirmed": [],
+          "excluded": [],
+          "conflicts": [],
+          "issues": [],
+          "closed": false
+        },
+        "B": {
+          "predicted": [],
+          "confirmed": [],
+          "excluded": [],
+          "conflicts": [],
+          "issues": [],
+          "closed": false
+        },
+        "C": {
+          "predicted": [
+            "@cradle-study/active@1.2.0",
+            "@cradle-study/later@2.0.1",
+            "real-dependency@3.2.1",
+            "small-lib@2.0.0"
+          ],
+          "confirmed": [
+            "@cradle-study/active@1.2.0",
+            "@cradle-study/later@2.0.1",
+            "real-dependency@3.2.1",
+            "small-lib@2.0.0"
+          ],
+          "excluded": [],
+          "conflicts": [],
+          "issues": [],
+          "closed": false
+        },
+        "D": {
+          "predicted": [
+            "@cradle-study/active@1.2.0",
+            "@cradle-study/later@2.0.1",
+            "real-dependency@3.2.1",
+            "small-lib@2.0.0"
+          ],
+          "confirmed": [
+            "@cradle-study/active@1.2.0",
+            "@cradle-study/later@2.0.1",
+            "real-dependency@3.2.1",
+            "small-lib@2.0.0"
+          ],
+          "excluded": [],
+          "conflicts": [],
+          "issues": [],
+          "closed": false
+        },
+        "D+": {
+          "predicted": [
+            "@cradle-study/active@1.2.0",
+            "@cradle-study/later@2.0.1",
+            "real-dependency@3.2.1",
+            "small-lib@2.0.0"
+          ],
+          "confirmed": [
+            "@cradle-study/active@1.2.0",
+            "@cradle-study/later@2.0.1",
+            "real-dependency@3.2.1",
+            "small-lib@2.0.0"
+          ],
+          "excluded": [],
+          "conflicts": [],
+          "issues": [],
+          "closed": false
+        }
+      }
+    },
+    {
+      "caseId": "development-split/webpack/bare",
+      "inputSha256": "852a351578bc0365ae2c26eb56c8eb0a8a675bdb319ada82e337d3033f0d7170",
+      "results": {
+        "A": {
+          "predicted": [
+            "@cradle-study/active@1.2.0",
+            "@cradle-study/later@2.0.1",
+            "@cradle-study/unused@1.0.1",
+            "build-tool@1.0.1",
+            "real-dependency@3.2.1",
+            "reexport-only@1.0.0",
+            "runtime-external@4.0.1",
+            "small-lib@1.0.0",
+            "small-lib@2.0.0"
+          ],
+          "confirmed": [],
+          "excluded": [],
+          "conflicts": [],
+          "issues": [],
+          "closed": false
+        },
+        "B": {
+          "predicted": [],
+          "confirmed": [],
+          "excluded": [],
+          "conflicts": [],
+          "issues": [],
+          "closed": false
+        },
+        "C": {
+          "predicted": [],
+          "confirmed": [],
+          "excluded": [],
+          "conflicts": [],
+          "issues": [],
+          "closed": false
+        },
+        "D": {
+          "predicted": [],
+          "confirmed": [],
+          "excluded": [],
+          "conflicts": [],
+          "issues": [],
+          "closed": false
+        },
+        "D+": {
+          "predicted": [],
+          "confirmed": [],
+          "excluded": [],
+          "conflicts": [],
+          "issues": [],
+          "closed": false
+        }
+      }
+    },
+    {
+      "caseId": "development-split/webpack/partial",
+      "inputSha256": "0dc3459ea7befb48154fc29d3eb6c4c75906c0467b303eebf6443c007375587b",
+      "results": {
+        "A": {
+          "predicted": [
+            "@cradle-study/active@1.2.0",
+            "@cradle-study/later@2.0.1",
+            "@cradle-study/unused@1.0.1",
+            "build-tool@1.0.1",
+            "real-dependency@3.2.1",
+            "reexport-only@1.0.0",
+            "runtime-external@4.0.1",
+            "small-lib@1.0.0",
+            "small-lib@2.0.0"
+          ],
+          "confirmed": [],
+          "excluded": [],
+          "conflicts": [],
+          "issues": [],
+          "closed": false
+        },
+        "B": {
+          "predicted": [],
+          "confirmed": [],
+          "excluded": [],
+          "conflicts": [],
+          "issues": [],
+          "closed": false
+        },
+        "C": {
+          "predicted": [
+            "@cradle-study/later@2.0.1",
+            "small-lib@2.0.0"
+          ],
+          "confirmed": [
+            "@cradle-study/later@2.0.1",
+            "small-lib@2.0.0"
+          ],
+          "excluded": [],
+          "conflicts": [],
+          "issues": [
+            "missing-map"
+          ],
+          "closed": false
+        },
+        "D": {
+          "predicted": [
+            "@cradle-study/later@2.0.1",
+            "small-lib@2.0.0"
+          ],
+          "confirmed": [
+            "@cradle-study/later@2.0.1",
+            "small-lib@2.0.0"
+          ],
+          "excluded": [],
+          "conflicts": [],
+          "issues": [
+            "missing-map"
+          ],
+          "closed": false
+        },
+        "D+": {
+          "predicted": [
+            "@cradle-study/later@2.0.1",
+            "small-lib@2.0.0"
+          ],
+          "confirmed": [
+            "@cradle-study/later@2.0.1",
+            "small-lib@2.0.0"
+          ],
+          "excluded": [],
+          "conflicts": [],
+          "issues": [
+            "missing-map"
+          ],
+          "closed": false
+        }
+      }
+    },
+    {
+      "caseId": "development-split/webpack/conflict",
+      "inputSha256": "6059408c7c8b93cc379ad5c11ccfdddd33189fb5c5168d2b1dc5cde876932a54",
+      "results": {
+        "A": {
+          "predicted": [
+            "@cradle-study/active@1.2.0",
+            "@cradle-study/later@2.0.1",
+            "@cradle-study/unused@1.0.1",
+            "build-tool@1.0.1",
+            "real-dependency@3.2.1",
+            "reexport-only@1.0.0",
+            "runtime-external@4.0.1",
+            "small-lib@1.0.0",
+            "small-lib@2.0.0"
+          ],
+          "confirmed": [],
+          "excluded": [],
+          "conflicts": [],
+          "issues": [],
+          "closed": false
+        },
+        "B": {
+          "predicted": [
+            "@cradle-study/later@2.0.1",
+            "real-dependency@3.2.1",
+            "small-lib@1.0.0",
+            "small-lib@2.0.0"
+          ],
+          "confirmed": [],
+          "excluded": [],
+          "conflicts": [
+            "@cradle-study/active@1.2.0"
+          ],
+          "issues": [],
+          "closed": false
+        },
+        "C": {
+          "predicted": [
+            "@cradle-study/active@1.2.0",
+            "@cradle-study/later@2.0.1",
+            "real-dependency@3.2.1",
+            "small-lib@2.0.0"
+          ],
+          "confirmed": [
+            "@cradle-study/active@1.2.0",
+            "@cradle-study/later@2.0.1",
+            "real-dependency@3.2.1",
+            "small-lib@2.0.0"
+          ],
+          "excluded": [],
+          "conflicts": [],
+          "issues": [],
+          "closed": false
+        },
+        "D": {
+          "predicted": [
+            "@cradle-study/later@2.0.1",
+            "real-dependency@3.2.1",
+            "small-lib@1.0.0",
+            "small-lib@2.0.0"
+          ],
+          "confirmed": [
+            "@cradle-study/later@2.0.1",
+            "real-dependency@3.2.1",
+            "small-lib@2.0.0"
+          ],
+          "excluded": [],
+          "conflicts": [
+            "@cradle-study/active@1.2.0"
+          ],
+          "issues": [],
+          "closed": false
+        },
+        "D+": {
+          "predicted": [
+            "@cradle-study/later@2.0.1",
+            "real-dependency@3.2.1",
+            "small-lib@1.0.0",
+            "small-lib@2.0.0"
+          ],
+          "confirmed": [
+            "@cradle-study/later@2.0.1",
+            "real-dependency@3.2.1",
+            "small-lib@2.0.0"
+          ],
+          "excluded": [],
+          "conflicts": [
+            "@cradle-study/active@1.2.0"
+          ],
+          "issues": [],
+          "closed": false
+        }
+      }
+    },
+    {
+      "caseId": "development-split/webpack/ambiguous",
+      "inputSha256": "47b13bd5402e7c39e04eb97bb8c05bfbebb9492f6d765f043bd3500953416d4d",
+      "edits": 1,
+      "results": {
+        "A": {
+          "predicted": [
+            "@cradle-study/active@1.2.0",
+            "@cradle-study/later@2.0.1",
+            "@cradle-study/unused@1.0.1",
+            "build-tool@1.0.1",
+            "real-dependency@3.2.1",
+            "reexport-only@1.0.0",
+            "runtime-external@4.0.1",
+            "small-lib@1.0.0",
+            "small-lib@2.0.0"
+          ],
+          "confirmed": [],
+          "excluded": [],
+          "conflicts": [],
+          "issues": [],
+          "closed": false
+        },
+        "B": {
+          "predicted": [
+            "@cradle-study/active@1.2.0",
+            "@cradle-study/later@2.0.1",
+            "real-dependency@3.2.1",
+            "small-lib@1.0.0",
+            "small-lib@2.0.0"
+          ],
+          "confirmed": [],
+          "excluded": [],
+          "conflicts": [],
+          "issues": [],
+          "closed": false
+        },
+        "C": {
+          "predicted": [
+            "@cradle-study/active@1.2.0",
+            "@cradle-study/later@2.0.1",
+            "real-dependency@3.2.1"
+          ],
+          "confirmed": [
+            "@cradle-study/active@1.2.0",
+            "@cradle-study/later@2.0.1",
+            "real-dependency@3.2.1"
+          ],
+          "excluded": [],
+          "conflicts": [],
+          "issues": [
+            "ambiguous-installation"
+          ],
+          "closed": false
+        },
+        "D": {
+          "predicted": [
+            "@cradle-study/active@1.2.0",
+            "@cradle-study/later@2.0.1",
+            "real-dependency@3.2.1",
+            "small-lib@1.0.0",
+            "small-lib@2.0.0"
+          ],
+          "confirmed": [
+            "@cradle-study/active@1.2.0",
+            "@cradle-study/later@2.0.1",
+            "real-dependency@3.2.1",
+            "small-lib@2.0.0"
+          ],
+          "excluded": [],
+          "conflicts": [],
+          "issues": [],
+          "closed": false
+        },
+        "D+": {
+          "predicted": [
+            "@cradle-study/active@1.2.0",
+            "@cradle-study/later@2.0.1",
+            "real-dependency@3.2.1",
+            "small-lib@1.0.0",
+            "small-lib@2.0.0"
+          ],
+          "confirmed": [
+            "@cradle-study/active@1.2.0",
+            "@cradle-study/later@2.0.1",
+            "real-dependency@3.2.1",
+            "small-lib@2.0.0"
+          ],
+          "excluded": [],
+          "conflicts": [],
+          "issues": [],
+          "closed": false
+        }
+      }
+    },
+    {
+      "caseId": "development-split/webpack/ambiguous-maps",
+      "inputSha256": "f74b4c765088bf3558b82b31ee2938228df9f89a7147120e4fec40293f2d0f1d",
+      "edits": 1,
+      "results": {
+        "A": {
+          "predicted": [
+            "@cradle-study/active@1.2.0",
+            "@cradle-study/later@2.0.1",
+            "@cradle-study/unused@1.0.1",
+            "build-tool@1.0.1",
+            "real-dependency@3.2.1",
+            "reexport-only@1.0.0",
+            "runtime-external@4.0.1",
+            "small-lib@1.0.0",
+            "small-lib@2.0.0"
+          ],
+          "confirmed": [],
+          "excluded": [],
+          "conflicts": [],
+          "issues": [],
+          "closed": false
+        },
+        "B": {
+          "predicted": [],
+          "confirmed": [],
+          "excluded": [],
+          "conflicts": [],
+          "issues": [],
+          "closed": false
+        },
+        "C": {
+          "predicted": [
+            "@cradle-study/active@1.2.0",
+            "@cradle-study/later@2.0.1",
+            "real-dependency@3.2.1"
+          ],
+          "confirmed": [
+            "@cradle-study/active@1.2.0",
+            "@cradle-study/later@2.0.1",
+            "real-dependency@3.2.1"
+          ],
+          "excluded": [],
+          "conflicts": [],
+          "issues": [
+            "ambiguous-installation"
+          ],
+          "closed": false
+        },
+        "D": {
+          "predicted": [
+            "@cradle-study/active@1.2.0",
+            "@cradle-study/later@2.0.1",
+            "real-dependency@3.2.1"
+          ],
+          "confirmed": [
+            "@cradle-study/active@1.2.0",
+            "@cradle-study/later@2.0.1",
+            "real-dependency@3.2.1"
+          ],
+          "excluded": [],
+          "conflicts": [],
+          "issues": [
+            "ambiguous-installation"
+          ],
+          "closed": false
+        },
+        "D+": {
+          "predicted": [
+            "@cradle-study/active@1.2.0",
+            "@cradle-study/later@2.0.1",
+            "real-dependency@3.2.1",
+            "small-lib@2.0.0"
+          ],
+          "confirmed": [
+            "@cradle-study/active@1.2.0",
+            "@cradle-study/later@2.0.1",
+            "real-dependency@3.2.1",
+            "small-lib@2.0.0"
+          ],
+          "excluded": [],
+          "conflicts": [],
+          "issues": [],
+          "closed": false
+        }
+      }
+    },
+    {
+      "caseId": "development-split/webpack/flattened",
+      "inputSha256": "c96b777f7156aba37d74cfbb97184147d2927abbac608e5c3884330aa362bdb5",
+      "edits": 1,
+      "results": {
+        "A": {
+          "predicted": [
+            "@cradle-study/active@1.2.0",
+            "@cradle-study/later@2.0.1",
+            "@cradle-study/unused@1.0.1",
+            "build-tool@1.0.1",
+            "real-dependency@3.2.1",
+            "reexport-only@1.0.0",
+            "runtime-external@4.0.1",
+            "small-lib@1.0.0",
+            "small-lib@2.0.0"
+          ],
+          "confirmed": [],
+          "excluded": [],
+          "conflicts": [],
+          "issues": [],
+          "closed": false
+        },
+        "B": {
+          "predicted": [
+            "@cradle-study/active@1.2.0",
+            "@cradle-study/later@2.0.1",
+            "real-dependency@3.2.1",
+            "small-lib@1.0.0",
+            "small-lib@2.0.0"
+          ],
+          "confirmed": [],
+          "excluded": [],
+          "conflicts": [],
+          "issues": [],
+          "closed": false
+        },
+        "C": {
+          "predicted": [
+            "@cradle-study/active@1.2.0",
+            "@cradle-study/later@2.0.1",
+            "real-dependency@3.2.1",
+            "small-lib@1.0.0"
+          ],
+          "confirmed": [
+            "@cradle-study/active@1.2.0",
+            "@cradle-study/later@2.0.1",
+            "real-dependency@3.2.1",
+            "small-lib@1.0.0"
+          ],
+          "excluded": [],
+          "conflicts": [],
+          "issues": [],
+          "closed": false
+        },
+        "D": {
+          "predicted": [
+            "@cradle-study/active@1.2.0",
+            "@cradle-study/later@2.0.1",
+            "real-dependency@3.2.1",
+            "small-lib@1.0.0",
+            "small-lib@2.0.0"
+          ],
+          "confirmed": [
+            "@cradle-study/active@1.2.0",
+            "@cradle-study/later@2.0.1",
+            "real-dependency@3.2.1",
+            "small-lib@1.0.0"
+          ],
+          "excluded": [],
+          "conflicts": [],
+          "issues": [],
+          "closed": false
+        },
+        "D+": {
+          "predicted": [
+            "@cradle-study/active@1.2.0",
+            "@cradle-study/later@2.0.1",
+            "real-dependency@3.2.1",
+            "small-lib@1.0.0",
+            "small-lib@2.0.0"
+          ],
+          "confirmed": [
+            "@cradle-study/active@1.2.0",
+            "@cradle-study/later@2.0.1",
+            "real-dependency@3.2.1"
+          ],
+          "excluded": [],
+          "conflicts": [
+            "small-lib@1.0.0"
+          ],
+          "issues": [
+            "source-version-conflict"
+          ],
+          "closed": false
+        }
+      }
+    },
+    {
+      "caseId": "development-split/webpack/flattened-maps",
+      "inputSha256": "3f34a093991d89b25484534629a46055c0cda58dd13a51f6460b21f4b7313df3",
+      "edits": 1,
+      "results": {
+        "A": {
+          "predicted": [
+            "@cradle-study/active@1.2.0",
+            "@cradle-study/later@2.0.1",
+            "@cradle-study/unused@1.0.1",
+            "build-tool@1.0.1",
+            "real-dependency@3.2.1",
+            "reexport-only@1.0.0",
+            "runtime-external@4.0.1",
+            "small-lib@1.0.0",
+            "small-lib@2.0.0"
+          ],
+          "confirmed": [],
+          "excluded": [],
+          "conflicts": [],
+          "issues": [],
+          "closed": false
+        },
+        "B": {
+          "predicted": [],
+          "confirmed": [],
+          "excluded": [],
+          "conflicts": [],
+          "issues": [],
+          "closed": false
+        },
+        "C": {
+          "predicted": [
+            "@cradle-study/active@1.2.0",
+            "@cradle-study/later@2.0.1",
+            "real-dependency@3.2.1",
+            "small-lib@1.0.0"
+          ],
+          "confirmed": [
+            "@cradle-study/active@1.2.0",
+            "@cradle-study/later@2.0.1",
+            "real-dependency@3.2.1",
+            "small-lib@1.0.0"
+          ],
+          "excluded": [],
+          "conflicts": [],
+          "issues": [],
+          "closed": false
+        },
+        "D": {
+          "predicted": [
+            "@cradle-study/active@1.2.0",
+            "@cradle-study/later@2.0.1",
+            "real-dependency@3.2.1",
+            "small-lib@1.0.0"
+          ],
+          "confirmed": [
+            "@cradle-study/active@1.2.0",
+            "@cradle-study/later@2.0.1",
+            "real-dependency@3.2.1",
+            "small-lib@1.0.0"
+          ],
+          "excluded": [],
+          "conflicts": [],
+          "issues": [],
+          "closed": false
+        },
+        "D+": {
+          "predicted": [
+            "@cradle-study/active@1.2.0",
+            "@cradle-study/later@2.0.1",
+            "real-dependency@3.2.1"
+          ],
+          "confirmed": [
+            "@cradle-study/active@1.2.0",
+            "@cradle-study/later@2.0.1",
+            "real-dependency@3.2.1"
+          ],
+          "excluded": [],
+          "conflicts": [
+            "small-lib@1.0.0"
+          ],
+          "issues": [
+            "source-version-conflict"
+          ],
+          "closed": false
+        }
+      }
+    }
+  ],
+  "finished": "2026-12-27T11:11:39.249Z",
+  "samplesSha256": "9b5a03b130b762be89ceca702253fa305482aaf2092adaf6d062c8e1c6f899bf",
+  "summaries": {
+    "A": {
+      "cases": 44,
+      "candidates": 396,
+      "tp": 220,
+      "fp": 176,
+      "fn": 0,
+      "open": 0,
+      "deliveryUnknown": 396,
+      "versionErrors": 0,
+      "confirmed": 0,
+      "wrongConfirmed": 0,
+      "excluded": 0,
+      "wrongExcluded": 0,
+      "conflicts": 0,
+      "precision": 0.5555555555555556,
+      "recall": 1,
+      "f1": 0.7142857142857143,
+      "openRate": 0,
+      "deliveryUnknownRate": 1,
+      "samples": 132,
+      "msMedian": 4.6914,
+      "msP95": 5.352125,
+      "rssMiBMedian": 72.890625,
+      "rssMiBMax": 73.765625
+    },
+    "B": {
+      "cases": 44,
+      "candidates": 396,
+      "tp": 93,
+      "fp": 0,
+      "fn": 127,
+      "open": 303,
+      "deliveryUnknown": 396,
+      "versionErrors": 0,
+      "confirmed": 0,
+      "wrongConfirmed": 0,
+      "excluded": 0,
+      "wrongExcluded": 0,
+      "conflicts": 3,
+      "precision": 1,
+      "recall": 0.42272727272727273,
+      "f1": 0.5942492012779552,
+      "openRate": 0.7651515151515151,
+      "deliveryUnknownRate": 1,
+      "samples": 132,
+      "msMedian": 5.59715,
+      "msP95": 6.6006149999999995,
+      "rssMiBMedian": 73.046875,
+      "rssMiBMax": 73.921875
+    },
+    "C": {
+      "cases": 44,
+      "candidates": 396,
+      "tp": 127,
+      "fp": 0,
+      "fn": 93,
+      "open": 269,
+      "deliveryUnknown": 269,
+      "versionErrors": 0,
+      "confirmed": 127,
+      "wrongConfirmed": 0,
+      "excluded": 0,
+      "wrongExcluded": 0,
+      "conflicts": 0,
+      "precision": 1,
+      "recall": 0.5772727272727273,
+      "f1": 0.7319884726224783,
+      "openRate": 0.6792929292929293,
+      "deliveryUnknownRate": 0.6792929292929293,
+      "samples": 132,
+      "msMedian": 6.0763,
+      "msP95": 7.037679999999998,
+      "rssMiBMedian": 73.09375,
+      "rssMiBMax": 74.0625
+    },
+    "D": {
+      "cases": 44,
+      "candidates": 396,
+      "tp": 153,
+      "fp": 0,
+      "fn": 67,
+      "open": 243,
+      "deliveryUnknown": 270,
+      "versionErrors": 0,
+      "confirmed": 126,
+      "wrongConfirmed": 0,
+      "excluded": 0,
+      "wrongExcluded": 0,
+      "conflicts": 4,
+      "precision": 1,
+      "recall": 0.6954545454545454,
+      "f1": 0.8203753351206434,
+      "openRate": 0.6136363636363636,
+      "deliveryUnknownRate": 0.6818181818181818,
+      "samples": 132,
+      "msMedian": 6.4803999999999995,
+      "msP95": 7.661884999999999,
+      "rssMiBMedian": 73.2265625,
+      "rssMiBMax": 74.265625
+    },
+    "D+": {
+      "cases": 44,
+      "candidates": 396,
+      "tp": 155,
+      "fp": 0,
+      "fn": 65,
+      "open": 241,
+      "deliveryUnknown": 269,
+      "versionErrors": 0,
+      "confirmed": 127,
+      "wrongConfirmed": 0,
+      "excluded": 0,
+      "wrongExcluded": 0,
+      "conflicts": 10,
+      "precision": 1,
+      "recall": 0.7045454545454546,
+      "f1": 0.8266666666666667,
+      "openRate": 0.6085858585858586,
+      "deliveryUnknownRate": 0.6792929292929293,
+      "samples": 132,
+      "msMedian": 7.27165,
+      "msP95": 8.485145,
+      "rssMiBMedian": 73.578125,
+      "rssMiBMax": 74.453125
+    },
+    "closed": {
+      "cases": 8,
+      "candidates": 72,
+      "tp": 32,
+      "fp": 0,
+      "fn": 8,
+      "open": 34,
+      "deliveryUnknown": 50,
+      "versionErrors": 0,
+      "confirmed": 16,
+      "wrongConfirmed": 0,
+      "excluded": 6,
+      "wrongExcluded": 0,
+      "conflicts": 0,
+      "precision": 1,
+      "recall": 0.8,
+      "f1": 0.8888888888888888,
+      "openRate": 0.4722222222222222,
+      "deliveryUnknownRate": 0.6944444444444444,
+      "samples": 24,
+      "msMedian": 6.5468,
+      "msP95": 7.124645,
+      "rssMiBMedian": 73.2265625,
+      "rssMiBMax": 74.046875
+    }
+  }
+}

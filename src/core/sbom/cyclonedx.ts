@@ -9,9 +9,12 @@ import type {
   ResolvedComponent,
 } from '../../types/index.js'
 import { TOOL_NAME, TOOL_VERSION } from '../../version.generated.js'
+import { serializeInventory } from '../build/document.js'
+import { type BuildProvenance, componentProvenance, evidenceIndex } from '../build/provenance.js'
 import { toCycloneDx } from './license.js'
 
 export interface BuildBomOptions {
+  build?: BuildProvenance
   specVersion: CycloneDxSpecVersion
   /** ISO 8601. Injectable so tests produce byte-identical documents. */
   timestamp: string
@@ -34,8 +37,22 @@ export interface BuildBomOptions {
  * of a text file. And `metadata.tools` uses the object form; the array form has
  * been deprecated since CycloneDX 1.5 (SPEC.md §5b).
  */
-export function buildBom(graph: DependencyGraph, options: BuildBomOptions): CdxBom {
-  const components = graph.components.map(toComponent)
+export function buildBom(source: DependencyGraph, options: BuildBomOptions): CdxBom {
+  const { graph, entries } = evidenceIndex(source, options.build)
+  const components = graph.components.map((item) => {
+    const component = toComponent(item)
+    const row = entries.get(item.bomRef)
+    if (row) {
+      const info = componentProvenance(row)
+      component.properties?.push(
+        { name: 'cradle:build:state', value: info.state },
+        { name: 'cradle:build:provenance', value: JSON.stringify(info) },
+      )
+      if (info.locations.length)
+        component.evidence = { occurrences: info.locations.map((location) => ({ location })) }
+    }
+    return component
+  })
 
   // Only refs that actually exist as components may appear in the graph.
   const knownRefs = new Set<string>([graph.root.bomRef, ...components.map((c) => c['bom-ref'])])
@@ -87,6 +104,14 @@ export function buildBom(graph: DependencyGraph, options: BuildBomOptions): CdxB
       component: rootComponent,
       properties: [
         { name: 'cradle:packageManager', value: graph.packageManager },
+        ...(options.build
+          ? [
+              {
+                name: 'cradle:build:inventory',
+                value: serializeInventory(options.build),
+              },
+            ]
+          : []),
         { name: 'cradle:scope', value: graph.includeDev ? 'all' : 'production' },
       ],
     },

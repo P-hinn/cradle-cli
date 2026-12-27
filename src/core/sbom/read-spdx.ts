@@ -58,7 +58,7 @@ export function fromSpdx(doc: RecordValue, path: string): CdxDocument {
       })),
     }
     if (typeof pkg.comment === 'string' && pkg.comment.startsWith('cradle:flags=')) {
-      const flags = pkg.comment.slice('cradle:flags='.length).split(',')
+      const flags = pkg.comment.slice('cradle:flags='.length).split('\n')[0]?.split(',') ?? []
       component.properties = [
         { name: 'cradle:relationship', value: flags.includes('direct') ? 'direct' : 'transitive' },
         { name: 'cradle:dev', value: String(flags.includes('dev')) },

@@ -1,0 +1,151 @@
+{
+  "inputs": {
+    "node_modules/small-lib/index.js": {
+      "bytes": 53,
+      "imports": [],
+      "format": "esm"
+    },
+    "node_modules/@cradle-study/active/index.js": {
+      "bytes": 105,
+      "imports": [
+        {
+          "path": "node_modules/small-lib/index.js",
+          "kind": "import-statement",
+          "original": "small-lib"
+        }
+      ],
+      "format": "esm"
+    },
+    "node_modules/reexport-only/index.js": {
+      "bytes": 44,
+      "imports": [
+        {
+          "path": "node_modules/@cradle-study/active/index.js",
+          "kind": "import-statement",
+          "original": "@cradle-study/active"
+        }
+      ],
+      "format": "esm"
+    },
+    "node_modules/local-alias/index.js": {
+      "bytes": 53,
+      "imports": [],
+      "format": "esm"
+    },
+    "node_modules/@cradle-study/unused/index.js": {
+      "bytes": 53,
+      "imports": [],
+      "format": "esm"
+    },
+    "node_modules/@cradle-study/later/node_modules/small-lib/index.js": {
+      "bytes": 53,
+      "imports": [],
+      "format": "esm"
+    },
+    "node_modules/@cradle-study/later/index.js": {
+      "bytes": 105,
+      "imports": [
+        {
+          "path": "node_modules/@cradle-study/later/node_modules/small-lib/index.js",
+          "kind": "import-statement",
+          "original": "small-lib"
+        }
+      ],
+      "format": "esm"
+    },
+    "main.js": {
+      "bytes": 278,
+      "imports": [
+        {
+          "path": "node_modules/reexport-only/index.js",
+          "kind": "import-statement",
+          "original": "reexport-only"
+        },
+        {
+          "path": "node_modules/local-alias/index.js",
+          "kind": "import-statement",
+          "original": "local-alias"
+        },
+        {
+          "path": "node_modules/@cradle-study/unused/index.js",
+          "kind": "import-statement",
+          "original": "@cradle-study/unused"
+        },
+        {
+          "path": "runtime-external",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "node_modules/@cradle-study/later/index.js",
+          "kind": "dynamic-import",
+          "original": "@cradle-study/later"
+        }
+      ],
+      "format": "esm"
+    }
+  },
+  "outputs": {
+    "output/main.js.map": {
+      "imports": [],
+      "exports": [],
+      "inputs": {},
+      "bytes": 978
+    },
+    "output/main.js": {
+      "imports": [
+        {
+          "path": "runtime-external",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "output/later-RCXCD6VY.js",
+          "kind": "dynamic-import"
+        }
+      ],
+      "exports": [],
+      "entryPoint": "main.js",
+      "inputs": {
+        "node_modules/small-lib/index.js": {
+          "bytesInOutput": 37
+        },
+        "node_modules/@cradle-study/active/index.js": {
+          "bytesInOutput": 41
+        },
+        "node_modules/reexport-only/index.js": {
+          "bytesInOutput": 0
+        },
+        "node_modules/local-alias/index.js": {
+          "bytesInOutput": 37
+        },
+        "main.js": {
+          "bytesInOutput": 122
+        }
+      },
+      "bytes": 271
+    },
+    "output/later-RCXCD6VY.js.map": {
+      "imports": [],
+      "exports": [],
+      "inputs": {},
+      "bytes": 452
+    },
+    "output/later-RCXCD6VY.js": {
+      "imports": [],
+      "exports": [
+        "marker"
+      ],
+      "entryPoint": "node_modules/@cradle-study/later/index.js",
+      "inputs": {
+        "node_modules/@cradle-study/later/node_modules/small-lib/index.js": {
+          "bytesInOutput": 37
+        },
+        "node_modules/@cradle-study/later/index.js": {
+          "bytesInOutput": 41
+        }
+      },
+      "bytes": 142
+    }
+  }
+}

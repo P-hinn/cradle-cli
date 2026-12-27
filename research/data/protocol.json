@@ -1,0 +1,15 @@
+{
+  "recorded": "2026-12-27T11:10:54.790Z",
+  "engine": "166d28b1d3f34eea5b3e3075d265793b94f61f2624f9a175141efa9fbb37e8bc",
+  "protocol": "393cec83f21391c168e17b2dbeabbe270d558d942872dad0f3da628c1c0da58d",
+  "development": "5fe47d96622201c722853e29711e033368c90216fc718e637879bc00c19f17f4",
+  "validation": "10facaf47f4bf6788b6b2b670d4ecee198ca6ac02cb4c0a43769fe86ea3be9fd",
+  "methods": [
+    "A",
+    "B",
+    "C",
+    "D",
+    "D+"
+  ],
+  "repetitions": 3
+}

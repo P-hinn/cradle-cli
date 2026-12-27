@@ -1,0 +1,218 @@
+{
+  "compared": "2026-12-27T11:57:20.639Z",
+  "splits": {
+    "development": {
+      "started": "2026-12-27T11:35:37.488Z",
+      "finished": "2026-12-27T11:36:34.147Z",
+      "platform": {
+        "node": "v24.24.0",
+        "platform": "darwin",
+        "release": "27.0.0",
+        "arch": "arm64",
+        "cpu": "Apple M4 Pro"
+      },
+      "dataset": "5fe47d96622201c722853e29711e033368c90216fc718e637879bc00c19f17f4",
+      "engine": "166d28b1d3f34eea5b3e3075d265793b94f61f2624f9a175141efa9fbb37e8bc",
+      "repetitions": 3,
+      "initialProtocol": "393cec83f21391c168e17b2dbeabbe270d558d942872dad0f3da628c1c0da58d",
+      "repeatedProtocol": "f63dd6a48674d6378ee0612d9e623642b54d8f5efdd3ca68dc96d78afd67ab4f",
+      "initialSamplesSha256": "9b5a03b130b762be89ceca702253fa305482aaf2092adaf6d062c8e1c6f899bf",
+      "repeatedSamplesSha256": "9d5cc373e5216eb21047d90b6787e73448be6cc05855ed08e0e29a28676c16fe",
+      "cases": 44,
+      "equalInputs": 44,
+      "groups": 228,
+      "identicalDecisions": 228,
+      "stableWithinRepeat": 228,
+      "identicalAnalysisHashes": 228,
+      "byMethod": {
+        "A": {
+          "groups": 44,
+          "identicalDecisions": 44,
+          "stableWithinRepeat": 44,
+          "identicalAnalysisHashes": 44
+        },
+        "B": {
+          "groups": 44,
+          "identicalDecisions": 44,
+          "stableWithinRepeat": 44,
+          "identicalAnalysisHashes": 44
+        },
+        "C": {
+          "groups": 44,
+          "identicalDecisions": 44,
+          "stableWithinRepeat": 44,
+          "identicalAnalysisHashes": 44
+        },
+        "D": {
+          "groups": 44,
+          "identicalDecisions": 44,
+          "stableWithinRepeat": 44,
+          "identicalAnalysisHashes": 44
+        },
+        "D+": {
+          "groups": 44,
+          "identicalDecisions": 44,
+          "stableWithinRepeat": 44,
+          "identicalAnalysisHashes": 44
+        },
+        "closed": {
+          "groups": 8,
+          "identicalDecisions": 8,
+          "stableWithinRepeat": 8,
+          "identicalAnalysisHashes": 8
+        }
+      },
+      "changedInputs": {},
+      "changedAnalyses": {},
+      "differences": [],
+      "disagreements": []
+    },
+    "validation": {
+      "started": "2026-12-27T11:36:34.227Z",
+      "finished": "2026-12-27T11:38:18.541Z",
+      "platform": {
+        "node": "v24.24.0",
+        "platform": "darwin",
+        "release": "27.0.0",
+        "arch": "arm64",
+        "cpu": "Apple M4 Pro"
+      },
+      "dataset": "10facaf47f4bf6788b6b2b670d4ecee198ca6ac02cb4c0a43769fe86ea3be9fd",
+      "engine": "166d28b1d3f34eea5b3e3075d265793b94f61f2624f9a175141efa9fbb37e8bc",
+      "repetitions": 3,
+      "initialProtocol": "393cec83f21391c168e17b2dbeabbe270d558d942872dad0f3da628c1c0da58d",
+      "repeatedProtocol": "f63dd6a48674d6378ee0612d9e623642b54d8f5efdd3ca68dc96d78afd67ab4f",
+      "initialSamplesSha256": "122e905e4a998b853a0aad90cb1302bf155a6305d6f24e9cfe50bf11f23993af",
+      "repeatedSamplesSha256": "b34baac146b8d26eb64d965a92c9f84c8c5da822a20341fa23a3358bdbc50e3e",
+      "cases": 100,
+      "equalInputs": 93,
+      "groups": 524,
+      "identicalDecisions": 524,
+      "stableWithinRepeat": 524,
+      "identicalAnalysisHashes": 500,
+      "byMethod": {
+        "A": {
+          "groups": 100,
+          "identicalDecisions": 100,
+          "stableWithinRepeat": 100,
+          "identicalAnalysisHashes": 100
+        },
+        "B": {
+          "groups": 100,
+          "identicalDecisions": 100,
+          "stableWithinRepeat": 100,
+          "identicalAnalysisHashes": 93
+        },
+        "C": {
+          "groups": 100,
+          "identicalDecisions": 100,
+          "stableWithinRepeat": 100,
+          "identicalAnalysisHashes": 100
+        },
+        "D": {
+          "groups": 100,
+          "identicalDecisions": 100,
+          "stableWithinRepeat": 100,
+          "identicalAnalysisHashes": 93
+        },
+        "D+": {
+          "groups": 100,
+          "identicalDecisions": 100,
+          "stableWithinRepeat": 100,
+          "identicalAnalysisHashes": 93
+        },
+        "closed": {
+          "groups": 24,
+          "identicalDecisions": 24,
+          "stableWithinRepeat": 24,
+          "identicalAnalysisHashes": 21
+        }
+      },
+      "changedInputs": {
+        "validation-workspaces/webpack/full": "7b5f3a812f458f2f37da922d6f8ccc97f50268ab401165889c1221d291846808",
+        "validation-workspaces/webpack/conflict": "72f0c64df40a8eb59e0028069f842410123eef7aee99ba36a1120fa4ac38a974",
+        "validation-interop/rollup/full": "f5a003ca2b98652c11ead61b24813f3d7f62ab852637351a189043cc9d2528eb",
+        "validation-interop/rollup/readable": "84dfa84a857d6339f398dcb92d2d2b89859a55757b9f4d6028280b03734f2a16",
+        "validation-interop/rollup/no-maps": "926d57071bba2d5c27f740598dec6d298b3a6d566ebd3654203c8ba7456b9d0f",
+        "validation-interop/rollup/partial": "74bce6c0f5f0d6516a29b281e36217a0b68383faa581a81e31b9d2425d5a5a4c",
+        "validation-interop/rollup/conflict": "17916a7e6a21b557eabcfd725e31d94b4969eb36096c5a73551984d6380bfbff"
+      },
+      "changedAnalyses": {
+        "validation-workspaces/webpack/full:B": [
+          "1283d57b41de534810bf1a832ff328305d2d54218ea78613fb8c506164ed58cd"
+        ],
+        "validation-workspaces/webpack/full:D": [
+          "8079d88fedc67ccf6808f8114b68e8b75e3c99b3a22a260c918978cdb53a1ff8"
+        ],
+        "validation-workspaces/webpack/full:D+": [
+          "cda254944e21542a50e6c15be603d7502fb4d039ffbbe1db8488929f7822f6c8"
+        ],
+        "validation-workspaces/webpack/full:closed": [
+          "d38a6245b6546ae995eb4da406116c5e8ed0ba60cda4605ced3e80e0a3b3c012"
+        ],
+        "validation-workspaces/webpack/conflict:B": [
+          "e31448ad5eabe0f3a18f117ae6c1aff9e5bd5d07c53f1b46989e767b79d05796"
+        ],
+        "validation-workspaces/webpack/conflict:D": [
+          "59558c2336a77ef042a8e53bf738664bf65899704df51249932d90eeb798f517"
+        ],
+        "validation-workspaces/webpack/conflict:D+": [
+          "4167842c69ce7156a343a4d8e2587b4d6cab9b405f7d11d56c3378adede5f033"
+        ],
+        "validation-interop/rollup/full:B": [
+          "748553f759d517c698e23ea23645a4cca55b37fe2608a1ba219104843e23ff1e"
+        ],
+        "validation-interop/rollup/full:D": [
+          "a9d0d212f2ae838f3bc8e2d8d6eac0064d2ff20083f5169cb89c5ab9ab5b7946"
+        ],
+        "validation-interop/rollup/full:D+": [
+          "2ba3d00487dff342871ae8299ae777410743c4f6b188adba1bf1cebc59036d27"
+        ],
+        "validation-interop/rollup/full:closed": [
+          "07dcb2748803946a5036dc48f6e771407ce847503108d020ee412a3c73e75767"
+        ],
+        "validation-interop/rollup/readable:B": [
+          "2632fbf2e84ec57bb7535bb364772038aff8313bbdb7e6171df16176fc522b72"
+        ],
+        "validation-interop/rollup/readable:D": [
+          "999db8d5c03990bda8e435c6207a3d713cb0221a6d4d4d57ad543564f1365ab2"
+        ],
+        "validation-interop/rollup/readable:D+": [
+          "0ef8d82db4e0571f192d3a04d992d8483243612c74d019d9154bf9328324afdf"
+        ],
+        "validation-interop/rollup/no-maps:B": [
+          "f2e275b38b4e452f2268d3d7c544d9aa5fcdb6bdbaa111f3998404b5b06e7e16"
+        ],
+        "validation-interop/rollup/no-maps:D": [
+          "1cb337018fde2184fb51215a22ba93b11c381d79798552a9f7e7f40fb2d4e63c"
+        ],
+        "validation-interop/rollup/no-maps:D+": [
+          "1cb337018fde2184fb51215a22ba93b11c381d79798552a9f7e7f40fb2d4e63c"
+        ],
+        "validation-interop/rollup/no-maps:closed": [
+          "be03a0eb1bbaae747203947c33230270ff99eb3a2db235f7cc0b4aae1f2eedb9"
+        ],
+        "validation-interop/rollup/partial:B": [
+          "6b234c1361acb725c53bd9125778a89fc6f56491a168a968602454943ece3958"
+        ],
+        "validation-interop/rollup/partial:D": [
+          "3ff9d79e04e716d8f096586b8bedbcee0d7f98f1bd74823b97ec198dee94bd45"
+        ],
+        "validation-interop/rollup/partial:D+": [
+          "dd4797c7b80e9f5c3f7a3af606b5df941af301948f2212fc1a1bb8796774712e"
+        ],
+        "validation-interop/rollup/conflict:B": [
+          "b0115ce21e6f87dc5b4fedbb596796415eafb192647669a51c1fd784b29d30c6"
+        ],
+        "validation-interop/rollup/conflict:D": [
+          "128e74f625ac0ae69e9c9963602c7190da2838fb26d2d69e76343423aaa94aef"
+        ],
+        "validation-interop/rollup/conflict:D+": [
+          "3cd47c7e7b9bc460fdd22d1bf475f71b1b9704f6c6305731167c96521e434155"
+        ]
+      },
+      "differences": [],
+      "disagreements": []
+    }
+  }
+}

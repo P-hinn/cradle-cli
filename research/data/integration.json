@@ -1,0 +1,468 @@
+{
+  "started": "2026-12-27T11:55:20.176Z",
+  "finished": "2026-12-27T11:55:43.141Z",
+  "node": "v26.15.1",
+  "engine": "166d28b1d3f34eea5b3e3075d265793b94f61f2624f9a175141efa9fbb37e8bc",
+  "protocol": "f63dd6a48674d6378ee0612d9e623642b54d8f5efdd3ca68dc96d78afd67ab4f",
+  "script": "cb1e7ad45db128fee9c0ea89a16d0ee64d07368cb6e12799f76887cf840d1a0b",
+  "cases": [
+    {
+      "id": "development-split/vite/full",
+      "confirmed": [
+        "@cradle-study/active@1.2.0",
+        "@cradle-study/later@2.0.1"
+      ],
+      "documents": "4a5ed38782bcb1e27ee0de6b6c8033ad4c43fddcc1266fc7e51ef13a3d634dcf",
+      "schemaChecks": 8
+    },
+    {
+      "id": "development-split/vite/readable",
+      "confirmed": [
+        "@cradle-study/active@1.2.0",
+        "@cradle-study/later@2.0.1",
+        "real-dependency@3.2.1"
+      ],
+      "documents": "8ab7de10274c2453503f0bcc326c78ac09dd53e8f351955db4985c15e56d37eb",
+      "schemaChecks": 8
+    },
+    {
+      "id": "development-split/vite/no-maps",
+      "confirmed": [],
+      "documents": "0cbe9d55ba7039a7a78174501668194fb7d20c8fca1b6606043c8ad16e5c21c6",
+      "schemaChecks": 8
+    },
+    {
+      "id": "development-split/esbuild/full",
+      "confirmed": [
+        "@cradle-study/active@1.2.0",
+        "@cradle-study/later@2.0.1",
+        "real-dependency@3.2.1",
+        "small-lib@1.0.0",
+        "small-lib@2.0.0"
+      ],
+      "documents": "4da235ca8197c59ffd2ee89d93883d7e40bd80bfc2a6076f246976b57470f621",
+      "schemaChecks": 8
+    },
+    {
+      "id": "development-split/esbuild/readable",
+      "confirmed": [
+        "@cradle-study/active@1.2.0",
+        "@cradle-study/later@2.0.1",
+        "real-dependency@3.2.1",
+        "small-lib@1.0.0",
+        "small-lib@2.0.0"
+      ],
+      "documents": "7fa775f2ecda21d3676461114fc0f24e49b0c1c2b9e035412269d235d4b5788d",
+      "schemaChecks": 8
+    },
+    {
+      "id": "development-split/esbuild/no-maps",
+      "confirmed": [],
+      "documents": "59256e981084c79e8d42553a0b50052342e6eb24768bbc1731742d1aa81122a5",
+      "schemaChecks": 8
+    },
+    {
+      "id": "development-split/rollup/full",
+      "confirmed": [
+        "@cradle-study/active@1.2.0",
+        "@cradle-study/later@2.0.1",
+        "real-dependency@3.2.1",
+        "small-lib@1.0.0",
+        "small-lib@2.0.0"
+      ],
+      "documents": "342eeea4d1d51770c6191646c613cbfaddf0c589def7c810ad85743d1bc4bc60",
+      "schemaChecks": 8
+    },
+    {
+      "id": "development-split/rollup/readable",
+      "confirmed": [
+        "@cradle-study/active@1.2.0",
+        "@cradle-study/later@2.0.1",
+        "real-dependency@3.2.1",
+        "small-lib@1.0.0",
+        "small-lib@2.0.0"
+      ],
+      "documents": "cf1d9d1d3edc88496a27223c34c3b4e859dee388c04dda63529136723043194a",
+      "schemaChecks": 8
+    },
+    {
+      "id": "development-split/rollup/no-maps",
+      "confirmed": [],
+      "documents": "4619e8c30ba843c8b2ef6cf394e5c760fb1712454c8a7bdbf3bf37619a365fb4",
+      "schemaChecks": 8
+    },
+    {
+      "id": "development-split/webpack/full",
+      "confirmed": [
+        "@cradle-study/active@1.2.0",
+        "@cradle-study/later@2.0.1",
+        "real-dependency@3.2.1",
+        "small-lib@2.0.0"
+      ],
+      "documents": "dbb6d2f9f58bfc7620c36dcc6e85f6ff19ce42ef1b40eb1aea1feb812b9fd33a",
+      "schemaChecks": 8
+    },
+    {
+      "id": "development-split/webpack/readable",
+      "confirmed": [
+        "@cradle-study/active@1.2.0",
+        "@cradle-study/later@2.0.1",
+        "real-dependency@3.2.1",
+        "small-lib@1.0.0",
+        "small-lib@2.0.0"
+      ],
+      "documents": "87a76a396e4a2c828f88bbec433960572fc6e5e7a2ea7bfbdad67c783669da68",
+      "schemaChecks": 8
+    },
+    {
+      "id": "development-split/webpack/no-maps",
+      "confirmed": [],
+      "documents": "8c26628404e046ee275dfe4b3edf7f6ab42a8d28ecf5861e83ead0c907b402a1",
+      "schemaChecks": 8
+    },
+    {
+      "id": "validation-nested/vite/full",
+      "confirmed": [
+        "@isolated/shared@3.8.2",
+        "delayed-consumer@2.0.3",
+        "entrance@4.0.2"
+      ],
+      "documents": "30bd733498ce6cdcdde6374afcb34ffac5c44dba25d245f823ee817ffd20bb44",
+      "schemaChecks": 8
+    },
+    {
+      "id": "validation-nested/vite/readable",
+      "confirmed": [
+        "@isolated/real@2.4.5",
+        "@isolated/shared@3.8.2",
+        "delayed-consumer@2.0.3",
+        "entrance@4.0.2"
+      ],
+      "documents": "d56da2ed171ce90bc1384cf33c9128c7ab7e0bf88ca4ce95ea9e227acd0a5863",
+      "schemaChecks": 8
+    },
+    {
+      "id": "validation-nested/vite/no-maps",
+      "confirmed": [],
+      "documents": "27ec3439808c3d600bc0811c20649f06b2af65fbc84654ae97afd12cd330d397",
+      "schemaChecks": 8
+    },
+    {
+      "id": "validation-nested/esbuild/full",
+      "confirmed": [
+        "@isolated/real@2.4.5",
+        "@isolated/shared@3.8.2",
+        "delayed-consumer@2.0.3",
+        "entrance@4.0.2"
+      ],
+      "documents": "664bcc55aa90e5560e8457e9bd432f41841a8f04a06121bb35854da88eefeae5",
+      "schemaChecks": 8
+    },
+    {
+      "id": "validation-nested/esbuild/readable",
+      "confirmed": [
+        "@isolated/real@2.4.5",
+        "@isolated/shared@3.8.2",
+        "delayed-consumer@2.0.3",
+        "entrance@4.0.2"
+      ],
+      "documents": "6c3a02f4b6a3ec617f6a3ed8a791356fd5501a2ce34f371314453553bb697429",
+      "schemaChecks": 8
+    },
+    {
+      "id": "validation-nested/esbuild/no-maps",
+      "confirmed": [],
+      "documents": "8ff7ccb21989817d7e6f328edf2005cb923d445988ec5d240d06d322645d9d37",
+      "schemaChecks": 8
+    },
+    {
+      "id": "validation-nested/rollup/full",
+      "confirmed": [
+        "@isolated/real@2.4.5",
+        "@isolated/shared@3.8.2",
+        "delayed-consumer@2.0.3",
+        "entrance@4.0.2"
+      ],
+      "documents": "9bbaa80f6f66f02cb291f3a1a0a51d0a342c20630213c88ed114a3492d79ce5f",
+      "schemaChecks": 8
+    },
+    {
+      "id": "validation-nested/rollup/readable",
+      "confirmed": [
+        "@isolated/real@2.4.5",
+        "@isolated/shared@3.8.2",
+        "delayed-consumer@2.0.3",
+        "entrance@4.0.2"
+      ],
+      "documents": "808d516e613f8f1536d81b0b895f658409caee0330ef77f756ef23df5b85b215",
+      "schemaChecks": 8
+    },
+    {
+      "id": "validation-nested/rollup/no-maps",
+      "confirmed": [],
+      "documents": "b6770ec230fd3dfe092f74136730c8105411e0e71a3e8f2ab5bb95e9f9eef384",
+      "schemaChecks": 8
+    },
+    {
+      "id": "validation-nested/webpack/full",
+      "confirmed": [
+        "@isolated/real@2.4.5",
+        "@isolated/shared@3.8.2",
+        "delayed-consumer@2.0.3",
+        "entrance@4.0.2"
+      ],
+      "documents": "782cc4b63cdd5d70e400d78ee8db2950dbf77133f0293281dd8184826fd6c09d",
+      "schemaChecks": 8
+    },
+    {
+      "id": "validation-nested/webpack/readable",
+      "confirmed": [
+        "@isolated/real@2.4.5",
+        "@isolated/shared@3.8.2",
+        "delayed-consumer@2.0.3",
+        "entrance@4.0.2"
+      ],
+      "documents": "86bca55e73d2df6c7e48916997b1ad7ed10165311f88093b10ac5a14669878c9",
+      "schemaChecks": 8
+    },
+    {
+      "id": "validation-nested/webpack/no-maps",
+      "confirmed": [],
+      "documents": "0e4248d641fdb0d2c0132255ad5ba1ac151f77a37ff482ab8d965fb7a19d1e3f",
+      "schemaChecks": 8
+    },
+    {
+      "id": "validation-workspaces/vite/full",
+      "confirmed": [
+        "@studio/application@0.9.4",
+        "@studio/palette@1.0.6",
+        "filter-left@1.0.4",
+        "filter-right@1.0.4",
+        "shared-filter@5.1.1"
+      ],
+      "documents": "761cd1de38bdcf4b8e3cd9a49ba5be43843bf8925ac1357c37b8f2c2234892db",
+      "schemaChecks": 8
+    },
+    {
+      "id": "validation-workspaces/vite/readable",
+      "confirmed": [
+        "@studio/application@0.9.4",
+        "@studio/palette@1.0.6",
+        "dev-shipped@3.0.1",
+        "filter-left@1.0.4",
+        "filter-right@1.0.4",
+        "shared-filter@5.1.1"
+      ],
+      "documents": "95244d297a3c3fc1282555becef793db8e9e3dd71b89609bbc3f5728b71099ac",
+      "schemaChecks": 8
+    },
+    {
+      "id": "validation-workspaces/vite/no-maps",
+      "confirmed": [],
+      "documents": "77934ec07b8d9b6ffd61de79b922e7e0327fa89f49f51a4c912320796ca954fb",
+      "schemaChecks": 8
+    },
+    {
+      "id": "validation-workspaces/esbuild/full",
+      "confirmed": [
+        "@studio/application@0.9.4",
+        "@studio/palette@1.0.6",
+        "dev-shipped@3.0.1",
+        "filter-left@1.0.4",
+        "filter-right@1.0.4",
+        "shared-filter@5.1.1"
+      ],
+      "documents": "8dfde87542930510ed8ee51a785963013ee5d8afd4396a7a498b3b17314fd66f",
+      "schemaChecks": 8
+    },
+    {
+      "id": "validation-workspaces/esbuild/readable",
+      "confirmed": [
+        "@studio/application@0.9.4",
+        "@studio/palette@1.0.6",
+        "dev-shipped@3.0.1",
+        "filter-left@1.0.4",
+        "filter-right@1.0.4",
+        "shared-filter@5.1.1"
+      ],
+      "documents": "bda36c97c6d2bf52220691f5bdda4fdb8be5579500a235cffb6f8b2089250993",
+      "schemaChecks": 8
+    },
+    {
+      "id": "validation-workspaces/esbuild/no-maps",
+      "confirmed": [],
+      "documents": "f259cb443044ba2f861cd2bf449c0f7fcdecfc6eb3b824cfff7399f82f9abf19",
+      "schemaChecks": 8
+    },
+    {
+      "id": "validation-workspaces/rollup/full",
+      "confirmed": [
+        "@studio/application@0.9.4",
+        "@studio/palette@1.0.6",
+        "dev-shipped@3.0.1",
+        "filter-left@1.0.4",
+        "filter-right@1.0.4",
+        "shared-filter@5.1.1"
+      ],
+      "documents": "55a29fa865c83cac72aab6daa0217614590ec81c73d735f649fafcc35f1a0a0a",
+      "schemaChecks": 8
+    },
+    {
+      "id": "validation-workspaces/rollup/readable",
+      "confirmed": [
+        "@studio/application@0.9.4",
+        "@studio/palette@1.0.6",
+        "dev-shipped@3.0.1",
+        "filter-left@1.0.4",
+        "filter-right@1.0.4",
+        "shared-filter@5.1.1"
+      ],
+      "documents": "22e4b91c05ed96d0331171b19e32eb35f57aed2d3006de028072fb73f89c9061",
+      "schemaChecks": 8
+    },
+    {
+      "id": "validation-workspaces/rollup/no-maps",
+      "confirmed": [],
+      "documents": "5cfda71bba2679e56b790452b00d3f33d037c18950dbfe0687724e5d6970ca1d",
+      "schemaChecks": 8
+    },
+    {
+      "id": "validation-workspaces/webpack/full",
+      "confirmed": [
+        "@studio/application@0.9.4",
+        "@studio/palette@1.0.6",
+        "dev-shipped@3.0.1",
+        "filter-left@1.0.4",
+        "filter-right@1.0.4",
+        "shared-filter@5.1.1"
+      ],
+      "documents": "85563aa4ebba95fa9084e4ac0b071e0ad065ea21aab745b0c403274f0c3f038d",
+      "schemaChecks": 8
+    },
+    {
+      "id": "validation-workspaces/webpack/readable",
+      "confirmed": [
+        "@studio/application@0.9.4",
+        "@studio/palette@1.0.6",
+        "dev-shipped@3.0.1",
+        "filter-left@1.0.4",
+        "filter-right@1.0.4",
+        "shared-filter@5.1.1"
+      ],
+      "documents": "dddcb02bcced78514a05772668b849109cfa52ba4a03368bab8831f6bdf82211",
+      "schemaChecks": 8
+    },
+    {
+      "id": "validation-workspaces/webpack/no-maps",
+      "confirmed": [],
+      "documents": "e36be075a81cff8bd660b81f2da1d51fe316a384bbf38de201fd25f67ab9a326",
+      "schemaChecks": 8
+    },
+    {
+      "id": "validation-interop/vite/full",
+      "confirmed": [
+        "common-reader@2.9.0",
+        "format-table@1.0.9",
+        "late-records@4.8.3"
+      ],
+      "documents": "1a62884b073ccc72abeb78ed20209afee3d15761b4bdcfdd8141aab1b62e1d47",
+      "schemaChecks": 8
+    },
+    {
+      "id": "validation-interop/vite/readable",
+      "confirmed": [
+        "common-reader@2.9.0",
+        "format-table@1.0.9",
+        "late-records@4.8.3"
+      ],
+      "documents": "18ff32d22c585488e395b930827c5cc12853f919e0f81972b224bc74792d2a6e",
+      "schemaChecks": 8
+    },
+    {
+      "id": "validation-interop/vite/no-maps",
+      "confirmed": [],
+      "documents": "0bd44bc060c83e7cb4961fe7ce6d263537ae244a7239f7727cc8818685c62da0",
+      "schemaChecks": 8
+    },
+    {
+      "id": "validation-interop/esbuild/full",
+      "confirmed": [
+        "common-reader@2.9.0",
+        "facade-bridge@2.5.0",
+        "format-table@1.0.9",
+        "late-records@4.8.3"
+      ],
+      "documents": "f5b47bcbb7434a1b4926152bfe4c524e800eb55528ba2f703b9b4733cb4460f3",
+      "schemaChecks": 8
+    },
+    {
+      "id": "validation-interop/esbuild/readable",
+      "confirmed": [
+        "common-reader@2.9.0",
+        "facade-bridge@2.5.0",
+        "format-table@1.0.9",
+        "late-records@4.8.3"
+      ],
+      "documents": "92055ab382261d7290877485724488e7e4f9cf6e3ade11cf4dd8e7d968976ff3",
+      "schemaChecks": 8
+    },
+    {
+      "id": "validation-interop/esbuild/no-maps",
+      "confirmed": [],
+      "documents": "da414e5b2ca52b11542da79d78bf5bb0b36852e771d74188365ec6004e4a468b",
+      "schemaChecks": 8
+    },
+    {
+      "id": "validation-interop/rollup/full",
+      "confirmed": [
+        "common-reader@2.9.0",
+        "format-table@1.0.9",
+        "late-records@4.8.3"
+      ],
+      "documents": "9d6e09654432894fa1954fa5d1526b48e7c9dc4dad6b8ad2d07405a600d5800e",
+      "schemaChecks": 8
+    },
+    {
+      "id": "validation-interop/rollup/readable",
+      "confirmed": [
+        "common-reader@2.9.0",
+        "format-table@1.0.9",
+        "late-records@4.8.3"
+      ],
+      "documents": "18030ddc83819ab86ea8a436991c3e5c639a511292c334a837a0d48b9a959224",
+      "schemaChecks": 8
+    },
+    {
+      "id": "validation-interop/rollup/no-maps",
+      "confirmed": [],
+      "documents": "a684b1a607b08d473a999ff6459c43b8526793eff6c15a5b3f56b61faf7e5f00",
+      "schemaChecks": 8
+    },
+    {
+      "id": "validation-interop/webpack/full",
+      "confirmed": [
+        "common-reader@2.9.0",
+        "format-table@1.0.9",
+        "late-records@4.8.3"
+      ],
+      "documents": "7f1a9c9d1aff9779503ffef69f299add0d35d3b37f50ce711017378073164700",
+      "schemaChecks": 8
+    },
+    {
+      "id": "validation-interop/webpack/readable",
+      "confirmed": [
+        "common-reader@2.9.0",
+        "format-table@1.0.9",
+        "late-records@4.8.3"
+      ],
+      "documents": "6749978afa25286d5540525e4e137e8874b0e4873d528009316bc0c19fa29f17",
+      "schemaChecks": 8
+    },
+    {
+      "id": "validation-interop/webpack/no-maps",
+      "confirmed": [],
+      "documents": "e7d5689f1a1cf146fed56580e439c1a3fb8cb63a911777238c6b70f0527cd272",
+      "schemaChecks": 8
+    }
+  ]
+}

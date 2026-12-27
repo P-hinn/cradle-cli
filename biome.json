@@ -5,6 +5,8 @@
       "src/**",
       "test/**/*.ts",
       "scripts/**",
+      "research/lab/*.mjs",
+      "!research/lab/out",
       "*.ts",
       "*.json",
       "!test/fixtures",

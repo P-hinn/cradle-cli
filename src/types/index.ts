@@ -156,6 +156,7 @@ export interface CdxLicenseChoice {
 }
 
 export interface CdxComponent {
+  evidence?: { occurrences: { location: string }[] }
   'bom-ref': string
   type: 'library' | 'application'
   name: string

@@ -2,6 +2,36 @@
 
 Notable changes, newest first. Versions follow [semantic versioning](https://semver.org).
 
+## Unreleased
+
+### Added
+
+- `analyze-build` reads local Vite, esbuild, Rollup and Webpack exports,
+  source maps, lockfiles, manifests and distributed files. The offline
+  report and JSON snapshot retain observations, conflicts and uncertainty
+  for each installation. Optional `--match-sources` compares duplicate npm
+  installations with embedded source bytes.
+- `verify-artifact` checks the complete file set and optional SBOM binding.
+  `compare-builds` gates selected changes to files, versions and supporting
+  evidence. `sbom-quality` reports field coverage, graph connections and
+  coverage of confirmed package versions.
+- Two SBOM views distinguish resolved packages from confirmed occurrences.
+  CycloneDX 1.6/1.7 and SPDX 2.3 carry build provenance when requested.
+  `scan --build-analysis` attaches a matching analysis without filtering
+  existing vulnerability or compliance checks.
+- Typed ESM exports for analysis, snapshot parsing, verification, comparison
+  and SBOM quality. The existing public signatures continue to work.
+- A [prebuilt example](examples/artifact-analysis), an
+  [analysis guide](docs/artifact-analysis.md) and a separate, reproducible
+  [experimental study](research/RESULTS.md). No runtime dependencies added.
+
+### Fixed
+
+- Installed license lookup rejects package manifests reached through
+  symlinks outside the selected project.
+- SPDX input preserves existing Cradle dependency flags when a separate
+  line in a package comment records build provenance.
+
 ## 1.0.0 — 2026-12-26
 
 Cradle 1.0 adds four commands for reviewing a release. Start with

@@ -1,0 +1,462 @@
+{
+  "split": "validation",
+  "started": "2026-12-27T11:15:09.918Z",
+  "finished": "2026-12-27T11:15:16.960Z",
+  "dataset": "10facaf47f4bf6788b6b2b670d4ecee198ca6ac02cb4c0a43769fe86ea3be9fd",
+  "tools": {
+    "syft": "1.58.0",
+    "cdxgen": "12.9.3",
+    "webpack": "5.114.4",
+    "plugin": "5.3.3"
+  },
+  "results": [
+    {
+      "project": "validation-nested",
+      "payload": "4847f5c63ae15f080b3574c449d0e49cb2dd85ace36311f3dc4c6c54c1db1d90",
+      "identicalPluginOutput": true,
+      "answer": {
+        "candidates": [
+          "@isolated/real@2.4.5",
+          "@isolated/shared@1.4.0",
+          "@isolated/shared@3.8.2",
+          "build-only-helper@1.6.1",
+          "delayed-consumer@2.0.3",
+          "entrance@4.0.2",
+          "platform-at-runtime@5.0.0",
+          "relink@0.3.4"
+        ],
+        "truth": [
+          "@isolated/real@2.4.5",
+          "@isolated/shared@3.8.2",
+          "delayed-consumer@2.0.3",
+          "entrance@4.0.2"
+        ],
+        "files": [
+          "829.js",
+          "main.js"
+        ]
+      },
+      "observations": [
+        {
+          "tool": "CycloneDX Webpack Plugin",
+          "scope": "compilation",
+          "predicted": [
+            "@isolated/real@2.4.5",
+            "@isolated/shared@1.4.0",
+            "@isolated/shared@3.8.2",
+            "delayed-consumer@2.0.3",
+            "entrance@4.0.2",
+            "relink@0.3.4"
+          ],
+          "unscored": 0,
+          "tp": 4,
+          "fp": 2,
+          "fn": 0,
+          "versionErrors": 1
+        },
+        {
+          "tool": "Syft",
+          "scope": "inventory",
+          "predicted": [
+            "@isolated/real@2.4.5",
+            "@isolated/shared@1.4.0",
+            "@isolated/shared@3.8.2",
+            "build-only-helper@1.6.1",
+            "delayed-consumer@2.0.3",
+            "entrance@4.0.2",
+            "platform-at-runtime@5.0.0",
+            "relink@0.3.4"
+          ],
+          "unscored": 2,
+          "tp": 4,
+          "fp": 4,
+          "fn": 0,
+          "versionErrors": 1
+        },
+        {
+          "tool": "cdxgen",
+          "scope": "inventory",
+          "predicted": [
+            "@isolated/real@2.4.5",
+            "@isolated/shared@1.4.0",
+            "@isolated/shared@3.8.2",
+            "build-only-helper@1.6.1",
+            "delayed-consumer@2.0.3",
+            "entrance@4.0.2",
+            "platform-at-runtime@5.0.0",
+            "relink@0.3.4"
+          ],
+          "unscored": 0,
+          "tp": 4,
+          "fp": 4,
+          "fn": 0,
+          "versionErrors": 1
+        },
+        {
+          "tool": "Syft",
+          "scope": "bundle",
+          "predicted": [],
+          "unscored": 0,
+          "tp": 0,
+          "fp": 0,
+          "fn": 4,
+          "versionErrors": 0
+        },
+        {
+          "tool": "cdxgen",
+          "scope": "bundle",
+          "predicted": [],
+          "unscored": 0,
+          "tp": 0,
+          "fp": 0,
+          "fn": 4,
+          "versionErrors": 0
+        },
+        {
+          "tool": "Cradle A",
+          "scope": "inventory",
+          "predicted": [
+            "@isolated/real@2.4.5",
+            "@isolated/shared@1.4.0",
+            "@isolated/shared@3.8.2",
+            "build-only-helper@1.6.1",
+            "delayed-consumer@2.0.3",
+            "entrance@4.0.2",
+            "platform-at-runtime@5.0.0",
+            "relink@0.3.4"
+          ],
+          "tp": 4,
+          "fp": 4,
+          "fn": 0,
+          "versionErrors": 1
+        },
+        {
+          "tool": "Cradle B",
+          "scope": "compilation",
+          "predicted": [
+            "@isolated/real@2.4.5",
+            "@isolated/shared@3.8.2",
+            "delayed-consumer@2.0.3",
+            "entrance@4.0.2"
+          ],
+          "tp": 4,
+          "fp": 0,
+          "fn": 0,
+          "versionErrors": 0
+        },
+        {
+          "tool": "Cradle D",
+          "scope": "combined",
+          "predicted": [
+            "@isolated/real@2.4.5",
+            "@isolated/shared@3.8.2",
+            "delayed-consumer@2.0.3",
+            "entrance@4.0.2"
+          ],
+          "tp": 4,
+          "fp": 0,
+          "fn": 0,
+          "versionErrors": 0
+        }
+      ]
+    },
+    {
+      "project": "validation-workspaces",
+      "payload": "7f4171a612c9995262a04c205502107ae5db901c1cd794def311d6ab69d8e407",
+      "identicalPluginOutput": true,
+      "answer": {
+        "candidates": [
+          "@studio/application@0.9.4",
+          "@studio/docs@2.3.4",
+          "@studio/palette@1.0.6",
+          "dev-idle@3.0.2",
+          "dev-shipped@3.0.1",
+          "filter-left@1.0.4",
+          "filter-right@1.0.4",
+          "shared-filter@5.1.1"
+        ],
+        "truth": [
+          "@studio/application@0.9.4",
+          "@studio/palette@1.0.6",
+          "dev-shipped@3.0.1",
+          "filter-left@1.0.4",
+          "filter-right@1.0.4",
+          "shared-filter@5.1.1"
+        ],
+        "files": [
+          "261.js",
+          "464.js",
+          "main.js"
+        ]
+      },
+      "observations": [
+        {
+          "tool": "CycloneDX Webpack Plugin",
+          "scope": "compilation",
+          "predicted": [
+            "@studio/application@0.9.4",
+            "@studio/palette@1.0.6",
+            "dev-shipped@3.0.1",
+            "filter-left@1.0.4",
+            "filter-right@1.0.4",
+            "shared-filter@5.1.1"
+          ],
+          "unscored": 0,
+          "tp": 6,
+          "fp": 0,
+          "fn": 0,
+          "versionErrors": 0
+        },
+        {
+          "tool": "Syft",
+          "scope": "inventory",
+          "predicted": [
+            "@studio/application@0.9.4",
+            "@studio/docs@2.3.4",
+            "@studio/palette@1.0.6",
+            "dev-idle@3.0.2",
+            "dev-shipped@3.0.1",
+            "filter-left@1.0.4",
+            "filter-right@1.0.4",
+            "shared-filter@5.1.1"
+          ],
+          "unscored": 5,
+          "tp": 6,
+          "fp": 2,
+          "fn": 0,
+          "versionErrors": 0
+        },
+        {
+          "tool": "cdxgen",
+          "scope": "inventory",
+          "predicted": [
+            "@studio/application@0.9.4",
+            "@studio/docs@2.3.4",
+            "@studio/palette@1.0.6",
+            "dev-idle@3.0.2",
+            "dev-shipped@3.0.1",
+            "filter-left@1.0.4",
+            "filter-right@1.0.4",
+            "shared-filter@5.1.1"
+          ],
+          "unscored": 0,
+          "tp": 6,
+          "fp": 2,
+          "fn": 0,
+          "versionErrors": 0
+        },
+        {
+          "tool": "Syft",
+          "scope": "bundle",
+          "predicted": [],
+          "unscored": 0,
+          "tp": 0,
+          "fp": 0,
+          "fn": 6,
+          "versionErrors": 0
+        },
+        {
+          "tool": "cdxgen",
+          "scope": "bundle",
+          "predicted": [],
+          "unscored": 0,
+          "tp": 0,
+          "fp": 0,
+          "fn": 6,
+          "versionErrors": 0
+        },
+        {
+          "tool": "Cradle A",
+          "scope": "inventory",
+          "predicted": [
+            "@studio/application@0.9.4",
+            "@studio/docs@2.3.4",
+            "@studio/palette@1.0.6",
+            "dev-idle@3.0.2",
+            "dev-shipped@3.0.1",
+            "filter-left@1.0.4",
+            "filter-right@1.0.4",
+            "shared-filter@5.1.1"
+          ],
+          "tp": 6,
+          "fp": 2,
+          "fn": 0,
+          "versionErrors": 0
+        },
+        {
+          "tool": "Cradle B",
+          "scope": "compilation",
+          "predicted": [
+            "@studio/application@0.9.4",
+            "@studio/palette@1.0.6",
+            "dev-shipped@3.0.1",
+            "filter-left@1.0.4",
+            "filter-right@1.0.4",
+            "shared-filter@5.1.1"
+          ],
+          "tp": 6,
+          "fp": 0,
+          "fn": 0,
+          "versionErrors": 0
+        },
+        {
+          "tool": "Cradle D",
+          "scope": "combined",
+          "predicted": [
+            "@studio/application@0.9.4",
+            "@studio/palette@1.0.6",
+            "dev-shipped@3.0.1",
+            "filter-left@1.0.4",
+            "filter-right@1.0.4",
+            "shared-filter@5.1.1"
+          ],
+          "tp": 6,
+          "fp": 0,
+          "fn": 0,
+          "versionErrors": 0
+        }
+      ]
+    },
+    {
+      "project": "validation-interop",
+      "payload": "b3a6d51f77a92f844e5401098bb36ff3003971a38d35137680f07b373208cf4e",
+      "identicalPluginOutput": true,
+      "answer": {
+        "candidates": [
+          "common-reader@2.9.0",
+          "facade-bridge@2.5.0",
+          "format-table@1.0.9",
+          "host-service@6.0.1",
+          "inactive-adapter@0.2.1",
+          "interop-types@0.1.1",
+          "late-records@4.8.3"
+        ],
+        "truth": [
+          "common-reader@2.9.0",
+          "format-table@1.0.9",
+          "late-records@4.8.3"
+        ],
+        "files": [
+          "887.js",
+          "main.js"
+        ]
+      },
+      "observations": [
+        {
+          "tool": "CycloneDX Webpack Plugin",
+          "scope": "compilation",
+          "predicted": [
+            "common-reader@2.9.0",
+            "facade-bridge@2.5.0",
+            "format-table@1.0.9",
+            "late-records@4.8.3"
+          ],
+          "unscored": 0,
+          "tp": 3,
+          "fp": 1,
+          "fn": 0,
+          "versionErrors": 0
+        },
+        {
+          "tool": "Syft",
+          "scope": "inventory",
+          "predicted": [
+            "common-reader@2.9.0",
+            "facade-bridge@2.5.0",
+            "format-table@1.0.9",
+            "host-service@6.0.1",
+            "inactive-adapter@0.2.1",
+            "interop-types@0.1.1",
+            "late-records@4.8.3"
+          ],
+          "unscored": 2,
+          "tp": 3,
+          "fp": 4,
+          "fn": 0,
+          "versionErrors": 0
+        },
+        {
+          "tool": "cdxgen",
+          "scope": "inventory",
+          "predicted": [
+            "common-reader@2.9.0",
+            "facade-bridge@2.5.0",
+            "format-table@1.0.9",
+            "host-service@6.0.1",
+            "inactive-adapter@0.2.1",
+            "interop-types@0.1.1",
+            "late-records@4.8.3"
+          ],
+          "unscored": 0,
+          "tp": 3,
+          "fp": 4,
+          "fn": 0,
+          "versionErrors": 0
+        },
+        {
+          "tool": "Syft",
+          "scope": "bundle",
+          "predicted": [],
+          "unscored": 0,
+          "tp": 0,
+          "fp": 0,
+          "fn": 3,
+          "versionErrors": 0
+        },
+        {
+          "tool": "cdxgen",
+          "scope": "bundle",
+          "predicted": [],
+          "unscored": 0,
+          "tp": 0,
+          "fp": 0,
+          "fn": 3,
+          "versionErrors": 0
+        },
+        {
+          "tool": "Cradle A",
+          "scope": "inventory",
+          "predicted": [
+            "common-reader@2.9.0",
+            "facade-bridge@2.5.0",
+            "format-table@1.0.9",
+            "host-service@6.0.1",
+            "inactive-adapter@0.2.1",
+            "interop-types@0.1.1",
+            "late-records@4.8.3"
+          ],
+          "tp": 3,
+          "fp": 4,
+          "fn": 0,
+          "versionErrors": 0
+        },
+        {
+          "tool": "Cradle B",
+          "scope": "compilation",
+          "predicted": [
+            "common-reader@2.9.0",
+            "format-table@1.0.9",
+            "late-records@4.8.3"
+          ],
+          "tp": 3,
+          "fp": 0,
+          "fn": 0,
+          "versionErrors": 0
+        },
+        {
+          "tool": "Cradle D",
+          "scope": "combined",
+          "predicted": [
+            "common-reader@2.9.0",
+            "format-table@1.0.9",
+            "late-records@4.8.3"
+          ],
+          "tp": 3,
+          "fp": 0,
+          "fn": 0,
+          "versionErrors": 0
+        }
+      ]
+    }
+  ]
+}

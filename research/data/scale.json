@@ -1,0 +1,627 @@
+{
+  "started": "2026-12-27T11:17:35.262Z",
+  "finished": "2026-12-27T11:17:40.045Z",
+  "node": "v26.15.1",
+  "engine": "166d28b1d3f34eea5b3e3075d265793b94f61f2624f9a175141efa9fbb37e8bc",
+  "protocol": "393cec83f21391c168e17b2dbeabbe270d558d942872dad0f3da628c1c0da58d",
+  "results": [
+    {
+      "count": 64,
+      "retained": 48,
+      "sizes": {
+        "package.json": 2302,
+        "package-lock.json": 17731,
+        "dist/main.js": 1924,
+        "dist/main.js.map": 10295,
+        "metafile.json": 22856
+      },
+      "inputSha256": "c8e7b8fe70ff50a50ba518a2e055f51f477b12e54919a8fa0cd3e522abfa57e1",
+      "results": {
+        "A": {
+          "summary": {
+            "cases": 1,
+            "candidates": 64,
+            "tp": 48,
+            "fp": 16,
+            "fn": 0,
+            "open": 0,
+            "deliveryUnknown": 64,
+            "versionErrors": 0,
+            "confirmed": 0,
+            "wrongConfirmed": 0,
+            "excluded": 0,
+            "wrongExcluded": 0,
+            "conflicts": 0,
+            "precision": 0.75,
+            "recall": 1,
+            "f1": 0.8571428571428571,
+            "openRate": 0,
+            "deliveryUnknownRate": 1,
+            "samples": 3,
+            "msMedian": 6.4982,
+            "msP95": 6.64454,
+            "rssMiBMedian": 73.328125,
+            "rssMiBMax": 74.25
+          },
+          "stable": true,
+          "trials": [
+            {
+              "run": 1,
+              "ms": 6.0617,
+              "maxRssKiB": 75088,
+              "sha256": "a6ce6c9aeaefd71da20ebd12457756b783c243a89b143c45854825f74be76488"
+            },
+            {
+              "run": 2,
+              "ms": 6.4982,
+              "maxRssKiB": 75056,
+              "sha256": "a6ce6c9aeaefd71da20ebd12457756b783c243a89b143c45854825f74be76488"
+            },
+            {
+              "run": 3,
+              "ms": 6.6608,
+              "maxRssKiB": 76032,
+              "sha256": "a6ce6c9aeaefd71da20ebd12457756b783c243a89b143c45854825f74be76488"
+            }
+          ]
+        },
+        "B": {
+          "summary": {
+            "cases": 1,
+            "candidates": 64,
+            "tp": 48,
+            "fp": 0,
+            "fn": 0,
+            "open": 16,
+            "deliveryUnknown": 64,
+            "versionErrors": 0,
+            "confirmed": 0,
+            "wrongConfirmed": 0,
+            "excluded": 0,
+            "wrongExcluded": 0,
+            "conflicts": 0,
+            "precision": 1,
+            "recall": 1,
+            "f1": 1,
+            "openRate": 0.25,
+            "deliveryUnknownRate": 1,
+            "samples": 3,
+            "msMedian": 8.155,
+            "msP95": 8.15797,
+            "rssMiBMedian": 74.578125,
+            "rssMiBMax": 74.578125
+          },
+          "stable": true,
+          "trials": [
+            {
+              "run": 1,
+              "ms": 8.155,
+              "maxRssKiB": 76016,
+              "sha256": "cef995af361c8c8f06ae735765dd767c953aa0742c9d23b4a7cf49f2b0c21775"
+            },
+            {
+              "run": 2,
+              "ms": 8.1583,
+              "maxRssKiB": 76368,
+              "sha256": "cef995af361c8c8f06ae735765dd767c953aa0742c9d23b4a7cf49f2b0c21775"
+            },
+            {
+              "run": 3,
+              "ms": 7.9538,
+              "maxRssKiB": 76368,
+              "sha256": "cef995af361c8c8f06ae735765dd767c953aa0742c9d23b4a7cf49f2b0c21775"
+            }
+          ]
+        },
+        "C": {
+          "summary": {
+            "cases": 1,
+            "candidates": 64,
+            "tp": 48,
+            "fp": 0,
+            "fn": 0,
+            "open": 16,
+            "deliveryUnknown": 16,
+            "versionErrors": 0,
+            "confirmed": 48,
+            "wrongConfirmed": 0,
+            "excluded": 0,
+            "wrongExcluded": 0,
+            "conflicts": 0,
+            "precision": 1,
+            "recall": 1,
+            "f1": 1,
+            "openRate": 0.25,
+            "deliveryUnknownRate": 0.25,
+            "samples": 3,
+            "msMedian": 8.2155,
+            "msP95": 8.318280000000001,
+            "rssMiBMedian": 74.875,
+            "rssMiBMax": 75.0625
+          },
+          "stable": true,
+          "trials": [
+            {
+              "run": 1,
+              "ms": 8.1547,
+              "maxRssKiB": 76368,
+              "sha256": "cd0b923e45a94eacd76716b03c06936829e48737f0faf74f2289177f7f4db25e"
+            },
+            {
+              "run": 2,
+              "ms": 8.3297,
+              "maxRssKiB": 76672,
+              "sha256": "cd0b923e45a94eacd76716b03c06936829e48737f0faf74f2289177f7f4db25e"
+            },
+            {
+              "run": 3,
+              "ms": 8.2155,
+              "maxRssKiB": 76864,
+              "sha256": "cd0b923e45a94eacd76716b03c06936829e48737f0faf74f2289177f7f4db25e"
+            }
+          ]
+        },
+        "D": {
+          "summary": {
+            "cases": 1,
+            "candidates": 64,
+            "tp": 48,
+            "fp": 0,
+            "fn": 0,
+            "open": 16,
+            "deliveryUnknown": 16,
+            "versionErrors": 0,
+            "confirmed": 48,
+            "wrongConfirmed": 0,
+            "excluded": 0,
+            "wrongExcluded": 0,
+            "conflicts": 0,
+            "precision": 1,
+            "recall": 1,
+            "f1": 1,
+            "openRate": 0.25,
+            "deliveryUnknownRate": 0.25,
+            "samples": 3,
+            "msMedian": 9.2104,
+            "msP95": 9.43108,
+            "rssMiBMedian": 74.9375,
+            "rssMiBMax": 75.03125
+          },
+          "stable": true,
+          "trials": [
+            {
+              "run": 1,
+              "ms": 9.2104,
+              "maxRssKiB": 76736,
+              "sha256": "2cdd51936aee79d36941e06b2b8c5df46ffe144c5b83e07e242fe5955dee991e"
+            },
+            {
+              "run": 2,
+              "ms": 9.4556,
+              "maxRssKiB": 76704,
+              "sha256": "2cdd51936aee79d36941e06b2b8c5df46ffe144c5b83e07e242fe5955dee991e"
+            },
+            {
+              "run": 3,
+              "ms": 9.024,
+              "maxRssKiB": 76832,
+              "sha256": "2cdd51936aee79d36941e06b2b8c5df46ffe144c5b83e07e242fe5955dee991e"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "count": 512,
+      "retained": 384,
+      "sizes": {
+        "package.json": 17947,
+        "package-lock.json": 141273,
+        "dist/main.js": 15688,
+        "dist/main.js.map": 82969,
+        "metafile.json": 181428
+      },
+      "inputSha256": "2ab95610f9ecf2edee045e6bee9e26565478ab35663e81dbc38e0435c94b7db6",
+      "results": {
+        "A": {
+          "summary": {
+            "cases": 1,
+            "candidates": 512,
+            "tp": 384,
+            "fp": 128,
+            "fn": 0,
+            "open": 0,
+            "deliveryUnknown": 512,
+            "versionErrors": 0,
+            "confirmed": 0,
+            "wrongConfirmed": 0,
+            "excluded": 0,
+            "wrongExcluded": 0,
+            "conflicts": 0,
+            "precision": 0.75,
+            "recall": 1,
+            "f1": 0.8571428571428571,
+            "openRate": 0,
+            "deliveryUnknownRate": 1,
+            "samples": 3,
+            "msMedian": 13.9511,
+            "msP95": 14.10428,
+            "rssMiBMedian": 81.4375,
+            "rssMiBMax": 81.5
+          },
+          "stable": true,
+          "trials": [
+            {
+              "run": 1,
+              "ms": 13.8197,
+              "maxRssKiB": 83120,
+              "sha256": "97d88bc71d15c86810b05a92d51c10d8366dbe48938a6b58ffb18e81451eb8f0"
+            },
+            {
+              "run": 2,
+              "ms": 13.9511,
+              "maxRssKiB": 83392,
+              "sha256": "97d88bc71d15c86810b05a92d51c10d8366dbe48938a6b58ffb18e81451eb8f0"
+            },
+            {
+              "run": 3,
+              "ms": 14.1213,
+              "maxRssKiB": 83456,
+              "sha256": "97d88bc71d15c86810b05a92d51c10d8366dbe48938a6b58ffb18e81451eb8f0"
+            }
+          ]
+        },
+        "B": {
+          "summary": {
+            "cases": 1,
+            "candidates": 512,
+            "tp": 384,
+            "fp": 0,
+            "fn": 0,
+            "open": 128,
+            "deliveryUnknown": 512,
+            "versionErrors": 0,
+            "confirmed": 0,
+            "wrongConfirmed": 0,
+            "excluded": 0,
+            "wrongExcluded": 0,
+            "conflicts": 0,
+            "precision": 1,
+            "recall": 1,
+            "f1": 1,
+            "openRate": 0.25,
+            "deliveryUnknownRate": 1,
+            "samples": 3,
+            "msMedian": 21.0458,
+            "msP95": 21.90953,
+            "rssMiBMedian": 82.9375,
+            "rssMiBMax": 83.015625
+          },
+          "stable": true,
+          "trials": [
+            {
+              "run": 1,
+              "ms": 21.0458,
+              "maxRssKiB": 85008,
+              "sha256": "de1d1e2adf66d45fdfba0cb1d44219ea9d6c4ecce1804c5bc55adf2c1703eca0"
+            },
+            {
+              "run": 2,
+              "ms": 19.4402,
+              "maxRssKiB": 84752,
+              "sha256": "de1d1e2adf66d45fdfba0cb1d44219ea9d6c4ecce1804c5bc55adf2c1703eca0"
+            },
+            {
+              "run": 3,
+              "ms": 22.0055,
+              "maxRssKiB": 84928,
+              "sha256": "de1d1e2adf66d45fdfba0cb1d44219ea9d6c4ecce1804c5bc55adf2c1703eca0"
+            }
+          ]
+        },
+        "C": {
+          "summary": {
+            "cases": 1,
+            "candidates": 512,
+            "tp": 384,
+            "fp": 0,
+            "fn": 0,
+            "open": 128,
+            "deliveryUnknown": 128,
+            "versionErrors": 0,
+            "confirmed": 384,
+            "wrongConfirmed": 0,
+            "excluded": 0,
+            "wrongExcluded": 0,
+            "conflicts": 0,
+            "precision": 1,
+            "recall": 1,
+            "f1": 1,
+            "openRate": 0.25,
+            "deliveryUnknownRate": 0.25,
+            "samples": 3,
+            "msMedian": 18.8663,
+            "msP95": 20.69015,
+            "rssMiBMedian": 82.40625,
+            "rssMiBMax": 82.59375
+          },
+          "stable": true,
+          "trials": [
+            {
+              "run": 1,
+              "ms": 18.2801,
+              "maxRssKiB": 84384,
+              "sha256": "b8866e4a891d9488c240f226e70c151d3a6cbacc99d09d09f1fc73ab2d177ee1"
+            },
+            {
+              "run": 2,
+              "ms": 20.8928,
+              "maxRssKiB": 84576,
+              "sha256": "b8866e4a891d9488c240f226e70c151d3a6cbacc99d09d09f1fc73ab2d177ee1"
+            },
+            {
+              "run": 3,
+              "ms": 18.8663,
+              "maxRssKiB": 84256,
+              "sha256": "b8866e4a891d9488c240f226e70c151d3a6cbacc99d09d09f1fc73ab2d177ee1"
+            }
+          ]
+        },
+        "D": {
+          "summary": {
+            "cases": 1,
+            "candidates": 512,
+            "tp": 384,
+            "fp": 0,
+            "fn": 0,
+            "open": 128,
+            "deliveryUnknown": 128,
+            "versionErrors": 0,
+            "confirmed": 384,
+            "wrongConfirmed": 0,
+            "excluded": 0,
+            "wrongExcluded": 0,
+            "conflicts": 0,
+            "precision": 1,
+            "recall": 1,
+            "f1": 1,
+            "openRate": 0.25,
+            "deliveryUnknownRate": 0.25,
+            "samples": 3,
+            "msMedian": 22.2996,
+            "msP95": 23.12346,
+            "rssMiBMedian": 83.484375,
+            "rssMiBMax": 83.8125
+          },
+          "stable": true,
+          "trials": [
+            {
+              "run": 1,
+              "ms": 22.1914,
+              "maxRssKiB": 85488,
+              "sha256": "7237c04b350b227c4e452b0d756a2fd2faa2e9ba7b32f65ae9a2778937d41e93"
+            },
+            {
+              "run": 2,
+              "ms": 23.215,
+              "maxRssKiB": 85168,
+              "sha256": "7237c04b350b227c4e452b0d756a2fd2faa2e9ba7b32f65ae9a2778937d41e93"
+            },
+            {
+              "run": 3,
+              "ms": 22.2996,
+              "maxRssKiB": 85824,
+              "sha256": "7237c04b350b227c4e452b0d756a2fd2faa2e9ba7b32f65ae9a2778937d41e93"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "count": 2048,
+      "retained": 1536,
+      "sizes": {
+        "package.json": 72756,
+        "package-lock.json": 568355,
+        "dist/main.js": 62920,
+        "dist/main.js.map": 336238,
+        "metafile.json": 729488
+      },
+      "inputSha256": "5f5bc0e79ce9f5a714eb656305e0d82c91ea7133fa34eeb0b1e31b46cc5e8e2c",
+      "results": {
+        "A": {
+          "summary": {
+            "cases": 1,
+            "candidates": 2048,
+            "tp": 1536,
+            "fp": 512,
+            "fn": 0,
+            "open": 0,
+            "deliveryUnknown": 2048,
+            "versionErrors": 0,
+            "confirmed": 0,
+            "wrongConfirmed": 0,
+            "excluded": 0,
+            "wrongExcluded": 0,
+            "conflicts": 0,
+            "precision": 0.75,
+            "recall": 1,
+            "f1": 0.8571428571428571,
+            "openRate": 0,
+            "deliveryUnknownRate": 1,
+            "samples": 3,
+            "msMedian": 39.9348,
+            "msP95": 40.440780000000004,
+            "rssMiBMedian": 108.390625,
+            "rssMiBMax": 108.984375
+          },
+          "stable": true,
+          "trials": [
+            {
+              "run": 1,
+              "ms": 39.9348,
+              "maxRssKiB": 110640,
+              "sha256": "381ce9ecdbbb700f97d2e260e86545e4f5e0951511bfc54bf4d7ec76e89d7ab2"
+            },
+            {
+              "run": 2,
+              "ms": 38.6808,
+              "maxRssKiB": 111600,
+              "sha256": "381ce9ecdbbb700f97d2e260e86545e4f5e0951511bfc54bf4d7ec76e89d7ab2"
+            },
+            {
+              "run": 3,
+              "ms": 40.497,
+              "maxRssKiB": 110992,
+              "sha256": "381ce9ecdbbb700f97d2e260e86545e4f5e0951511bfc54bf4d7ec76e89d7ab2"
+            }
+          ]
+        },
+        "B": {
+          "summary": {
+            "cases": 1,
+            "candidates": 2048,
+            "tp": 1536,
+            "fp": 0,
+            "fn": 0,
+            "open": 512,
+            "deliveryUnknown": 2048,
+            "versionErrors": 0,
+            "confirmed": 0,
+            "wrongConfirmed": 0,
+            "excluded": 0,
+            "wrongExcluded": 0,
+            "conflicts": 0,
+            "precision": 1,
+            "recall": 1,
+            "f1": 1,
+            "openRate": 0.25,
+            "deliveryUnknownRate": 1,
+            "samples": 3,
+            "msMedian": 52.9703,
+            "msP95": 56.03543,
+            "rssMiBMedian": 108.390625,
+            "rssMiBMax": 108.875
+          },
+          "stable": true,
+          "trials": [
+            {
+              "run": 1,
+              "ms": 52.9703,
+              "maxRssKiB": 111488,
+              "sha256": "dab32c8a39aad5b02ef0f3266dd0063ac19e20cdd81ce97f252ca64ff64e4e1e"
+            },
+            {
+              "run": 2,
+              "ms": 51.8025,
+              "maxRssKiB": 110992,
+              "sha256": "dab32c8a39aad5b02ef0f3266dd0063ac19e20cdd81ce97f252ca64ff64e4e1e"
+            },
+            {
+              "run": 3,
+              "ms": 56.376,
+              "maxRssKiB": 110992,
+              "sha256": "dab32c8a39aad5b02ef0f3266dd0063ac19e20cdd81ce97f252ca64ff64e4e1e"
+            }
+          ]
+        },
+        "C": {
+          "summary": {
+            "cases": 1,
+            "candidates": 2048,
+            "tp": 1536,
+            "fp": 0,
+            "fn": 0,
+            "open": 512,
+            "deliveryUnknown": 512,
+            "versionErrors": 0,
+            "confirmed": 1536,
+            "wrongConfirmed": 0,
+            "excluded": 0,
+            "wrongExcluded": 0,
+            "conflicts": 0,
+            "precision": 1,
+            "recall": 1,
+            "f1": 1,
+            "openRate": 0.25,
+            "deliveryUnknownRate": 0.25,
+            "samples": 3,
+            "msMedian": 54.3595,
+            "msP95": 54.83101,
+            "rssMiBMedian": 120.71875,
+            "rssMiBMax": 121.359375
+          },
+          "stable": true,
+          "trials": [
+            {
+              "run": 1,
+              "ms": 54.035,
+              "maxRssKiB": 123616,
+              "sha256": "cb5ce0a91eccd72709e756fa76a72ea4fc4ca9911100ea96693d616ff2fdfce1"
+            },
+            {
+              "run": 2,
+              "ms": 54.8834,
+              "maxRssKiB": 124272,
+              "sha256": "cb5ce0a91eccd72709e756fa76a72ea4fc4ca9911100ea96693d616ff2fdfce1"
+            },
+            {
+              "run": 3,
+              "ms": 54.3595,
+              "maxRssKiB": 123280,
+              "sha256": "cb5ce0a91eccd72709e756fa76a72ea4fc4ca9911100ea96693d616ff2fdfce1"
+            }
+          ]
+        },
+        "D": {
+          "summary": {
+            "cases": 1,
+            "candidates": 2048,
+            "tp": 1536,
+            "fp": 0,
+            "fn": 0,
+            "open": 512,
+            "deliveryUnknown": 512,
+            "versionErrors": 0,
+            "confirmed": 1536,
+            "wrongConfirmed": 0,
+            "excluded": 0,
+            "wrongExcluded": 0,
+            "conflicts": 0,
+            "precision": 1,
+            "recall": 1,
+            "f1": 1,
+            "openRate": 0.25,
+            "deliveryUnknownRate": 0.25,
+            "samples": 3,
+            "msMedian": 62.83,
+            "msP95": 65.0566,
+            "rssMiBMedian": 111.578125,
+            "rssMiBMax": 111.78125
+          },
+          "stable": true,
+          "trials": [
+            {
+              "run": 1,
+              "ms": 61.1333,
+              "maxRssKiB": 114256,
+              "sha256": "75369504e392ae2defc23425cf3165be20db48cc6eeb929e81cf9201a26176c2"
+            },
+            {
+              "run": 2,
+              "ms": 65.304,
+              "maxRssKiB": 114096,
+              "sha256": "75369504e392ae2defc23425cf3165be20db48cc6eeb929e81cf9201a26176c2"
+            },
+            {
+              "run": 3,
+              "ms": 62.83,
+              "maxRssKiB": 114464,
+              "sha256": "75369504e392ae2defc23425cf3165be20db48cc6eeb929e81cf9201a26176c2"
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

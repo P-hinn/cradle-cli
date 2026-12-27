@@ -31,6 +31,7 @@ import {
   SUPPORTED_SPEC_VERSIONS,
 } from '../types/index.js'
 import { TOOL_NAME, TOOL_VERSION } from '../version.generated.js'
+import { loadAnalysis } from './build-review.js'
 import { recordSnapshot } from './history.js'
 import { readLicensePolicy } from './licenses.js'
 import { readGraphFromSbom, runPipeline } from './pipeline.js'
@@ -52,6 +53,7 @@ Options:
   --license-policy <file>  Include policy results in report.html and licenses.json
   --plan                   Check upgrade candidates and write plan.json
   --history                Save local counts and show the last 12 scans in the report
+  --build-analysis <file> Add saved build evidence for this exact dependency graph
   --compare <file>         Compare with an earlier SBOM in report.html and diff.json
   --no-priority            Skip the EPSS and CISA KEV lookup. --offline already
                            does; this keeps the advisories without the extras
@@ -106,6 +108,7 @@ export async function runScan(
       plan: { type: 'boolean', default: false },
       history: { type: 'boolean', default: false },
       compare: { type: 'string' },
+      'build-analysis': { type: 'string' },
       'no-priority': { type: 'boolean', default: false },
       'spec-version': { type: 'string', default: '1.6' },
       'sbom-format': { type: 'string', default: 'cyclonedx' },
@@ -185,10 +188,18 @@ export async function runScan(
       'Cannot compare all workspaces to one SBOM.',
       'Use --workspace <name> with --compare.',
     )
+  const evidenceFile = values['build-analysis']
+  if (evidenceFile !== undefined && (workspace === 'all' || values['from-sbom'] !== undefined))
+    throw new CradleError(
+      'Build evidence requires one lockfile inventory.',
+      'Use matching dependency scope and at most one workspace.',
+    )
+  const build = evidenceFile !== undefined ? await loadAnalysis(resolve(evidenceFile)) : undefined
   // A conversion must not replace the only copy of a supplier's document.
   // --compare is different: refreshing a previous local scan is intentional.
-  if (values['from-sbom'] !== undefined) {
-    const input = resolve(values['from-sbom'])
+  const protectedInput = values['from-sbom'] ?? evidenceFile
+  if (protectedInput !== undefined) {
+    const input = resolve(protectedInput)
     const files = ['report.html', 'findings.json']
     if (sbomFormats.has('cyclonedx')) files.push('sbom.cdx.json')
     if (sbomFormats.has('spdx')) files.push('sbom.spdx.json')
@@ -202,7 +213,7 @@ export async function runScan(
         const target = await stat(join(outputDir, file)).catch(() => undefined)
         if (target && source.dev === target.dev && source.ino === target.ino)
           throw new CradleError(
-            `Scan would overwrite the supplied SBOM at ${input}.`,
+            `Scan would overwrite the supplied ${build ? 'build analysis' : 'SBOM'} at ${input}.`,
             'Use a separate --output-dir to preserve the input document.',
           )
       }
@@ -292,6 +303,7 @@ export async function runScan(
       timestamp,
       serialNumber,
       ...(creator === undefined ? {} : { creator }),
+      ...(build ? { build: { analysis: build } } : {}),
     })
 
     const findingsDocument: FindingsDocument = {
@@ -357,6 +369,7 @@ export async function runScan(
         timestamp,
         serialNumber,
         ...(creator === undefined ? {} : { creator }),
+        ...(build ? { build: { analysis: build } } : {}),
       })
       await writeFile(
         join(target.outputDir, 'sbom.spdx.json'),
@@ -431,6 +444,7 @@ export async function runScan(
     await writeFile(
       join(target.outputDir, 'report.html'),
       buildReport({
+        ...(build ? { build } : {}),
         sbomFormat: values['sbom-format'] as 'both' | 'cyclonedx' | 'spdx',
         graph: target.graph,
         findings: target.findings,
@@ -499,7 +513,7 @@ function namesToScan(graph: DependencyGraph, workspace: string): string[] {
  * plausible-looking wrong answer in a field an auditor reads as "when was this
  * scanned".
  */
-function parseTimestamp(value: string | undefined): string | undefined {
+export function parseTimestamp(value: string | undefined): string | undefined {
   if (value === undefined) return undefined
   const parsed = new Date(value)
   if (
@@ -520,7 +534,7 @@ function parseTimestamp(value: string | undefined): string | undefined {
  * pattern. Checking here means a typo is an error with a hint rather than a
  * validation failure in whatever consumes the file next.
  */
-function parseSerialNumber(value: string | undefined): string | undefined {
+export function parseSerialNumber(value: string | undefined): string | undefined {
   if (value === undefined) return undefined
   if (!/^urn:uuid:[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(value)) {
     throw new CradleError(
@@ -538,7 +552,7 @@ function parseSerialNumber(value: string | undefined): string | undefined {
  * `both` is spelled out rather than accepting a comma list, because two formats
  * is the only combination there is and a list invites `cyclonedx,cyclonedx`.
  */
-function parseFormats(
+export function parseFormats(
   value: string | undefined,
   flag: string,
   allowed: readonly [string, string],
@@ -562,7 +576,7 @@ function csafNamespace(contactEmail: string | undefined): string {
     : `mailto:${contactEmail}`
 }
 
-function isSpecVersion(value: string | undefined): value is CycloneDxSpecVersion {
+export function isSpecVersion(value: string | undefined): value is CycloneDxSpecVersion {
   return SUPPORTED_SPEC_VERSIONS.includes(value as CycloneDxSpecVersion)
 }
 
