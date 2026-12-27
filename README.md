@@ -331,7 +331,7 @@ jobs:
         with:
           node-version: '22'
       - run: npm ci
-      - uses: P-hinn/cradle-cli@v1.0.0
+      - uses: P-hinn/cradle-cli@v1.1.0
         with:
           fail-on: high
           upload-artifact: true
