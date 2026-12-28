@@ -1,0 +1,2423 @@
+{
+  "started": "2026-12-28T09:20:28.429Z",
+  "node": "v26.15.1",
+  "platform": "darwin",
+  "arch": "arm64",
+  "engine": "335ac9922c018323ec61270bfa0999a31dfa31b9813eb428d3cebbe98e012fea",
+  "release": {
+    "index.js": "319eabd299529c67d06e7854b3239701072d311f0e4e4d87f663d02152d2c948",
+    "sarif-D85jGizN.js": "eb4f37ff0593614b01a03af31bfe2acb2e10c3beb8f1773d61a418fb2b6cba78"
+  },
+  "procedure": "c027654e4729b8d5a368de08c923d2e8c45f216ba5527cf59974a59331105ff5",
+  "lock": "71b838410c2fa8feabbf1f9c93a37f846fac7861f4d9c79fc28ffd952407dd30",
+  "summary": {
+    "builds": 64,
+    "views": 224,
+    "before": {
+      "1.0.0": 64,
+      "2.0.0": 64,
+      "3.0.0": 64,
+      "open": 32
+    },
+    "after": {
+      "1.0.0": 0,
+      "2.0.0": 64,
+      "3.0.0": 64,
+      "open": 96
+    },
+    "reviewed": {
+      "1.0.0": 0,
+      "2.0.0": 24,
+      "3.0.0": 24,
+      "open": 176
+    },
+    "conflicts": 64,
+    "unsupported": 80
+  },
+  "cases": [
+    {
+      "bundler": "vite",
+      "minify": true,
+      "kind": "literal",
+      "originalSignals": [
+        [
+          "listed",
+          0
+        ]
+      ],
+      "controls": {
+        "base": "marker_shared",
+        "1.0.0": "marker_shared",
+        "2.0.0": "marker_changed",
+        "3.0.0": "marker_shared"
+      },
+      "script": "ae660ca8144ed5a8bec783f3b3838cd166a0d7af5ce45924fe9eb3d93878cf3c",
+      "shared": "3d425323801222281fc571abd028b80e2e5aee8a39da8fb8af8289552d60bd20",
+      "other": "7b5db9192901d1b0b527e435c8d3303ef994e9456202cbb4f604e0e8dc49859a",
+      "replacements": 0,
+      "rows": [
+        {
+          "map": "genuine",
+          "metadata": "none",
+          "before": null,
+          "after": null,
+          "conflict": false,
+          "reviewed": null,
+          "unsupported": false
+        },
+        {
+          "map": "genuine",
+          "metadata": "original",
+          "before": null,
+          "after": null,
+          "conflict": false,
+          "reviewed": null,
+          "unsupported": false
+        },
+        {
+          "map": "partial",
+          "metadata": "none",
+          "before": null,
+          "after": null,
+          "conflict": false,
+          "reviewed": null,
+          "unsupported": false
+        },
+        {
+          "map": "partial",
+          "metadata": "original",
+          "before": null,
+          "after": null,
+          "conflict": false,
+          "reviewed": null,
+          "unsupported": false
+        },
+        {
+          "map": "incompatible",
+          "metadata": "none",
+          "before": null,
+          "after": null,
+          "conflict": false,
+          "reviewed": null,
+          "unsupported": false
+        },
+        {
+          "map": "incompatible",
+          "metadata": "original",
+          "before": null,
+          "after": null,
+          "conflict": false,
+          "reviewed": null,
+          "unsupported": false
+        },
+        {
+          "map": "indistinguishable",
+          "metadata": "none",
+          "before": null,
+          "after": null,
+          "conflict": false,
+          "reviewed": null,
+          "unsupported": false
+        },
+        {
+          "map": "indistinguishable",
+          "metadata": "original",
+          "before": null,
+          "after": null,
+          "conflict": false,
+          "reviewed": null,
+          "unsupported": false
+        }
+      ]
+    },
+    {
+      "bundler": "vite",
+      "minify": true,
+      "kind": "object",
+      "originalSignals": [
+        [
+          "mapped",
+          9
+        ]
+      ],
+      "controls": {
+        "base": "marker_shared",
+        "1.0.0": "marker_shared",
+        "2.0.0": "marker_changed",
+        "3.0.0": "marker_shared"
+      },
+      "script": "1591a8f9e322022b2d9b50fb3b36f1b64eb63a2c6d06c1f1b8a891148e541e84",
+      "shared": "ddc3658ddc4ced3a427a3d83747e50754a18bdba1dd4834b6a0ce9520c2f6019",
+      "other": "5f9109d4343c3e5b1337fc7eea2215b66a25b909dd445a035f3586a9c41e5fa9",
+      "replacements": 0,
+      "rows": [
+        {
+          "map": "genuine",
+          "metadata": "none",
+          "before": "2.0.0",
+          "after": "2.0.0",
+          "conflict": false,
+          "reviewed": null,
+          "unsupported": true
+        },
+        {
+          "map": "genuine",
+          "metadata": "original",
+          "before": "2.0.0",
+          "after": "2.0.0",
+          "conflict": false,
+          "reviewed": null,
+          "unsupported": true
+        },
+        {
+          "map": "partial",
+          "metadata": "none",
+          "before": null,
+          "after": null,
+          "conflict": false,
+          "reviewed": null,
+          "unsupported": false
+        },
+        {
+          "map": "partial",
+          "metadata": "original",
+          "before": null,
+          "after": null,
+          "conflict": false,
+          "reviewed": null,
+          "unsupported": false
+        },
+        {
+          "map": "incompatible",
+          "metadata": "none",
+          "before": "1.0.0",
+          "after": null,
+          "conflict": true,
+          "reviewed": null,
+          "unsupported": false
+        },
+        {
+          "map": "incompatible",
+          "metadata": "original",
+          "before": "1.0.0",
+          "after": null,
+          "conflict": true,
+          "reviewed": null,
+          "unsupported": false
+        },
+        {
+          "map": "indistinguishable",
+          "metadata": "none",
+          "before": "3.0.0",
+          "after": "3.0.0",
+          "conflict": false,
+          "reviewed": null,
+          "unsupported": true
+        },
+        {
+          "map": "indistinguishable",
+          "metadata": "original",
+          "before": "3.0.0",
+          "after": "3.0.0",
+          "conflict": false,
+          "reviewed": null,
+          "unsupported": true
+        }
+      ]
+    },
+    {
+      "bundler": "vite",
+      "minify": false,
+      "kind": "literal",
+      "originalSignals": [
+        [
+          "listed",
+          0
+        ]
+      ],
+      "controls": {
+        "base": "marker_shared",
+        "1.0.0": "marker_shared",
+        "2.0.0": "marker_changed",
+        "3.0.0": "marker_shared"
+      },
+      "script": "802e805f83f361abaac4451f94004d2a606347b6cf563a9f8cbc6f34b020aca5",
+      "shared": "3d425323801222281fc571abd028b80e2e5aee8a39da8fb8af8289552d60bd20",
+      "other": "7b5db9192901d1b0b527e435c8d3303ef994e9456202cbb4f604e0e8dc49859a",
+      "replacements": 0,
+      "rows": [
+        {
+          "map": "genuine",
+          "metadata": "none",
+          "before": null,
+          "after": null,
+          "conflict": false,
+          "reviewed": null,
+          "unsupported": false
+        },
+        {
+          "map": "genuine",
+          "metadata": "original",
+          "before": null,
+          "after": null,
+          "conflict": false,
+          "reviewed": null,
+          "unsupported": false
+        },
+        {
+          "map": "partial",
+          "metadata": "none",
+          "before": null,
+          "after": null,
+          "conflict": false,
+          "reviewed": null,
+          "unsupported": false
+        },
+        {
+          "map": "partial",
+          "metadata": "original",
+          "before": null,
+          "after": null,
+          "conflict": false,
+          "reviewed": null,
+          "unsupported": false
+        },
+        {
+          "map": "incompatible",
+          "metadata": "none",
+          "before": null,
+          "after": null,
+          "conflict": false,
+          "reviewed": null,
+          "unsupported": false
+        },
+        {
+          "map": "incompatible",
+          "metadata": "original",
+          "before": null,
+          "after": null,
+          "conflict": false,
+          "reviewed": null,
+          "unsupported": false
+        },
+        {
+          "map": "indistinguishable",
+          "metadata": "none",
+          "before": null,
+          "after": null,
+          "conflict": false,
+          "reviewed": null,
+          "unsupported": false
+        },
+        {
+          "map": "indistinguishable",
+          "metadata": "original",
+          "before": null,
+          "after": null,
+          "conflict": false,
+          "reviewed": null,
+          "unsupported": false
+        }
+      ]
+    },
+    {
+      "bundler": "vite",
+      "minify": false,
+      "kind": "object",
+      "originalSignals": [
+        [
+          "mapped",
+          9
+        ]
+      ],
+      "controls": {
+        "base": "marker_shared",
+        "1.0.0": "marker_shared",
+        "2.0.0": "marker_changed",
+        "3.0.0": "marker_shared"
+      },
+      "script": "b40d89637ac4732a2d53573f1800f4b5946821badf6efb883dc041bb348b202c",
+      "shared": "ddc3658ddc4ced3a427a3d83747e50754a18bdba1dd4834b6a0ce9520c2f6019",
+      "other": "5f9109d4343c3e5b1337fc7eea2215b66a25b909dd445a035f3586a9c41e5fa9",
+      "replacements": 0,
+      "rows": [
+        {
+          "map": "genuine",
+          "metadata": "none",
+          "before": "2.0.0",
+          "after": "2.0.0",
+          "conflict": false,
+          "reviewed": null,
+          "unsupported": true
+        },
+        {
+          "map": "genuine",
+          "metadata": "original",
+          "before": "2.0.0",
+          "after": "2.0.0",
+          "conflict": false,
+          "reviewed": null,
+          "unsupported": true
+        },
+        {
+          "map": "partial",
+          "metadata": "none",
+          "before": null,
+          "after": null,
+          "conflict": false,
+          "reviewed": null,
+          "unsupported": false
+        },
+        {
+          "map": "partial",
+          "metadata": "original",
+          "before": null,
+          "after": null,
+          "conflict": false,
+          "reviewed": null,
+          "unsupported": false
+        },
+        {
+          "map": "incompatible",
+          "metadata": "none",
+          "before": "1.0.0",
+          "after": null,
+          "conflict": true,
+          "reviewed": null,
+          "unsupported": false
+        },
+        {
+          "map": "incompatible",
+          "metadata": "original",
+          "before": "1.0.0",
+          "after": null,
+          "conflict": true,
+          "reviewed": null,
+          "unsupported": false
+        },
+        {
+          "map": "indistinguishable",
+          "metadata": "none",
+          "before": "3.0.0",
+          "after": "3.0.0",
+          "conflict": false,
+          "reviewed": null,
+          "unsupported": true
+        },
+        {
+          "map": "indistinguishable",
+          "metadata": "original",
+          "before": "3.0.0",
+          "after": "3.0.0",
+          "conflict": false,
+          "reviewed": null,
+          "unsupported": true
+        }
+      ]
+    },
+    {
+      "bundler": "esbuild",
+      "minify": true,
+      "kind": "literal",
+      "originalSignals": [
+        [
+          "mapped",
+          3
+        ]
+      ],
+      "controls": {
+        "base": "marker_shared",
+        "1.0.0": "marker_shared",
+        "2.0.0": "marker_changed",
+        "3.0.0": "marker_shared"
+      },
+      "script": "d35518bc263282b80a1a86a3c7e919fc9439b849875bbc5d16314f12e683b74d",
+      "shared": "3d425323801222281fc571abd028b80e2e5aee8a39da8fb8af8289552d60bd20",
+      "other": "7b5db9192901d1b0b527e435c8d3303ef994e9456202cbb4f604e0e8dc49859a",
+      "replacements": 3,
+      "rows": [
+        {
+          "map": "genuine",
+          "metadata": "none",
+          "before": "2.0.0",
+          "after": "2.0.0",
+          "conflict": false,
+          "reviewed": null,
+          "unsupported": true
+        },
+        {
+          "map": "genuine",
+          "metadata": "original",
+          "before": "2.0.0",
+          "after": "2.0.0",
+          "conflict": false,
+          "reviewed": "2.0.0",
+          "unsupported": false
+        },
+        {
+          "map": "genuine",
+          "metadata": "incompatible",
+          "before": "2.0.0",
+          "after": "2.0.0",
+          "conflict": false,
+          "reviewed": null,
+          "unsupported": true
+        },
+        {
+          "map": "genuine",
+          "metadata": "indistinguishable",
+          "before": "2.0.0",
+          "after": "2.0.0",
+          "conflict": false,
+          "reviewed": null,
+          "unsupported": true
+        },
+        {
+          "map": "partial",
+          "metadata": "none",
+          "before": null,
+          "after": null,
+          "conflict": false,
+          "reviewed": null,
+          "unsupported": false
+        },
+        {
+          "map": "partial",
+          "metadata": "original",
+          "before": "2.0.0",
+          "after": "2.0.0",
+          "conflict": false,
+          "reviewed": "2.0.0",
+          "unsupported": false
+        },
+        {
+          "map": "partial",
+          "metadata": "incompatible",
+          "before": "1.0.0",
+          "after": null,
+          "conflict": true,
+          "reviewed": null,
+          "unsupported": false
+        },
+        {
+          "map": "partial",
+          "metadata": "indistinguishable",
+          "before": "3.0.0",
+          "after": "3.0.0",
+          "conflict": false,
+          "reviewed": "3.0.0",
+          "unsupported": false
+        },
+        {
+          "map": "incompatible",
+          "metadata": "none",
+          "before": "1.0.0",
+          "after": null,
+          "conflict": true,
+          "reviewed": null,
+          "unsupported": false
+        },
+        {
+          "map": "incompatible",
+          "metadata": "original",
+          "before": "1.0.0",
+          "after": null,
+          "conflict": true,
+          "reviewed": null,
+          "unsupported": false
+        },
+        {
+          "map": "incompatible",
+          "metadata": "incompatible",
+          "before": "1.0.0",
+          "after": null,
+          "conflict": true,
+          "reviewed": null,
+          "unsupported": false
+        },
+        {
+          "map": "incompatible",
+          "metadata": "indistinguishable",
+          "before": "1.0.0",
+          "after": null,
+          "conflict": true,
+          "reviewed": null,
+          "unsupported": false
+        },
+        {
+          "map": "indistinguishable",
+          "metadata": "none",
+          "before": "3.0.0",
+          "after": "3.0.0",
+          "conflict": false,
+          "reviewed": null,
+          "unsupported": true
+        },
+        {
+          "map": "indistinguishable",
+          "metadata": "original",
+          "before": "3.0.0",
+          "after": "3.0.0",
+          "conflict": false,
+          "reviewed": null,
+          "unsupported": true
+        },
+        {
+          "map": "indistinguishable",
+          "metadata": "incompatible",
+          "before": "3.0.0",
+          "after": "3.0.0",
+          "conflict": false,
+          "reviewed": null,
+          "unsupported": true
+        },
+        {
+          "map": "indistinguishable",
+          "metadata": "indistinguishable",
+          "before": "3.0.0",
+          "after": "3.0.0",
+          "conflict": false,
+          "reviewed": "3.0.0",
+          "unsupported": false
+        }
+      ]
+    },
+    {
+      "bundler": "esbuild",
+      "minify": true,
+      "kind": "object",
+      "originalSignals": [
+        [
+          "mapped",
+          9
+        ]
+      ],
+      "controls": {
+        "base": "marker_shared",
+        "1.0.0": "marker_shared",
+        "2.0.0": "marker_changed",
+        "3.0.0": "marker_shared"
+      },
+      "script": "3b21f03cee9d0b28a114527112fdc83b8015d9ba16a94bbed71ceb365186305c",
+      "shared": "ddc3658ddc4ced3a427a3d83747e50754a18bdba1dd4834b6a0ce9520c2f6019",
+      "other": "5f9109d4343c3e5b1337fc7eea2215b66a25b909dd445a035f3586a9c41e5fa9",
+      "replacements": 3,
+      "rows": [
+        {
+          "map": "genuine",
+          "metadata": "none",
+          "before": "2.0.0",
+          "after": "2.0.0",
+          "conflict": false,
+          "reviewed": null,
+          "unsupported": true
+        },
+        {
+          "map": "genuine",
+          "metadata": "original",
+          "before": "2.0.0",
+          "after": "2.0.0",
+          "conflict": false,
+          "reviewed": "2.0.0",
+          "unsupported": false
+        },
+        {
+          "map": "genuine",
+          "metadata": "incompatible",
+          "before": "2.0.0",
+          "after": "2.0.0",
+          "conflict": false,
+          "reviewed": null,
+          "unsupported": true
+        },
+        {
+          "map": "genuine",
+          "metadata": "indistinguishable",
+          "before": "2.0.0",
+          "after": "2.0.0",
+          "conflict": false,
+          "reviewed": null,
+          "unsupported": true
+        },
+        {
+          "map": "partial",
+          "metadata": "none",
+          "before": null,
+          "after": null,
+          "conflict": false,
+          "reviewed": null,
+          "unsupported": false
+        },
+        {
+          "map": "partial",
+          "metadata": "original",
+          "before": "2.0.0",
+          "after": "2.0.0",
+          "conflict": false,
+          "reviewed": "2.0.0",
+          "unsupported": false
+        },
+        {
+          "map": "partial",
+          "metadata": "incompatible",
+          "before": "1.0.0",
+          "after": null,
+          "conflict": true,
+          "reviewed": null,
+          "unsupported": false
+        },
+        {
+          "map": "partial",
+          "metadata": "indistinguishable",
+          "before": "3.0.0",
+          "after": "3.0.0",
+          "conflict": false,
+          "reviewed": "3.0.0",
+          "unsupported": false
+        },
+        {
+          "map": "incompatible",
+          "metadata": "none",
+          "before": "1.0.0",
+          "after": null,
+          "conflict": true,
+          "reviewed": null,
+          "unsupported": false
+        },
+        {
+          "map": "incompatible",
+          "metadata": "original",
+          "before": "1.0.0",
+          "after": null,
+          "conflict": true,
+          "reviewed": null,
+          "unsupported": false
+        },
+        {
+          "map": "incompatible",
+          "metadata": "incompatible",
+          "before": "1.0.0",
+          "after": null,
+          "conflict": true,
+          "reviewed": null,
+          "unsupported": false
+        },
+        {
+          "map": "incompatible",
+          "metadata": "indistinguishable",
+          "before": "1.0.0",
+          "after": null,
+          "conflict": true,
+          "reviewed": null,
+          "unsupported": false
+        },
+        {
+          "map": "indistinguishable",
+          "metadata": "none",
+          "before": "3.0.0",
+          "after": "3.0.0",
+          "conflict": false,
+          "reviewed": null,
+          "unsupported": true
+        },
+        {
+          "map": "indistinguishable",
+          "metadata": "original",
+          "before": "3.0.0",
+          "after": "3.0.0",
+          "conflict": false,
+          "reviewed": null,
+          "unsupported": true
+        },
+        {
+          "map": "indistinguishable",
+          "metadata": "incompatible",
+          "before": "3.0.0",
+          "after": "3.0.0",
+          "conflict": false,
+          "reviewed": null,
+          "unsupported": true
+        },
+        {
+          "map": "indistinguishable",
+          "metadata": "indistinguishable",
+          "before": "3.0.0",
+          "after": "3.0.0",
+          "conflict": false,
+          "reviewed": "3.0.0",
+          "unsupported": false
+        }
+      ]
+    },
+    {
+      "bundler": "esbuild",
+      "minify": false,
+      "kind": "literal",
+      "originalSignals": [
+        [
+          "mapped",
+          3
+        ]
+      ],
+      "controls": {
+        "base": "marker_shared",
+        "1.0.0": "marker_shared",
+        "2.0.0": "marker_changed",
+        "3.0.0": "marker_shared"
+      },
+      "script": "072ac7430fceed2c91354645cd2b23b530168c96ab61ce4088a9fb989f5e0210",
+      "shared": "3d425323801222281fc571abd028b80e2e5aee8a39da8fb8af8289552d60bd20",
+      "other": "7b5db9192901d1b0b527e435c8d3303ef994e9456202cbb4f604e0e8dc49859a",
+      "replacements": 3,
+      "rows": [
+        {
+          "map": "genuine",
+          "metadata": "none",
+          "before": "2.0.0",
+          "after": "2.0.0",
+          "conflict": false,
+          "reviewed": null,
+          "unsupported": true
+        },
+        {
+          "map": "genuine",
+          "metadata": "original",
+          "before": "2.0.0",
+          "after": "2.0.0",
+          "conflict": false,
+          "reviewed": "2.0.0",
+          "unsupported": false
+        },
+        {
+          "map": "genuine",
+          "metadata": "incompatible",
+          "before": "2.0.0",
+          "after": "2.0.0",
+          "conflict": false,
+          "reviewed": null,
+          "unsupported": true
+        },
+        {
+          "map": "genuine",
+          "metadata": "indistinguishable",
+          "before": "2.0.0",
+          "after": "2.0.0",
+          "conflict": false,
+          "reviewed": null,
+          "unsupported": true
+        },
+        {
+          "map": "partial",
+          "metadata": "none",
+          "before": null,
+          "after": null,
+          "conflict": false,
+          "reviewed": null,
+          "unsupported": false
+        },
+        {
+          "map": "partial",
+          "metadata": "original",
+          "before": "2.0.0",
+          "after": "2.0.0",
+          "conflict": false,
+          "reviewed": "2.0.0",
+          "unsupported": false
+        },
+        {
+          "map": "partial",
+          "metadata": "incompatible",
+          "before": "1.0.0",
+          "after": null,
+          "conflict": true,
+          "reviewed": null,
+          "unsupported": false
+        },
+        {
+          "map": "partial",
+          "metadata": "indistinguishable",
+          "before": "3.0.0",
+          "after": "3.0.0",
+          "conflict": false,
+          "reviewed": "3.0.0",
+          "unsupported": false
+        },
+        {
+          "map": "incompatible",
+          "metadata": "none",
+          "before": "1.0.0",
+          "after": null,
+          "conflict": true,
+          "reviewed": null,
+          "unsupported": false
+        },
+        {
+          "map": "incompatible",
+          "metadata": "original",
+          "before": "1.0.0",
+          "after": null,
+          "conflict": true,
+          "reviewed": null,
+          "unsupported": false
+        },
+        {
+          "map": "incompatible",
+          "metadata": "incompatible",
+          "before": "1.0.0",
+          "after": null,
+          "conflict": true,
+          "reviewed": null,
+          "unsupported": false
+        },
+        {
+          "map": "incompatible",
+          "metadata": "indistinguishable",
+          "before": "1.0.0",
+          "after": null,
+          "conflict": true,
+          "reviewed": null,
+          "unsupported": false
+        },
+        {
+          "map": "indistinguishable",
+          "metadata": "none",
+          "before": "3.0.0",
+          "after": "3.0.0",
+          "conflict": false,
+          "reviewed": null,
+          "unsupported": true
+        },
+        {
+          "map": "indistinguishable",
+          "metadata": "original",
+          "before": "3.0.0",
+          "after": "3.0.0",
+          "conflict": false,
+          "reviewed": null,
+          "unsupported": true
+        },
+        {
+          "map": "indistinguishable",
+          "metadata": "incompatible",
+          "before": "3.0.0",
+          "after": "3.0.0",
+          "conflict": false,
+          "reviewed": null,
+          "unsupported": true
+        },
+        {
+          "map": "indistinguishable",
+          "metadata": "indistinguishable",
+          "before": "3.0.0",
+          "after": "3.0.0",
+          "conflict": false,
+          "reviewed": "3.0.0",
+          "unsupported": false
+        }
+      ]
+    },
+    {
+      "bundler": "esbuild",
+      "minify": false,
+      "kind": "object",
+      "originalSignals": [
+        [
+          "mapped",
+          9
+        ]
+      ],
+      "controls": {
+        "base": "marker_shared",
+        "1.0.0": "marker_shared",
+        "2.0.0": "marker_changed",
+        "3.0.0": "marker_shared"
+      },
+      "script": "2e66f039fea3b6d43e5eb79bdbc7098950e86c2b9a57ae542706528b55f97c39",
+      "shared": "ddc3658ddc4ced3a427a3d83747e50754a18bdba1dd4834b6a0ce9520c2f6019",
+      "other": "5f9109d4343c3e5b1337fc7eea2215b66a25b909dd445a035f3586a9c41e5fa9",
+      "replacements": 3,
+      "rows": [
+        {
+          "map": "genuine",
+          "metadata": "none",
+          "before": "2.0.0",
+          "after": "2.0.0",
+          "conflict": false,
+          "reviewed": null,
+          "unsupported": true
+        },
+        {
+          "map": "genuine",
+          "metadata": "original",
+          "before": "2.0.0",
+          "after": "2.0.0",
+          "conflict": false,
+          "reviewed": "2.0.0",
+          "unsupported": false
+        },
+        {
+          "map": "genuine",
+          "metadata": "incompatible",
+          "before": "2.0.0",
+          "after": "2.0.0",
+          "conflict": false,
+          "reviewed": null,
+          "unsupported": true
+        },
+        {
+          "map": "genuine",
+          "metadata": "indistinguishable",
+          "before": "2.0.0",
+          "after": "2.0.0",
+          "conflict": false,
+          "reviewed": null,
+          "unsupported": true
+        },
+        {
+          "map": "partial",
+          "metadata": "none",
+          "before": null,
+          "after": null,
+          "conflict": false,
+          "reviewed": null,
+          "unsupported": false
+        },
+        {
+          "map": "partial",
+          "metadata": "original",
+          "before": "2.0.0",
+          "after": "2.0.0",
+          "conflict": false,
+          "reviewed": "2.0.0",
+          "unsupported": false
+        },
+        {
+          "map": "partial",
+          "metadata": "incompatible",
+          "before": "1.0.0",
+          "after": null,
+          "conflict": true,
+          "reviewed": null,
+          "unsupported": false
+        },
+        {
+          "map": "partial",
+          "metadata": "indistinguishable",
+          "before": "3.0.0",
+          "after": "3.0.0",
+          "conflict": false,
+          "reviewed": "3.0.0",
+          "unsupported": false
+        },
+        {
+          "map": "incompatible",
+          "metadata": "none",
+          "before": "1.0.0",
+          "after": null,
+          "conflict": true,
+          "reviewed": null,
+          "unsupported": false
+        },
+        {
+          "map": "incompatible",
+          "metadata": "original",
+          "before": "1.0.0",
+          "after": null,
+          "conflict": true,
+          "reviewed": null,
+          "unsupported": false
+        },
+        {
+          "map": "incompatible",
+          "metadata": "incompatible",
+          "before": "1.0.0",
+          "after": null,
+          "conflict": true,
+          "reviewed": null,
+          "unsupported": false
+        },
+        {
+          "map": "incompatible",
+          "metadata": "indistinguishable",
+          "before": "1.0.0",
+          "after": null,
+          "conflict": true,
+          "reviewed": null,
+          "unsupported": false
+        },
+        {
+          "map": "indistinguishable",
+          "metadata": "none",
+          "before": "3.0.0",
+          "after": "3.0.0",
+          "conflict": false,
+          "reviewed": null,
+          "unsupported": true
+        },
+        {
+          "map": "indistinguishable",
+          "metadata": "original",
+          "before": "3.0.0",
+          "after": "3.0.0",
+          "conflict": false,
+          "reviewed": null,
+          "unsupported": true
+        },
+        {
+          "map": "indistinguishable",
+          "metadata": "incompatible",
+          "before": "3.0.0",
+          "after": "3.0.0",
+          "conflict": false,
+          "reviewed": null,
+          "unsupported": true
+        },
+        {
+          "map": "indistinguishable",
+          "metadata": "indistinguishable",
+          "before": "3.0.0",
+          "after": "3.0.0",
+          "conflict": false,
+          "reviewed": "3.0.0",
+          "unsupported": false
+        }
+      ]
+    },
+    {
+      "bundler": "rollup",
+      "minify": true,
+      "kind": "literal",
+      "originalSignals": [
+        [
+          "mapped",
+          3
+        ]
+      ],
+      "controls": {
+        "base": "marker_shared",
+        "1.0.0": "marker_shared",
+        "2.0.0": "marker_changed",
+        "3.0.0": "marker_shared"
+      },
+      "script": "bb82f1d818dedf27766dc15c5b2958f35f7f34416f66a238cd8896f9286251a8",
+      "shared": "3d425323801222281fc571abd028b80e2e5aee8a39da8fb8af8289552d60bd20",
+      "other": "7b5db9192901d1b0b527e435c8d3303ef994e9456202cbb4f604e0e8dc49859a",
+      "replacements": 2,
+      "rows": [
+        {
+          "map": "genuine",
+          "metadata": "none",
+          "before": "2.0.0",
+          "after": "2.0.0",
+          "conflict": false,
+          "reviewed": null,
+          "unsupported": true
+        },
+        {
+          "map": "genuine",
+          "metadata": "original",
+          "before": "2.0.0",
+          "after": "2.0.0",
+          "conflict": false,
+          "reviewed": "2.0.0",
+          "unsupported": false
+        },
+        {
+          "map": "genuine",
+          "metadata": "incompatible",
+          "before": "2.0.0",
+          "after": "2.0.0",
+          "conflict": false,
+          "reviewed": null,
+          "unsupported": true
+        },
+        {
+          "map": "genuine",
+          "metadata": "indistinguishable",
+          "before": "2.0.0",
+          "after": "2.0.0",
+          "conflict": false,
+          "reviewed": null,
+          "unsupported": true
+        },
+        {
+          "map": "partial",
+          "metadata": "none",
+          "before": null,
+          "after": null,
+          "conflict": false,
+          "reviewed": null,
+          "unsupported": false
+        },
+        {
+          "map": "partial",
+          "metadata": "original",
+          "before": "2.0.0",
+          "after": "2.0.0",
+          "conflict": false,
+          "reviewed": "2.0.0",
+          "unsupported": false
+        },
+        {
+          "map": "partial",
+          "metadata": "incompatible",
+          "before": "1.0.0",
+          "after": null,
+          "conflict": true,
+          "reviewed": null,
+          "unsupported": false
+        },
+        {
+          "map": "partial",
+          "metadata": "indistinguishable",
+          "before": "3.0.0",
+          "after": "3.0.0",
+          "conflict": false,
+          "reviewed": "3.0.0",
+          "unsupported": false
+        },
+        {
+          "map": "incompatible",
+          "metadata": "none",
+          "before": "1.0.0",
+          "after": null,
+          "conflict": true,
+          "reviewed": null,
+          "unsupported": false
+        },
+        {
+          "map": "incompatible",
+          "metadata": "original",
+          "before": "1.0.0",
+          "after": null,
+          "conflict": true,
+          "reviewed": null,
+          "unsupported": false
+        },
+        {
+          "map": "incompatible",
+          "metadata": "incompatible",
+          "before": "1.0.0",
+          "after": null,
+          "conflict": true,
+          "reviewed": null,
+          "unsupported": false
+        },
+        {
+          "map": "incompatible",
+          "metadata": "indistinguishable",
+          "before": "1.0.0",
+          "after": null,
+          "conflict": true,
+          "reviewed": null,
+          "unsupported": false
+        },
+        {
+          "map": "indistinguishable",
+          "metadata": "none",
+          "before": "3.0.0",
+          "after": "3.0.0",
+          "conflict": false,
+          "reviewed": null,
+          "unsupported": true
+        },
+        {
+          "map": "indistinguishable",
+          "metadata": "original",
+          "before": "3.0.0",
+          "after": "3.0.0",
+          "conflict": false,
+          "reviewed": null,
+          "unsupported": true
+        },
+        {
+          "map": "indistinguishable",
+          "metadata": "incompatible",
+          "before": "3.0.0",
+          "after": "3.0.0",
+          "conflict": false,
+          "reviewed": null,
+          "unsupported": true
+        },
+        {
+          "map": "indistinguishable",
+          "metadata": "indistinguishable",
+          "before": "3.0.0",
+          "after": "3.0.0",
+          "conflict": false,
+          "reviewed": "3.0.0",
+          "unsupported": false
+        }
+      ]
+    },
+    {
+      "bundler": "rollup",
+      "minify": true,
+      "kind": "object",
+      "originalSignals": [
+        [
+          "mapped",
+          9
+        ]
+      ],
+      "controls": {
+        "base": "marker_shared",
+        "1.0.0": "marker_shared",
+        "2.0.0": "marker_changed",
+        "3.0.0": "marker_shared"
+      },
+      "script": "664d1b2b1fb23c29335159e394ff618b41c5becdfdf39648a7896d087c6c97c3",
+      "shared": "ddc3658ddc4ced3a427a3d83747e50754a18bdba1dd4834b6a0ce9520c2f6019",
+      "other": "5f9109d4343c3e5b1337fc7eea2215b66a25b909dd445a035f3586a9c41e5fa9",
+      "replacements": 2,
+      "rows": [
+        {
+          "map": "genuine",
+          "metadata": "none",
+          "before": "2.0.0",
+          "after": "2.0.0",
+          "conflict": false,
+          "reviewed": null,
+          "unsupported": true
+        },
+        {
+          "map": "genuine",
+          "metadata": "original",
+          "before": "2.0.0",
+          "after": "2.0.0",
+          "conflict": false,
+          "reviewed": "2.0.0",
+          "unsupported": false
+        },
+        {
+          "map": "genuine",
+          "metadata": "incompatible",
+          "before": "2.0.0",
+          "after": "2.0.0",
+          "conflict": false,
+          "reviewed": null,
+          "unsupported": true
+        },
+        {
+          "map": "genuine",
+          "metadata": "indistinguishable",
+          "before": "2.0.0",
+          "after": "2.0.0",
+          "conflict": false,
+          "reviewed": null,
+          "unsupported": true
+        },
+        {
+          "map": "partial",
+          "metadata": "none",
+          "before": null,
+          "after": null,
+          "conflict": false,
+          "reviewed": null,
+          "unsupported": false
+        },
+        {
+          "map": "partial",
+          "metadata": "original",
+          "before": "2.0.0",
+          "after": "2.0.0",
+          "conflict": false,
+          "reviewed": "2.0.0",
+          "unsupported": false
+        },
+        {
+          "map": "partial",
+          "metadata": "incompatible",
+          "before": "1.0.0",
+          "after": null,
+          "conflict": true,
+          "reviewed": null,
+          "unsupported": false
+        },
+        {
+          "map": "partial",
+          "metadata": "indistinguishable",
+          "before": "3.0.0",
+          "after": "3.0.0",
+          "conflict": false,
+          "reviewed": "3.0.0",
+          "unsupported": false
+        },
+        {
+          "map": "incompatible",
+          "metadata": "none",
+          "before": "1.0.0",
+          "after": null,
+          "conflict": true,
+          "reviewed": null,
+          "unsupported": false
+        },
+        {
+          "map": "incompatible",
+          "metadata": "original",
+          "before": "1.0.0",
+          "after": null,
+          "conflict": true,
+          "reviewed": null,
+          "unsupported": false
+        },
+        {
+          "map": "incompatible",
+          "metadata": "incompatible",
+          "before": "1.0.0",
+          "after": null,
+          "conflict": true,
+          "reviewed": null,
+          "unsupported": false
+        },
+        {
+          "map": "incompatible",
+          "metadata": "indistinguishable",
+          "before": "1.0.0",
+          "after": null,
+          "conflict": true,
+          "reviewed": null,
+          "unsupported": false
+        },
+        {
+          "map": "indistinguishable",
+          "metadata": "none",
+          "before": "3.0.0",
+          "after": "3.0.0",
+          "conflict": false,
+          "reviewed": null,
+          "unsupported": true
+        },
+        {
+          "map": "indistinguishable",
+          "metadata": "original",
+          "before": "3.0.0",
+          "after": "3.0.0",
+          "conflict": false,
+          "reviewed": null,
+          "unsupported": true
+        },
+        {
+          "map": "indistinguishable",
+          "metadata": "incompatible",
+          "before": "3.0.0",
+          "after": "3.0.0",
+          "conflict": false,
+          "reviewed": null,
+          "unsupported": true
+        },
+        {
+          "map": "indistinguishable",
+          "metadata": "indistinguishable",
+          "before": "3.0.0",
+          "after": "3.0.0",
+          "conflict": false,
+          "reviewed": "3.0.0",
+          "unsupported": false
+        }
+      ]
+    },
+    {
+      "bundler": "rollup",
+      "minify": false,
+      "kind": "literal",
+      "originalSignals": [
+        [
+          "mapped",
+          5
+        ]
+      ],
+      "controls": {
+        "base": "marker_shared",
+        "1.0.0": "marker_shared",
+        "2.0.0": "marker_changed",
+        "3.0.0": "marker_shared"
+      },
+      "script": "946d3fa3431c3e1b3b74fd94ff3c19ee36e189ba42071b4e0df883118d85a9fd",
+      "shared": "3d425323801222281fc571abd028b80e2e5aee8a39da8fb8af8289552d60bd20",
+      "other": "7b5db9192901d1b0b527e435c8d3303ef994e9456202cbb4f604e0e8dc49859a",
+      "replacements": 2,
+      "rows": [
+        {
+          "map": "genuine",
+          "metadata": "none",
+          "before": "2.0.0",
+          "after": "2.0.0",
+          "conflict": false,
+          "reviewed": null,
+          "unsupported": true
+        },
+        {
+          "map": "genuine",
+          "metadata": "original",
+          "before": "2.0.0",
+          "after": "2.0.0",
+          "conflict": false,
+          "reviewed": "2.0.0",
+          "unsupported": false
+        },
+        {
+          "map": "genuine",
+          "metadata": "incompatible",
+          "before": "2.0.0",
+          "after": "2.0.0",
+          "conflict": false,
+          "reviewed": null,
+          "unsupported": true
+        },
+        {
+          "map": "genuine",
+          "metadata": "indistinguishable",
+          "before": "2.0.0",
+          "after": "2.0.0",
+          "conflict": false,
+          "reviewed": null,
+          "unsupported": true
+        },
+        {
+          "map": "partial",
+          "metadata": "none",
+          "before": null,
+          "after": null,
+          "conflict": false,
+          "reviewed": null,
+          "unsupported": false
+        },
+        {
+          "map": "partial",
+          "metadata": "original",
+          "before": "2.0.0",
+          "after": "2.0.0",
+          "conflict": false,
+          "reviewed": "2.0.0",
+          "unsupported": false
+        },
+        {
+          "map": "partial",
+          "metadata": "incompatible",
+          "before": "1.0.0",
+          "after": null,
+          "conflict": true,
+          "reviewed": null,
+          "unsupported": false
+        },
+        {
+          "map": "partial",
+          "metadata": "indistinguishable",
+          "before": "3.0.0",
+          "after": "3.0.0",
+          "conflict": false,
+          "reviewed": "3.0.0",
+          "unsupported": false
+        },
+        {
+          "map": "incompatible",
+          "metadata": "none",
+          "before": "1.0.0",
+          "after": null,
+          "conflict": true,
+          "reviewed": null,
+          "unsupported": false
+        },
+        {
+          "map": "incompatible",
+          "metadata": "original",
+          "before": "1.0.0",
+          "after": null,
+          "conflict": true,
+          "reviewed": null,
+          "unsupported": false
+        },
+        {
+          "map": "incompatible",
+          "metadata": "incompatible",
+          "before": "1.0.0",
+          "after": null,
+          "conflict": true,
+          "reviewed": null,
+          "unsupported": false
+        },
+        {
+          "map": "incompatible",
+          "metadata": "indistinguishable",
+          "before": "1.0.0",
+          "after": null,
+          "conflict": true,
+          "reviewed": null,
+          "unsupported": false
+        },
+        {
+          "map": "indistinguishable",
+          "metadata": "none",
+          "before": "3.0.0",
+          "after": "3.0.0",
+          "conflict": false,
+          "reviewed": null,
+          "unsupported": true
+        },
+        {
+          "map": "indistinguishable",
+          "metadata": "original",
+          "before": "3.0.0",
+          "after": "3.0.0",
+          "conflict": false,
+          "reviewed": null,
+          "unsupported": true
+        },
+        {
+          "map": "indistinguishable",
+          "metadata": "incompatible",
+          "before": "3.0.0",
+          "after": "3.0.0",
+          "conflict": false,
+          "reviewed": null,
+          "unsupported": true
+        },
+        {
+          "map": "indistinguishable",
+          "metadata": "indistinguishable",
+          "before": "3.0.0",
+          "after": "3.0.0",
+          "conflict": false,
+          "reviewed": "3.0.0",
+          "unsupported": false
+        }
+      ]
+    },
+    {
+      "bundler": "rollup",
+      "minify": false,
+      "kind": "object",
+      "originalSignals": [
+        [
+          "mapped",
+          14
+        ]
+      ],
+      "controls": {
+        "base": "marker_shared",
+        "1.0.0": "marker_shared",
+        "2.0.0": "marker_changed",
+        "3.0.0": "marker_shared"
+      },
+      "script": "8fa3a419334df4e625b66dcbc3a8dbae64444215f7a2103bc165484b6c07af89",
+      "shared": "ddc3658ddc4ced3a427a3d83747e50754a18bdba1dd4834b6a0ce9520c2f6019",
+      "other": "5f9109d4343c3e5b1337fc7eea2215b66a25b909dd445a035f3586a9c41e5fa9",
+      "replacements": 2,
+      "rows": [
+        {
+          "map": "genuine",
+          "metadata": "none",
+          "before": "2.0.0",
+          "after": "2.0.0",
+          "conflict": false,
+          "reviewed": null,
+          "unsupported": true
+        },
+        {
+          "map": "genuine",
+          "metadata": "original",
+          "before": "2.0.0",
+          "after": "2.0.0",
+          "conflict": false,
+          "reviewed": "2.0.0",
+          "unsupported": false
+        },
+        {
+          "map": "genuine",
+          "metadata": "incompatible",
+          "before": "2.0.0",
+          "after": "2.0.0",
+          "conflict": false,
+          "reviewed": null,
+          "unsupported": true
+        },
+        {
+          "map": "genuine",
+          "metadata": "indistinguishable",
+          "before": "2.0.0",
+          "after": "2.0.0",
+          "conflict": false,
+          "reviewed": null,
+          "unsupported": true
+        },
+        {
+          "map": "partial",
+          "metadata": "none",
+          "before": null,
+          "after": null,
+          "conflict": false,
+          "reviewed": null,
+          "unsupported": false
+        },
+        {
+          "map": "partial",
+          "metadata": "original",
+          "before": "2.0.0",
+          "after": "2.0.0",
+          "conflict": false,
+          "reviewed": "2.0.0",
+          "unsupported": false
+        },
+        {
+          "map": "partial",
+          "metadata": "incompatible",
+          "before": "1.0.0",
+          "after": null,
+          "conflict": true,
+          "reviewed": null,
+          "unsupported": false
+        },
+        {
+          "map": "partial",
+          "metadata": "indistinguishable",
+          "before": "3.0.0",
+          "after": "3.0.0",
+          "conflict": false,
+          "reviewed": "3.0.0",
+          "unsupported": false
+        },
+        {
+          "map": "incompatible",
+          "metadata": "none",
+          "before": "1.0.0",
+          "after": null,
+          "conflict": true,
+          "reviewed": null,
+          "unsupported": false
+        },
+        {
+          "map": "incompatible",
+          "metadata": "original",
+          "before": "1.0.0",
+          "after": null,
+          "conflict": true,
+          "reviewed": null,
+          "unsupported": false
+        },
+        {
+          "map": "incompatible",
+          "metadata": "incompatible",
+          "before": "1.0.0",
+          "after": null,
+          "conflict": true,
+          "reviewed": null,
+          "unsupported": false
+        },
+        {
+          "map": "incompatible",
+          "metadata": "indistinguishable",
+          "before": "1.0.0",
+          "after": null,
+          "conflict": true,
+          "reviewed": null,
+          "unsupported": false
+        },
+        {
+          "map": "indistinguishable",
+          "metadata": "none",
+          "before": "3.0.0",
+          "after": "3.0.0",
+          "conflict": false,
+          "reviewed": null,
+          "unsupported": true
+        },
+        {
+          "map": "indistinguishable",
+          "metadata": "original",
+          "before": "3.0.0",
+          "after": "3.0.0",
+          "conflict": false,
+          "reviewed": null,
+          "unsupported": true
+        },
+        {
+          "map": "indistinguishable",
+          "metadata": "incompatible",
+          "before": "3.0.0",
+          "after": "3.0.0",
+          "conflict": false,
+          "reviewed": null,
+          "unsupported": true
+        },
+        {
+          "map": "indistinguishable",
+          "metadata": "indistinguishable",
+          "before": "3.0.0",
+          "after": "3.0.0",
+          "conflict": false,
+          "reviewed": "3.0.0",
+          "unsupported": false
+        }
+      ]
+    },
+    {
+      "bundler": "webpack",
+      "minify": true,
+      "kind": "literal",
+      "originalSignals": [
+        [
+          "mapped",
+          1
+        ]
+      ],
+      "controls": {
+        "base": "marker_shared",
+        "1.0.0": "marker_shared",
+        "2.0.0": "marker_changed",
+        "3.0.0": "marker_shared"
+      },
+      "script": "918b0eaae513fcf614cc5eaabe5e241c8a4af341029b3fcc8d6b39ef62dc0657",
+      "shared": "3d425323801222281fc571abd028b80e2e5aee8a39da8fb8af8289552d60bd20",
+      "other": "7b5db9192901d1b0b527e435c8d3303ef994e9456202cbb4f604e0e8dc49859a",
+      "replacements": 6,
+      "rows": [
+        {
+          "map": "genuine",
+          "metadata": "none",
+          "before": "2.0.0",
+          "after": "2.0.0",
+          "conflict": false,
+          "reviewed": null,
+          "unsupported": true
+        },
+        {
+          "map": "genuine",
+          "metadata": "original",
+          "before": "2.0.0",
+          "after": "2.0.0",
+          "conflict": false,
+          "reviewed": "2.0.0",
+          "unsupported": false
+        },
+        {
+          "map": "genuine",
+          "metadata": "incompatible",
+          "before": "2.0.0",
+          "after": "2.0.0",
+          "conflict": false,
+          "reviewed": null,
+          "unsupported": true
+        },
+        {
+          "map": "genuine",
+          "metadata": "indistinguishable",
+          "before": "2.0.0",
+          "after": "2.0.0",
+          "conflict": false,
+          "reviewed": null,
+          "unsupported": true
+        },
+        {
+          "map": "partial",
+          "metadata": "none",
+          "before": null,
+          "after": null,
+          "conflict": false,
+          "reviewed": null,
+          "unsupported": false
+        },
+        {
+          "map": "partial",
+          "metadata": "original",
+          "before": "2.0.0",
+          "after": "2.0.0",
+          "conflict": false,
+          "reviewed": "2.0.0",
+          "unsupported": false
+        },
+        {
+          "map": "partial",
+          "metadata": "incompatible",
+          "before": "1.0.0",
+          "after": null,
+          "conflict": true,
+          "reviewed": null,
+          "unsupported": false
+        },
+        {
+          "map": "partial",
+          "metadata": "indistinguishable",
+          "before": "3.0.0",
+          "after": "3.0.0",
+          "conflict": false,
+          "reviewed": "3.0.0",
+          "unsupported": false
+        },
+        {
+          "map": "incompatible",
+          "metadata": "none",
+          "before": "1.0.0",
+          "after": null,
+          "conflict": true,
+          "reviewed": null,
+          "unsupported": false
+        },
+        {
+          "map": "incompatible",
+          "metadata": "original",
+          "before": "1.0.0",
+          "after": null,
+          "conflict": true,
+          "reviewed": null,
+          "unsupported": false
+        },
+        {
+          "map": "incompatible",
+          "metadata": "incompatible",
+          "before": "1.0.0",
+          "after": null,
+          "conflict": true,
+          "reviewed": null,
+          "unsupported": false
+        },
+        {
+          "map": "incompatible",
+          "metadata": "indistinguishable",
+          "before": "1.0.0",
+          "after": null,
+          "conflict": true,
+          "reviewed": null,
+          "unsupported": false
+        },
+        {
+          "map": "indistinguishable",
+          "metadata": "none",
+          "before": "3.0.0",
+          "after": "3.0.0",
+          "conflict": false,
+          "reviewed": null,
+          "unsupported": true
+        },
+        {
+          "map": "indistinguishable",
+          "metadata": "original",
+          "before": "3.0.0",
+          "after": "3.0.0",
+          "conflict": false,
+          "reviewed": null,
+          "unsupported": true
+        },
+        {
+          "map": "indistinguishable",
+          "metadata": "incompatible",
+          "before": "3.0.0",
+          "after": "3.0.0",
+          "conflict": false,
+          "reviewed": null,
+          "unsupported": true
+        },
+        {
+          "map": "indistinguishable",
+          "metadata": "indistinguishable",
+          "before": "3.0.0",
+          "after": "3.0.0",
+          "conflict": false,
+          "reviewed": "3.0.0",
+          "unsupported": false
+        }
+      ]
+    },
+    {
+      "bundler": "webpack",
+      "minify": true,
+      "kind": "object",
+      "originalSignals": [
+        [
+          "mapped",
+          6
+        ]
+      ],
+      "controls": {
+        "base": "marker_shared",
+        "1.0.0": "marker_shared",
+        "2.0.0": "marker_changed",
+        "3.0.0": "marker_shared"
+      },
+      "script": "ea55ca97645e153847f66987d6f992d4b78aeabdd37b987bb93fe1a7dd698ed8",
+      "shared": "ddc3658ddc4ced3a427a3d83747e50754a18bdba1dd4834b6a0ce9520c2f6019",
+      "other": "5f9109d4343c3e5b1337fc7eea2215b66a25b909dd445a035f3586a9c41e5fa9",
+      "replacements": 6,
+      "rows": [
+        {
+          "map": "genuine",
+          "metadata": "none",
+          "before": "2.0.0",
+          "after": "2.0.0",
+          "conflict": false,
+          "reviewed": null,
+          "unsupported": true
+        },
+        {
+          "map": "genuine",
+          "metadata": "original",
+          "before": "2.0.0",
+          "after": "2.0.0",
+          "conflict": false,
+          "reviewed": "2.0.0",
+          "unsupported": false
+        },
+        {
+          "map": "genuine",
+          "metadata": "incompatible",
+          "before": "2.0.0",
+          "after": "2.0.0",
+          "conflict": false,
+          "reviewed": null,
+          "unsupported": true
+        },
+        {
+          "map": "genuine",
+          "metadata": "indistinguishable",
+          "before": "2.0.0",
+          "after": "2.0.0",
+          "conflict": false,
+          "reviewed": null,
+          "unsupported": true
+        },
+        {
+          "map": "partial",
+          "metadata": "none",
+          "before": null,
+          "after": null,
+          "conflict": false,
+          "reviewed": null,
+          "unsupported": false
+        },
+        {
+          "map": "partial",
+          "metadata": "original",
+          "before": "2.0.0",
+          "after": "2.0.0",
+          "conflict": false,
+          "reviewed": "2.0.0",
+          "unsupported": false
+        },
+        {
+          "map": "partial",
+          "metadata": "incompatible",
+          "before": "1.0.0",
+          "after": null,
+          "conflict": true,
+          "reviewed": null,
+          "unsupported": false
+        },
+        {
+          "map": "partial",
+          "metadata": "indistinguishable",
+          "before": "3.0.0",
+          "after": "3.0.0",
+          "conflict": false,
+          "reviewed": "3.0.0",
+          "unsupported": false
+        },
+        {
+          "map": "incompatible",
+          "metadata": "none",
+          "before": "1.0.0",
+          "after": null,
+          "conflict": true,
+          "reviewed": null,
+          "unsupported": false
+        },
+        {
+          "map": "incompatible",
+          "metadata": "original",
+          "before": "1.0.0",
+          "after": null,
+          "conflict": true,
+          "reviewed": null,
+          "unsupported": false
+        },
+        {
+          "map": "incompatible",
+          "metadata": "incompatible",
+          "before": "1.0.0",
+          "after": null,
+          "conflict": true,
+          "reviewed": null,
+          "unsupported": false
+        },
+        {
+          "map": "incompatible",
+          "metadata": "indistinguishable",
+          "before": "1.0.0",
+          "after": null,
+          "conflict": true,
+          "reviewed": null,
+          "unsupported": false
+        },
+        {
+          "map": "indistinguishable",
+          "metadata": "none",
+          "before": "3.0.0",
+          "after": "3.0.0",
+          "conflict": false,
+          "reviewed": null,
+          "unsupported": true
+        },
+        {
+          "map": "indistinguishable",
+          "metadata": "original",
+          "before": "3.0.0",
+          "after": "3.0.0",
+          "conflict": false,
+          "reviewed": null,
+          "unsupported": true
+        },
+        {
+          "map": "indistinguishable",
+          "metadata": "incompatible",
+          "before": "3.0.0",
+          "after": "3.0.0",
+          "conflict": false,
+          "reviewed": null,
+          "unsupported": true
+        },
+        {
+          "map": "indistinguishable",
+          "metadata": "indistinguishable",
+          "before": "3.0.0",
+          "after": "3.0.0",
+          "conflict": false,
+          "reviewed": "3.0.0",
+          "unsupported": false
+        }
+      ]
+    },
+    {
+      "bundler": "webpack",
+      "minify": false,
+      "kind": "literal",
+      "originalSignals": [
+        [
+          "mapped",
+          1
+        ]
+      ],
+      "controls": {
+        "base": "marker_shared",
+        "1.0.0": "marker_shared",
+        "2.0.0": "marker_changed",
+        "3.0.0": "marker_shared"
+      },
+      "script": "557133782592a0acd060eb3f9ba19ca88812084803bcce4d092b069f7876d084",
+      "shared": "3d425323801222281fc571abd028b80e2e5aee8a39da8fb8af8289552d60bd20",
+      "other": "7b5db9192901d1b0b527e435c8d3303ef994e9456202cbb4f604e0e8dc49859a",
+      "replacements": 6,
+      "rows": [
+        {
+          "map": "genuine",
+          "metadata": "none",
+          "before": "2.0.0",
+          "after": "2.0.0",
+          "conflict": false,
+          "reviewed": null,
+          "unsupported": true
+        },
+        {
+          "map": "genuine",
+          "metadata": "original",
+          "before": "2.0.0",
+          "after": "2.0.0",
+          "conflict": false,
+          "reviewed": "2.0.0",
+          "unsupported": false
+        },
+        {
+          "map": "genuine",
+          "metadata": "incompatible",
+          "before": "2.0.0",
+          "after": "2.0.0",
+          "conflict": false,
+          "reviewed": null,
+          "unsupported": true
+        },
+        {
+          "map": "genuine",
+          "metadata": "indistinguishable",
+          "before": "2.0.0",
+          "after": "2.0.0",
+          "conflict": false,
+          "reviewed": null,
+          "unsupported": true
+        },
+        {
+          "map": "partial",
+          "metadata": "none",
+          "before": null,
+          "after": null,
+          "conflict": false,
+          "reviewed": null,
+          "unsupported": false
+        },
+        {
+          "map": "partial",
+          "metadata": "original",
+          "before": "2.0.0",
+          "after": "2.0.0",
+          "conflict": false,
+          "reviewed": "2.0.0",
+          "unsupported": false
+        },
+        {
+          "map": "partial",
+          "metadata": "incompatible",
+          "before": "1.0.0",
+          "after": null,
+          "conflict": true,
+          "reviewed": null,
+          "unsupported": false
+        },
+        {
+          "map": "partial",
+          "metadata": "indistinguishable",
+          "before": "3.0.0",
+          "after": "3.0.0",
+          "conflict": false,
+          "reviewed": "3.0.0",
+          "unsupported": false
+        },
+        {
+          "map": "incompatible",
+          "metadata": "none",
+          "before": "1.0.0",
+          "after": null,
+          "conflict": true,
+          "reviewed": null,
+          "unsupported": false
+        },
+        {
+          "map": "incompatible",
+          "metadata": "original",
+          "before": "1.0.0",
+          "after": null,
+          "conflict": true,
+          "reviewed": null,
+          "unsupported": false
+        },
+        {
+          "map": "incompatible",
+          "metadata": "incompatible",
+          "before": "1.0.0",
+          "after": null,
+          "conflict": true,
+          "reviewed": null,
+          "unsupported": false
+        },
+        {
+          "map": "incompatible",
+          "metadata": "indistinguishable",
+          "before": "1.0.0",
+          "after": null,
+          "conflict": true,
+          "reviewed": null,
+          "unsupported": false
+        },
+        {
+          "map": "indistinguishable",
+          "metadata": "none",
+          "before": "3.0.0",
+          "after": "3.0.0",
+          "conflict": false,
+          "reviewed": null,
+          "unsupported": true
+        },
+        {
+          "map": "indistinguishable",
+          "metadata": "original",
+          "before": "3.0.0",
+          "after": "3.0.0",
+          "conflict": false,
+          "reviewed": null,
+          "unsupported": true
+        },
+        {
+          "map": "indistinguishable",
+          "metadata": "incompatible",
+          "before": "3.0.0",
+          "after": "3.0.0",
+          "conflict": false,
+          "reviewed": null,
+          "unsupported": true
+        },
+        {
+          "map": "indistinguishable",
+          "metadata": "indistinguishable",
+          "before": "3.0.0",
+          "after": "3.0.0",
+          "conflict": false,
+          "reviewed": "3.0.0",
+          "unsupported": false
+        }
+      ]
+    },
+    {
+      "bundler": "webpack",
+      "minify": false,
+      "kind": "object",
+      "originalSignals": [
+        [
+          "mapped",
+          3
+        ]
+      ],
+      "controls": {
+        "base": "marker_shared",
+        "1.0.0": "marker_shared",
+        "2.0.0": "marker_changed",
+        "3.0.0": "marker_shared"
+      },
+      "script": "48ecdf19b1124bc4ab2ec75b6399fdc770b7680d708d65c1dbb972b800cc5ee1",
+      "shared": "ddc3658ddc4ced3a427a3d83747e50754a18bdba1dd4834b6a0ce9520c2f6019",
+      "other": "5f9109d4343c3e5b1337fc7eea2215b66a25b909dd445a035f3586a9c41e5fa9",
+      "replacements": 6,
+      "rows": [
+        {
+          "map": "genuine",
+          "metadata": "none",
+          "before": "2.0.0",
+          "after": "2.0.0",
+          "conflict": false,
+          "reviewed": null,
+          "unsupported": true
+        },
+        {
+          "map": "genuine",
+          "metadata": "original",
+          "before": "2.0.0",
+          "after": "2.0.0",
+          "conflict": false,
+          "reviewed": "2.0.0",
+          "unsupported": false
+        },
+        {
+          "map": "genuine",
+          "metadata": "incompatible",
+          "before": "2.0.0",
+          "after": "2.0.0",
+          "conflict": false,
+          "reviewed": null,
+          "unsupported": true
+        },
+        {
+          "map": "genuine",
+          "metadata": "indistinguishable",
+          "before": "2.0.0",
+          "after": "2.0.0",
+          "conflict": false,
+          "reviewed": null,
+          "unsupported": true
+        },
+        {
+          "map": "partial",
+          "metadata": "none",
+          "before": null,
+          "after": null,
+          "conflict": false,
+          "reviewed": null,
+          "unsupported": false
+        },
+        {
+          "map": "partial",
+          "metadata": "original",
+          "before": "2.0.0",
+          "after": "2.0.0",
+          "conflict": false,
+          "reviewed": "2.0.0",
+          "unsupported": false
+        },
+        {
+          "map": "partial",
+          "metadata": "incompatible",
+          "before": "1.0.0",
+          "after": null,
+          "conflict": true,
+          "reviewed": null,
+          "unsupported": false
+        },
+        {
+          "map": "partial",
+          "metadata": "indistinguishable",
+          "before": "3.0.0",
+          "after": "3.0.0",
+          "conflict": false,
+          "reviewed": "3.0.0",
+          "unsupported": false
+        },
+        {
+          "map": "incompatible",
+          "metadata": "none",
+          "before": "1.0.0",
+          "after": null,
+          "conflict": true,
+          "reviewed": null,
+          "unsupported": false
+        },
+        {
+          "map": "incompatible",
+          "metadata": "original",
+          "before": "1.0.0",
+          "after": null,
+          "conflict": true,
+          "reviewed": null,
+          "unsupported": false
+        },
+        {
+          "map": "incompatible",
+          "metadata": "incompatible",
+          "before": "1.0.0",
+          "after": null,
+          "conflict": true,
+          "reviewed": null,
+          "unsupported": false
+        },
+        {
+          "map": "incompatible",
+          "metadata": "indistinguishable",
+          "before": "1.0.0",
+          "after": null,
+          "conflict": true,
+          "reviewed": null,
+          "unsupported": false
+        },
+        {
+          "map": "indistinguishable",
+          "metadata": "none",
+          "before": "3.0.0",
+          "after": "3.0.0",
+          "conflict": false,
+          "reviewed": null,
+          "unsupported": true
+        },
+        {
+          "map": "indistinguishable",
+          "metadata": "original",
+          "before": "3.0.0",
+          "after": "3.0.0",
+          "conflict": false,
+          "reviewed": null,
+          "unsupported": true
+        },
+        {
+          "map": "indistinguishable",
+          "metadata": "incompatible",
+          "before": "3.0.0",
+          "after": "3.0.0",
+          "conflict": false,
+          "reviewed": null,
+          "unsupported": true
+        },
+        {
+          "map": "indistinguishable",
+          "metadata": "indistinguishable",
+          "before": "3.0.0",
+          "after": "3.0.0",
+          "conflict": false,
+          "reviewed": "3.0.0",
+          "unsupported": false
+        }
+      ]
+    }
+  ]
+}

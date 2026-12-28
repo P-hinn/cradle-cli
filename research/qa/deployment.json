@@ -1,0 +1,159 @@
+{
+  "compared": "2026-12-28T06:42:02.235Z",
+  "node": "v26.15.1",
+  "npm": "11.21.3",
+  "platform": "darwin",
+  "arch": "arm64",
+  "tarSha256": "9101c140aef09d1a3c64d03d5efddc2c525805a3aa5611c8a5cc2692a01e0943",
+  "lockSha256": "6758d516c54de6c2fc10d4fbf4fc3759052c8ee5269f758c480c400bdf97b5ca",
+  "beforeSource": "652a0ed0df69fb5704474cb015e44c61213245e8fa91c16e8bffe1f5c405a19b",
+  "afterSource": "1e6188e271744a95531a05b03947db641bf95cd5bf5de40fbc0a5d9eb96afe81",
+  "views": [
+    {
+      "view": "stage",
+      "files": 334,
+      "treeSha256": "089d7688a90d1b5b7ad46cf7865d3843654de019a4465bd8f1f6dc9ab8bc8ec5",
+      "initial": [
+        "cradle-cli",
+        "packageurl-js",
+        "semver",
+        "spdx-expression-parse",
+        "yaml"
+      ],
+      "withRoot": [
+        "cradle-cli",
+        "packageurl-js",
+        "semver",
+        "spdx-expression-parse",
+        "yaml"
+      ],
+      "withData": [
+        "cradle-cli",
+        "packageurl-js",
+        "semver",
+        "spdx-exceptions",
+        "spdx-expression-parse",
+        "spdx-license-ids",
+        "yaml"
+      ],
+      "json": [
+        [
+          "spdx-exceptions",
+          "node_modules/spdx-exceptions/index.json",
+          "index"
+        ],
+        [
+          "spdx-license-ids",
+          "node_modules/spdx-license-ids/index.json",
+          "index"
+        ]
+      ],
+      "verification": {
+        "cdx": "match",
+        "spdx": "match"
+      }
+    },
+    {
+      "view": "stage/node_modules",
+      "files": 334,
+      "treeSha256": "089d7688a90d1b5b7ad46cf7865d3843654de019a4465bd8f1f6dc9ab8bc8ec5",
+      "initial": [],
+      "withRoot": [
+        "cradle-cli",
+        "packageurl-js",
+        "semver",
+        "spdx-expression-parse",
+        "yaml"
+      ],
+      "withData": [
+        "cradle-cli",
+        "packageurl-js",
+        "semver",
+        "spdx-exceptions",
+        "spdx-expression-parse",
+        "spdx-license-ids",
+        "yaml"
+      ],
+      "json": [
+        [
+          "spdx-exceptions",
+          "node_modules/spdx-exceptions/index.json",
+          "index"
+        ],
+        [
+          "spdx-license-ids",
+          "node_modules/spdx-license-ids/index.json",
+          "index"
+        ]
+      ],
+      "verification": {
+        "cdx": "match",
+        "spdx": "match"
+      }
+    },
+    {
+      "view": "stage/node_modules/semver",
+      "files": 54,
+      "treeSha256": "c5aefac5442bbca7c41e1f6d3f13412fd8224a83da0c86b20e865ec3f5707e7c",
+      "initial": [],
+      "withRoot": [
+        "semver"
+      ],
+      "withData": [
+        "semver"
+      ],
+      "json": [],
+      "verification": {
+        "cdx": "match",
+        "spdx": "match"
+      }
+    },
+    {
+      "view": "stage/node_modules/spdx-exceptions",
+      "files": 4,
+      "treeSha256": "57b37aeb42fcb80e0e4d9decaf2c605d00ef69ad54d3f018b4327369a619c526",
+      "withData": [
+        "spdx-exceptions"
+      ],
+      "json": [
+        [
+          "spdx-exceptions",
+          "node_modules/spdx-exceptions/index.json",
+          "index"
+        ]
+      ],
+      "verification": {
+        "cdx": "match",
+        "spdx": "match"
+      }
+    },
+    {
+      "view": "stage/node_modules/spdx-license-ids",
+      "files": 4,
+      "treeSha256": "6877b1e3de42848e6c304f3d81c903fcc726e7fc46e93df173fc53d125d4f4ba",
+      "withData": [
+        "spdx-license-ids"
+      ],
+      "json": [
+        [
+          "spdx-license-ids",
+          "node_modules/spdx-license-ids/index.json",
+          "index"
+        ]
+      ],
+      "verification": {
+        "cdx": "match",
+        "spdx": "match"
+      }
+    }
+  ],
+  "installed": {
+    "node_modules/cradle-cli": "1.1.0",
+    "node_modules/packageurl-js": "2.0.1",
+    "node_modules/semver": "7.8.6",
+    "node_modules/spdx-exceptions": "2.5.0",
+    "node_modules/spdx-expression-parse": "5.0.0",
+    "node_modules/spdx-license-ids": "3.0.24",
+    "node_modules/yaml": "2.9.1"
+  }
+}

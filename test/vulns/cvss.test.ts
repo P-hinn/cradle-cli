@@ -2,6 +2,28 @@ import { describe, expect, it } from 'vitest'
 import { scoreCvssV3 } from '../../src/core/vulns/cvss.js'
 
 describe('scoreCvssV3', () => {
+  const base = 'CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H'
+  it.each([
+    base.replace('AV:N', 'AV:constructor'),
+    base.replace('I:H', 'I:__proto__'),
+    base.replace('PR:N', 'PR:N:extra'),
+    `${base}/C:N`,
+    `${base}/AV:N`,
+    `${base}/MAV:N/MAV:L`,
+    `${base}/RC:Z`,
+    `${base}/RL:`,
+    `${base}/bogus`,
+    `${base}/UNKNOWN:X`,
+    `${base}/`,
+  ])('does not score malformed or duplicate metrics in %s', (vector) => {
+    expect(scoreCvssV3(vector)).toBeNull()
+  })
+
+  it('accepts reordered base metrics and optional metrics without adjusting the base score', () => {
+    const extended = 'CVSS:3.1/MAV:P/UI:N/RC:U/AV:N/I:H/RL:O/A:H/PR:N/AC:L/E:X/S:U/C:H'
+    expect(scoreCvssV3(extended)).toEqual({ version: '3.1', score: 9.8 })
+  })
+
   it.each([
     // The advisory cradle itself surfaces first: CVE-2020-8203 in lodash.
     ['CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:N/I:H/A:H', 7.4],

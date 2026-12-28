@@ -1,16 +1,19 @@
-import type { BuildComparison } from '../core/build/compare.js'
+import type { BuildComparison, BuildInputDelta, BuildOutputChange } from '../core/build/compare.js'
 import type { SbomQuality } from '../core/build/quality.js'
 import type { ArtifactVerification, FileDelta } from '../core/build/verify.js'
+import { releaseLabel } from '../core/text.js'
 import type { Language } from './i18n/index.js'
 import type { ReviewTable } from './table.js'
 
-function deltaRows(files: FileDelta[], de: boolean) {
+function deltaRows(files: (FileDelta | BuildInputDelta)[], de: boolean) {
   const changes = { added: 'hinzugefügt', removed: 'entfernt', changed: 'geändert' }
+  const side = (hash: string | null, path?: string) =>
+    [path, hash?.slice(0, 16)].filter(Boolean).join(' · ') || '—'
   return files.map((f) => [
-    f.path,
+    'provider' in f ? `${f.provider} · ${f.path}` : f.path,
     de ? changes[f.change] : f.change,
-    f.before?.slice(0, 16) ?? '—',
-    f.after?.slice(0, 16) ?? '—',
+    side(f.before, 'beforeArtifactPath' in f ? f.beforeArtifactPath : undefined),
+    side(f.after, 'afterArtifactPath' in f ? f.afterArtifactPath : undefined),
   ])
 }
 function gates(failures: readonly string[], de: boolean) {
@@ -38,6 +41,14 @@ function comparisonNotes(match: SbomQuality['comparison'], de: boolean) {
       ? `Prüfsummen für Artefakte, Graph und Herkunft in der SBOM ${binding}.`
       : `SBOM artifact, graph and evidence checksums · ${binding}.`,
   )
+  if (match.inventoryMatches !== undefined) {
+    const same = match.inventoryMatches
+    lines.push(
+      de
+        ? `Komponenten und Herkunftsnachweise ${same ? 'stimmen überein' : 'weichen ab'}.`
+        : `Component inventory and provenance ${same ? 'match' : 'differ'}.`,
+    )
+  }
   if (!match.projectMatches)
     lines.push(de ? 'Abweichendes Produkt oder Version.' : 'Product name or version differs.')
   for (const id of match.missing)
@@ -53,6 +64,31 @@ function comparisonNotes(match: SbomQuality['comparison'], de: boolean) {
         : `${match.unverified.length} unverified claims.`,
     )
   return lines
+}
+
+function requirementNotes(report: ArtifactVerification, de: boolean) {
+  const outcome = de
+    ? {
+        met: 'erfüllt',
+        contradicted: 'widerlegt',
+        missing: 'kein Eintrag',
+        unresolved: 'ungeklärt',
+        unverified: 'Dateien nicht verifiziert',
+      }
+    : {
+        met: 'met',
+        contradicted: 'contradicted',
+        missing: 'no matching record',
+        unresolved: 'unresolved',
+        unverified: 'files not verified',
+      }
+  const expected = de
+    ? { confirmed: 'Nachweis', excluded: 'Ausschluss' }
+    : { confirmed: 'Require confirmation', excluded: 'Require exclusion' }
+  return (report.requirements ?? []).map((r) => {
+    const states = [...new Set(r.matches.map((c) => c.state))].join(', ')
+    return [expected[r.expected], r.purl, outcome[r.status], states].filter(Boolean).join(' · ')
+  })
 }
 
 export function verificationTable(
@@ -81,6 +117,7 @@ export function verificationTable(
       de
         ? `Referenz · ${report.referenceCoverage.withConfirmations} von ${report.referenceCoverage.outputs.length} Nutzdateien mit Paketnachweis.`
         : `Reference snapshot · ${report.referenceCoverage.withConfirmations} of ${report.referenceCoverage.outputs.length} payload files with confirmed packages.`,
+      ...requirementNotes(report, de),
       ...comparisonNotes(match, de),
       ...gates(failures, de),
     ],
@@ -97,12 +134,20 @@ export function comparisonTable(
       s.directory,
       s.method,
       s.scope,
+      ...(s.reviewReexports ? [de ? 'Re-Exporte geprüft' : 're-export review'] : []),
+      ...(s.reviewVersions ? [de ? 'Versionszuordnung geprüft' : 'version review'] : []),
       s.completeMetadata ? (de ? 'vollständig' : 'closed') : de ? 'offen' : 'open',
     ].join(' · ')
   const label = (c: BuildComparison['components'][number]['before']) =>
     c ? `${c.version ?? '?'} · ${c.state}` : '—'
+  const attribution = (value: BuildOutputChange['before']) => {
+    if (value === 'confirmed') return de ? 'Nachgewiesen' : 'Confirmed'
+    if (value === 'buildOnly') return de ? 'Nur Build' : 'Build only'
+    if (value === 'unresolved') return de ? 'Ungeklärt' : 'Unresolved'
+    return de ? 'Keine Zuordnung' : 'No attribution'
+  }
   return {
-    title: `${de ? 'Build-Vergleich' : 'Build comparison'} · ${report.before.name}@${report.before.version} → ${report.after.name}@${report.after.version}`,
+    title: `${de ? 'Build-Vergleich' : 'Build comparison'} · ${releaseLabel(report.before)} → ${releaseLabel(report.after)}`,
     summary: de
       ? `${report.components.length} geänderte Komponenten · ${report.unchanged} unverändert · ${report.files.length} Dateiänderungen · ${report.inputs.length} geänderte Eingaben`
       : `${report.components.length} changed components · ${report.unchanged} unchanged · ${report.files.length} file changes · ${report.inputs.length} changed inputs`,
@@ -110,17 +155,20 @@ export function comparisonTable(
       ? ['Paket oder Datei', 'Änderung', 'Vorher', 'Nachher']
       : ['Package or file', 'Change', 'Before', 'After'],
     rows: [
-      ...report.components.map((c) => [
-        c.before?.name ?? c.after?.name ?? '—',
-        c.kinds.join(', '),
-        label(c.before),
-        label(c.after),
-      ]),
+      ...report.components.flatMap((c) => {
+        const name = c.before?.name ?? c.after?.name ?? '—'
+        return [
+          [name, c.kinds.join(', '), label(c.before), label(c.after)],
+          ...(c.outputChanges ?? []).map((change) => [
+            `${name} · ${change.path}`,
+            de ? 'Dateinachweis' : 'Output evidence',
+            attribution(change.before),
+            attribution(change.after),
+          ]),
+        ]
+      }),
       ...deltaRows(report.files, de),
-      ...deltaRows(
-        report.inputs.map((i) => ({ ...i, path: `${i.provider} · ${i.path}` })),
-        de,
-      ),
+      ...deltaRows(report.inputs, de),
       ...(report.kinds.includes('scope')
         ? [
             [
@@ -149,7 +197,7 @@ export function qualityTable(q: SbomQuality, failures: string[], lang: Language)
   const { counts: c } = q
   const flag = (value: boolean) => (value ? (de ? 'ja' : 'yes') : de ? 'nein' : 'no')
   return {
-    title: `${de ? 'SBOM-Qualität' : 'SBOM quality'} · ${q.project.name}@${q.project.version}`,
+    title: `${de ? 'SBOM-Qualität' : 'SBOM quality'} · ${releaseLabel(q.project)}`,
     summary: de
       ? `${c.identified} identifiziert · ${c.unidentified} nicht zugeordnet · ${c.licenses} Lizenzen · ${c.checksums} Prüfsummen · ${c.documented} mit Herkunftsangaben`
       : `${c.identified} identified · ${c.unidentified} unidentified · ${c.licenses} licenses · ${c.checksums} checksums · ${c.documented} with provenance`,

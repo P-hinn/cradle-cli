@@ -1,4 +1,4 @@
-import { cp, readFile, rm, writeFile } from 'node:fs/promises'
+import { cp, mkdir, readFile, rm, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
@@ -14,7 +14,7 @@ import {
   sliceWorkspace,
 } from '../../src/index.js'
 import { cli, scratch } from '../support/cli.js'
-import { fixture } from '../support/fixtures.js'
+import { copyProject, fixture } from '../support/fixtures.js'
 import { validateBom, validateSpdx } from '../support/schema.js'
 
 const meta = {
@@ -40,7 +40,7 @@ function roundTrip(graph: DependencyGraph) {
 
 async function npmMonorepo() {
   const dir = await scratch()
-  await cp(fixture('npm-vulnerable-workspaces'), dir, { recursive: true })
+  await copyProject(fixture('npm-vulnerable-workspaces'), dir)
   const file = join(dir, 'package-lock.json')
   const lock = JSON.parse(await readFile(file, 'utf8'))
   // The API uses ms in tests, while the repository and web ship it.
@@ -91,6 +91,28 @@ describe('workspace dependency scope', () => {
         web.components.find((pkg) => pkg.name === '@acme/api')?.devDependencies,
       ).toBeUndefined()
     }
+  })
+  it('keeps sibling development declarations out of a workspace build analysis', async () => {
+    const projectDir = await npmMonorepo()
+    const path = join(projectDir, 'package-lock.json')
+    const lock = JSON.parse(await readFile(path, 'utf8'))
+    const web = lock.packages['packages/web']
+    web.dependencies['@acme/api'] = '1.4.0'
+    await writeFile(path, JSON.stringify(lock))
+    await writeFile(join(projectDir, 'packages/web/package.json'), JSON.stringify(web))
+    await mkdir(join(projectDir, 'dist'))
+    await writeFile(join(projectDir, 'dist/app.js'), 'export default 1')
+    const args = ['analyze-build', projectDir, '--format', 'json']
+    const whole = await cli(args)
+    const slice = await cli([...args, '--workspace', '@acme/web'])
+    expect(whole.code).toBe(0)
+    expect(slice.code).toBe(0)
+    const packages = (json: string) =>
+      JSON.parse(json)
+        .components.map((c: { name: string }) => c.name)
+        .sort()
+    expect(packages(whole.out)).toEqual(['@acme/api', '@acme/web', 'lodash', 'minimist', 'ms'])
+    expect(packages(slice.out)).toEqual(['@acme/api', 'ms'])
   })
   it('preserves the full pnpm workspace inventory while excluding a dev-only subtree in production', async () => {
     const projectDir = fileURLToPath(new URL('../corpus/pnpm-workspace', import.meta.url))

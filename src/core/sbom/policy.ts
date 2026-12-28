@@ -1,6 +1,8 @@
 import parseSpdx from 'spdx-expression-parse'
 import type { DependencyGraph } from '../../types/index.js'
 import { CradleError } from '../errors.js'
+import { parseJson } from '../json.js'
+import { productIdentity } from '../resolve/product.js'
 import { licenseText } from './license.js'
 import { SPDX_LICENSE_IDS } from './spdx-ids.generated.js'
 
@@ -23,6 +25,8 @@ export interface LicenseEntry {
   version: string
   bomRef: string | null
   licenses: string[]
+  /** Observations from individual copies without a common declaration. */
+  partial?: true
   decision: LicenseDecision
   reasons: LicenseReason[]
   direct: boolean | null
@@ -56,8 +60,9 @@ export function parseLicensePolicy(raw: string, source = 'license-policy.json'):
     'Use allow or deny arrays of individual SPDX identifiers, and unknown set to warn or fail.'
   let parsed: unknown
   try {
-    parsed = JSON.parse(raw)
+    parsed = parseJson(raw, source)
   } catch (cause) {
+    if (cause instanceof CradleError) throw cause
     throw new CradleError(`${source} is not valid JSON`, hint, { cause })
   }
   if (
@@ -142,15 +147,20 @@ export function evaluateLicenses(graph: DependencyGraph, policy?: LicensePolicy)
   const rules: LicensePolicy = policy ?? { unknown: 'warn' }
   const entries: LicenseEntry[] = graph.components.map((component) => {
     const licenses = component.licenses.map(licenseText)
-    const result = licenses.length
+    if (component.licenseObservations)
+      for (const term of component.licenseObservations) licenses.push(term)
+    let result = licenses.length
       ? licenses.map((text) => evaluateText(text, rules)).reduce((a, b) => combine(a, b, true))
       : unresolved('missing', rules)
+    if (component.licenseObservations?.length)
+      result = combine(result, unresolved('unknown', rules), true)
     return {
       name: component.name,
       version: component.version,
       bomRef: component.bomRef,
       direct: component.direct,
       licenses,
+      ...(component.licenseObservations?.length ? { partial: true as const } : {}),
       ...result,
     }
   })
@@ -183,7 +193,7 @@ export function evaluateLicenses(graph: DependencyGraph, policy?: LicensePolicy)
   for (const entry of entries) counts[entry.decision]++
   return {
     schemaVersion: 1,
-    project: { name: graph.root.name, version: graph.root.version },
+    project: productIdentity(graph.root),
     scope: graph.includeDev ? 'all' : 'production',
     policy: policy ?? null,
     counts,

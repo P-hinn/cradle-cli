@@ -335,3 +335,87 @@ seine Laufzeitabhängigkeiten allein und den aktuellen Laborstand jeweils
 null Meldungen. Das ist eine Momentaufnahme der abgefragten Datenbank.
 Die von tsdown ausgegebene Warnung zum experimentellen TypeScript-7-API
 war bereits bei E00 vorhanden.
+
+## 28.12.2026 · E15 · Prüfung nach der Veröffentlichung von 1.1.0
+
+Die [Nachprüfung](QA_PRUEFUNG.md) dokumentiert die Rekonstruktion des
+Ausgangsstands, die getrennten Vergleiche der Paketmanager, die
+Wiederholungen bekannter Fälle und die Gegenproben mit wirklichen
+Bundler-Ausgaben. Der [Versuch zum Code-Splitting](QA_CHUNKS.md)
+trennt die zuerst festgelegte Auswertung vom späteren Nachtest mit
+einer geänderten Regel. Die ursprünglichen Messungen aus E00 bis E14
+bleiben erhalten.
+
+Die [ergänzenden Kontrollen](QA_KONTROLLEN.md) beschreiben die Prüfung
+der Rollen in Workspaces und den Nachweis umbenannter oder separat
+ausgelieferter Dateien. In der ersten Serie mit Binärressourcen
+führte ein externer Import zu falschen Ausschlüssen. Die Korrektur
+hält mehr Entscheidungen offen. Die Dokumentation weist den Verlust
+zutreffender Ausschlüsse und die verbleibenden fehlenden Bestätigungen
+getrennt aus. Die neuen Kontrollfälle waren bei der Anpassung bekannt.
+
+## 28.12.2026 · E16 · Datenpakete in JavaScript-Bündeln
+
+Die [Kontrollreihe](QA_PAKETBUENDEL.md) ergänzt E15 um 20 Builds mit
+sechs installierten Paketen. Der kombinierte Ansatz lieferte für
+160 von 192 erwarteten Paketbeiträgen positive Vorhersagen. 72 ließen
+sich im Artefakt bestätigen. Der Abgleich mit der Installation brachte
+hier keinen zusätzlichen Treffer. Bei vertauschten Metadaten hätte
+ein Vergleich der eingebetteten Listen zehn falsche Bestätigungen
+erzeugt. Die Zusatzregel wurde verworfen. Die Paarversuche entstanden
+nach Sichtung der ersten Messreihe.
+
+## 28.12.2026 · E17 · Gleich geschriebene lokale Yarn-Verweise
+
+Bei drei Anwendungen änderte die Reihenfolge der Lockdatei die
+ausgewählte Version. Die erste Korrektur berücksichtigte den Anforderer,
+ließ aber die physischen Kopien in den Bündeln mehrdeutig. Erst der
+Abgleich über Locator, Installationsort und beide Manifeste erfasste
+auch die kopierten Pakete unter abweichenden Installationsnamen.
+Die [Kontrollreihe](QA_YARN.md) vergleicht den lokalen Stand mit 1.1.0
+an 64 Builds. Die Zahl richtiger Auslieferungsbestätigungen stieg von
+30 auf 416, die Zahl falscher Bestätigungen sank von 58 auf 0.
+224 tatsächlich enthaltene Beiträge blieben unbestätigt.
+Die 96 ergänzenden Auswertungen teilen dieselben Builddateien.
+Alle Varianten dienten der Fehlersuche und Weiterentwicklung.
+
+## 28.12.2026 · E18 · Paarweiser Abgleich und Wiederholungsprüfungen
+
+Die [Wiederholung](QA_ABGLEICH.md) prüfte die archivierten Entscheidungen
+aller 752 Fall-Methoden-Paare und die zwölf ergänzenden Testreihen.
+Ein Vergleich mit 1.1.0 auf jeweils denselben neu erzeugten Eingaben
+trennte Änderungen an Quellpositionen, Modulpfaden und Erklärungen von
+abweichenden Eingabedateien. Je System wurden 1.504 Analysen und 9.024
+SBOMs geprüft. Die bekannte Fehlzuordnung bei Re-Exporten besteht ohne
+Zusatzprüfung fort. Die Zeitmessungen sind eigene Versuche mit getrennt
+ausgewiesenen Vergleichsständen.
+
+## 28.12.2026 · E19 · Lizenzen in ausgewählten Peer-Kontexten
+
+Der [Teilversuch](QA_KONTROLLEN.md#lizenzangaben-je-pnpm-peer-installation)
+trennte die Deklaration eines gemeinsamen Pakets von den Angaben der
+erreichbaren Kopien. Die erste Korrektur löste den Fall zweier getrennter
+Workspaces, ließ aber Sperren bei gemeinsam erreichten Kopien offen.
+Nach Überarbeitung wurden 18 Auswertungen an einer kontrolliert
+veränderten pnpm-Installation sowie 378 Auswertungen erzeugter Graphen
+mit der jeweiligen Vorgabe abgeglichen. Der
+[Vergleich](qa/peer-licenses.json) bezieht sich auf den lokalen Stand
+aus E18 und den nachfolgenden Entwicklungsstand. Die ursprüngliche
+Hauptstudie wurde dadurch nicht erweitert.
+
+## 28.12.2026 · E20 · Gemeinsame Quelldateien mehrerer Versionen
+
+Eine Gegenprobe mit drei Installationen ergab zunächst vier falsche
+Bestätigungen in den neun CLI-Tests. Der Bytevergleich überging einen
+Widerspruch, sobald mehrere andere Dateien passten. Die Korrektur
+erhält diese Einschränkung bis nach der Auswertung der Build-Metadaten.
+Der erste Versuch mit einem Literal ergab bei Vite keine zugeordnete
+Position. Die Reihe wurde um einen Objektwert ergänzt. Eine erste
+optionale Regel griff nur bei nachweislich gleichen Dateien. Vier
+weitere Regressionstests zeigten, dass fehlende oder abweichende
+Vergleichsdaten den Nachweis dadurch wieder verstärken konnten.
+Die überarbeitete Regel verlangt eine Stützung der Pfadangabe bei
+konkurrierenden Installationen. Der [Versuchsbericht](QA_VERSIONEN.md)
+trennt die 64 kontrollierten Builds und ihre 224 Auswertungen von der
+Wiederholung der bereits bekannten 144 Fälle. Die verbleibenden
+Fehlzuordnungen sind in der Auswertung enthalten.

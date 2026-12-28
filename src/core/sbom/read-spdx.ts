@@ -1,7 +1,11 @@
 import { CradleError } from '../errors.js'
-import { normalizeLicense, toCycloneDx } from './license.js'
+import { parseJson } from '../json.js'
+import { isText } from '../validation.js'
+import { LICENSE_OBSERVATIONS, normalizeLicense, toCycloneDx } from './license.js'
+import { OPTIONAL_COMMENT, OPTIONAL_FOR } from './optional.js'
 import type { CdxComponentLike, CdxDocument } from './read.js'
 import { objectList } from './read-objects.js'
+import { RESOLUTION_NOTES } from './resolution-notes.js'
 
 type RecordValue = Record<string, unknown>
 
@@ -22,20 +26,30 @@ export function fromSpdx(doc: RecordValue, path: string): CdxDocument {
       'Supply SPDX 2.3 or CycloneDX JSON.',
     )
   }
+  const documentId = doc.SPDXID === undefined ? 'SPDXRef-DOCUMENT' : doc.SPDXID
+  if (!isText(documentId))
+    throw new CradleError(`Invalid document SPDXID in ${path}`, 'Supply a non-empty document ID.')
   const packages = new Map<string, CdxComponentLike>()
+  const notes = new Map<string, string[]>()
+  const prefix = `${RESOLUTION_NOTES}=`
   for (const pkg of objectList(doc.packages, `${path} packages`)) {
     const id = pkg.SPDXID
-    if (typeof id !== 'string' || !id || packages.has(id)) {
+    if (!isText(id) || id === documentId || packages.has(id)) {
       throw new CradleError(
         `${path} has a missing or duplicate SPDXID`,
         'Each package needs a unique SPDXID.',
       )
     }
-    const purls = new Set(
-      objectList(pkg.externalRefs, `${id} externalRefs`)
-        .filter((ref) => ref.referenceType === 'purl')
-        .map((ref) => ref.referenceLocator),
-    )
+    const purls = new Set<string>()
+    for (const ref of objectList(pkg.externalRefs, `${id} externalRefs`)) {
+      if (ref.referenceType !== 'purl') continue
+      if (!isText(ref.referenceLocator))
+        throw new CradleError(
+          `Invalid package URL for ${id} in ${path}`,
+          'Supply a non-empty referenceLocator.',
+        )
+      purls.add(ref.referenceLocator)
+    }
     if (purls.size > 1)
       throw new CradleError(
         `Conflicting package URLs for ${id} in ${path}`,
@@ -57,20 +71,22 @@ export function fromSpdx(doc: RecordValue, path: string): CdxDocument {
         content: hash.checksumValue,
       })),
     }
-    if (typeof pkg.comment === 'string' && pkg.comment.startsWith('cradle:flags=')) {
-      const flags = pkg.comment.slice('cradle:flags='.length).split('\n')[0]?.split(',') ?? []
-      component.properties = [
-        { name: 'cradle:relationship', value: flags.includes('direct') ? 'direct' : 'transitive' },
-        { name: 'cradle:dev', value: String(flags.includes('dev')) },
-        { name: 'cradle:workspace', value: String(flags.includes('workspace')) },
-      ]
-    }
     if (
+      typeof pkg.licenseComments === 'string' &&
+      pkg.licenseComments.startsWith(`${LICENSE_OBSERVATIONS}=`)
+    ) {
+      component.properties = [
+        {
+          name: LICENSE_OBSERVATIONS,
+          value: pkg.licenseComments.slice(LICENSE_OBSERVATIONS.length + 1),
+        },
+      ]
+    } else if (
       typeof pkg.licenseComments === 'string' &&
       pkg.licenseComments.startsWith('cradle:names=')
     ) {
       try {
-        const names: unknown = JSON.parse(pkg.licenseComments.slice('cradle:names='.length))
+        const names: unknown = parseJson(pkg.licenseComments.slice('cradle:names='.length))
         if (Array.isArray(names))
           for (const name of names) {
             if (typeof name === 'string') component.licenses?.push({ license: { name } })
@@ -85,13 +101,45 @@ export function fromSpdx(doc: RecordValue, path: string): CdxDocument {
     ) {
       component.externalReferences = [{ type: 'distribution', url: pkg.downloadLocation }]
     }
+    if (typeof pkg.comment === 'string' && pkg.comment.includes('cradle:')) {
+      let optional: boolean | undefined
+      for (const line of pkg.comment.split(/\r?\n/)) {
+        if (line.startsWith('cradle:flags=')) {
+          const flags = new Set(
+            line
+              .slice('cradle:flags='.length)
+              .split(',')
+              .map((s) => s.trim()),
+          )
+          if (optional !== undefined && optional !== flags.has('optional'))
+            throw new CradleError(
+              `Conflicting optional flags for ${id} in ${path}`,
+              'Use one consistent set of Cradle package flags.',
+            )
+          optional = flags.has('optional')
+          if (optional) component.scope = 'optional'
+          component.properties ??= []
+          component.properties.push(
+            { name: 'cradle:relationship', value: flags.has('direct') ? 'direct' : 'transitive' },
+            { name: 'cradle:dev', value: String(flags.has('dev')) },
+            { name: 'cradle:workspace', value: String(flags.has('workspace')) },
+          )
+        } else if (line.startsWith(prefix)) {
+          const entries = notes.get(id) ?? []
+          entries.push(line.slice(prefix.length))
+          notes.set(id, entries)
+        }
+      }
+    }
     packages.set(id, component)
   }
 
   const roots = new Set<string>()
   const edges = new Map<string, Set<string>>()
-  const documentId = doc.SPDXID ?? 'SPDXRef-DOCUMENT'
-  if (doc.documentDescribes !== undefined && !Array.isArray(doc.documentDescribes)) {
+  if (
+    doc.documentDescribes !== undefined &&
+    (!Array.isArray(doc.documentDescribes) || !doc.documentDescribes.every(isText))
+  ) {
     throw new CradleError(
       `Invalid documentDescribes in ${path}`,
       'Expected an array of package IDs.',
@@ -102,7 +150,7 @@ export function fromSpdx(doc: RecordValue, path: string): CdxDocument {
     const from = rel.spdxElementId
     const to = rel.relatedSpdxElement
     const kind = rel.relationshipType
-    if (typeof from !== 'string' || typeof to !== 'string' || typeof kind !== 'string') {
+    if (!isText(from) || !isText(to) || !isText(kind)) {
       throw new CradleError(
         `Malformed relationship in ${path}`,
         'Check the SPDX relationship type and both element IDs.',
@@ -127,6 +175,16 @@ export function fromSpdx(doc: RecordValue, path: string): CdxDocument {
       }
     }
     const parent = inverse ? to : from
+    if (
+      kind === 'OPTIONAL_DEPENDENCY_OF' ||
+      (kind === 'DEPENDS_ON' && rel.comment === OPTIONAL_COMMENT)
+    ) {
+      const dependency = packages.get(inverse ? from : to)
+      if (dependency) {
+        dependency.properties ??= []
+        dependency.properties.push({ name: OPTIONAL_FOR, value: parent })
+      }
+    }
     const targets = edges.get(parent) ?? new Set<string>()
     targets.add(inverse ? from : to)
     edges.set(parent, targets)
@@ -140,14 +198,19 @@ export function fromSpdx(doc: RecordValue, path: string): CdxDocument {
     )
   }
   packages.delete(rootId)
-  const properties = []
-  if (typeof doc.comment === 'string') {
-    const meta = /^cradle:scope=(production|all);cradle:packageManager=([\w-]+)$/.exec(doc.comment)
-    if (meta)
-      properties.push(
-        { name: 'cradle:scope', value: meta[1] },
-        { name: 'cradle:packageManager', value: meta[2] },
-      )
+  const properties = (notes.get(rootId) ?? []).map((value) => ({ name: RESOLUTION_NOTES, value }))
+  if (typeof doc.comment === 'string' && doc.comment.includes('cradle:scope=')) {
+    for (const line of doc.comment.split(/\r?\n/)) {
+      if (!line.startsWith('cradle:scope=') || !line.includes(';cradle:packageManager=')) continue
+      const fields = line.split(';')
+      if (!fields.every((field) => /^cradle:(scope|packageManager)=[\w-]+$/.test(field))) continue
+      // Cradle omits versionInfo for an unversioned workspace product.
+      if (root.version === undefined) root.version = ''
+      for (const field of fields) {
+        const index = field.indexOf('=')
+        properties.push({ name: field.slice(0, index), value: field.slice(index + 1) })
+      }
+    }
   }
   return {
     bomFormat: 'CycloneDX',

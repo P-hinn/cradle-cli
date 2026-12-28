@@ -303,3 +303,16 @@ Inhaltlich falsche, aber korrekt übertragene Zuordnungen bleiben möglich.
    4,69 ms für A. Trotz gleicher Paketentscheidungen bei neuem Build
    variierten Eingabehashes. Weitere Einordnung unter
    [Grenzen und offenen Fragen](LIMITATIONS.md).
+
+## Spätere Kontrolle mit drei Paketversionen
+
+Der [Versuch E20](QA_VERSIONEN.md) zeigt, dass mehrere passende
+Quellen eine andere Version widerlegen können, ohne die richtige
+Version zu bestimmen. In der konstruierten Reihe blieben nach der
+Korrektur 64 richtige und 64 falsche Bestätigungen. Mit der optionalen
+Prüfung blieben 24 richtige und 24 falsche Bestätigungen. Bei
+unveränderten Build-Metadaten fiel die Zahl der falschen Bestätigungen
+von 14 auf 0, die Zahl der richtigen von 26 auf 24. Die wiederverwendeten
+Fälle der Hauptstudie ergaben durch diese Option allein keine veränderte
+Entscheidung. Die oben berichteten Messwerte der Hauptstudie bleiben
+unverändert.

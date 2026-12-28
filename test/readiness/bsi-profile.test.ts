@@ -246,3 +246,113 @@ describe('BSI profile: the verdict it is willing to give', () => {
     expect(check(bom).requiredFieldsSatisfied).toBe(false)
   })
 })
+
+describe('BSI profile evidence quality', () => {
+  it.each([
+    'junkZ',
+    '2030-02-29T11:30:00Z',
+    '2030-01-01',
+    '2030-01-01T10:20:30',
+    '2030-01-01T24:00:00Z',
+    undefined,
+  ])('keeps an invalid timestamp %s open', async (value) => {
+    const bom = await bomFor('npm-basic')
+    Object.assign(bom.metadata, { timestamp: value })
+    expect(field(bom, 'sbom-timestamp')?.status).toBe('open')
+  })
+
+  it('distinguishes a version tuple from an arbitrary number prefix', async () => {
+    const bom = await bomFor('npm-basic')
+    Object.assign(bom, { specVersion: '1.6junk' })
+    expect(field(bom, 'sbom-format')?.status).toBe('open')
+    Object.assign(bom, { specVersion: '1.10' })
+    expect(field(bom, 'sbom-format')?.status).toBe('met')
+  })
+
+  it('uses the first populated creator field and rejects empty contact lists and serial numbers', async () => {
+    const bom = await bomFor('npm-basic')
+    bom.serialNumber = '  '
+    bom.metadata.manufacturer = { contact: [{ email: ' ' }], url: [] }
+    expect(field(bom, 'sbom-creator')?.status).toBe('open')
+    expect(field(bom, 'sbom-uri')?.status).toBe('open')
+    bom.metadata.manufacturer.url = [' ', 'https://acme.example']
+    expect(field(bom, 'sbom-creator')?.detail).toContain('https://acme.example')
+    bom.metadata.manufacturer.contact?.push({ email: 'me@acme.example' })
+    expect(field(bom, 'sbom-creator')?.detail).toContain('me@acme.example')
+  })
+
+  it('does not count empty fields, choices or algorithm labels without a full hash', async () => {
+    const bom = await bomFor('npm-basic')
+    for (const component of bom.components) {
+      component.name = '\t'
+      Reflect.deleteProperty(component, 'version')
+      component.purl = ' '
+      component.properties = [{ name: 'bsi:component:filename', value: ' ' }]
+      component.externalReferences = [
+        { type: 'distribution', url: ' ', hashes: [{ alg: 'SHA-512', content: 'ff' }] },
+      ]
+      component.licenses = [{}, { license: { name: ' ' } }, { expression: '' }]
+    }
+    const report = check(bom)
+    for (const id of [
+      'name',
+      'version',
+      'identifiers',
+      'filename',
+      'deployable-uri',
+      'hash',
+      'licences',
+    ]) {
+      const row = report.fields.find((item) => item.id === `component-${id}`)
+      expect(row?.status, id).toBe(['name', 'version'].includes(id) ? 'partial' : 'open')
+      expect(row?.detail).not.toContain('undefined')
+    }
+
+    for (const component of bom.components) {
+      component.properties?.push({ name: 'bsi:component:filename', value: 'real.tgz' })
+      component.licenses?.push({ expression: 'MIT OR ISC' })
+    }
+    expect(field(bom, 'component-filename')?.status).toBe('met')
+    expect(field(bom, 'component-licences')?.status).toBe('met')
+  })
+
+  it('requires 128 hexadecimal digits even for a distribution reference named SHA-512', async () => {
+    const bom = await bomFor('npm-basic')
+    for (const content of ['ff', 'xz'.repeat(64), 'a'.repeat(129), 'aB'.repeat(64)]) {
+      for (const c of bom.components)
+        c.externalReferences = [
+          {
+            type: 'distribution',
+            url: 'https://example.test/lib.tgz',
+            hashes: [{ alg: 'SHA-512', content }],
+          },
+        ]
+      expect(field(bom, 'component-hash')?.status).toBe(content.startsWith('aB') ? 'met' : 'open')
+    }
+  })
+
+  it('rejects duplicate or dangling graph references and missing dependency entries', async () => {
+    const original = await bomFor('npm-basic', { email: 'security@acme.example' })
+    const ref = original.metadata.component['bom-ref']
+    for (const dependencies of [
+      undefined,
+      original.dependencies.slice(1),
+      [...original.dependencies, { ref }],
+      [...original.dependencies, { ref: 'missing' }],
+      original.dependencies.map((entry) => ({ ...entry, dependsOn: ['missing'] })),
+    ]) {
+      const bom = Object.assign(structuredClone(original), { dependencies }) as CdxBom
+      expect(field(bom, 'component-dependencies')?.status).toBe('open')
+      expect(check(bom).requiredFieldsSatisfied).toBe(false)
+    }
+    const bom = structuredClone(original)
+    bom.components.push({ ...bom.metadata.component })
+    expect(field(bom, 'component-dependencies')?.status).toBe('open')
+  })
+
+  it('cannot assess the hashes of an empty component inventory', async () => {
+    const bom = await bomFor('npm-basic')
+    bom.components = []
+    expect(field(bom, 'component-hash')?.status).toBe('not-assessable')
+  })
+})

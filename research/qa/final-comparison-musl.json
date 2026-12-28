@@ -1,0 +1,107 @@
+{
+  "started": "2026-12-28T08:24:24.223Z",
+  "finished": "2026-12-28T08:24:35.505Z",
+  "node": "v24.21.0",
+  "platform": "linux",
+  "arch": "arm64",
+  "procedure": "7388717aea88c99f08ae2ec6ec39244942b52d0d3ab37cc3655536f9ea3b1e80",
+  "validator": "2749f161183cbbb0dd31a5f64bd2f9ac7a1f90e3e540980562c974a3f6fb9dc5",
+  "release": {
+    "index.js": "319eabd299529c67d06e7854b3239701072d311f0e4e4d87f663d02152d2c948",
+    "sarif-D85jGizN.js": "eb4f37ff0593614b01a03af31bfe2acb2e10c3beb8f1773d61a418fb2b6cba78"
+  },
+  "bundles": {
+    "index.js": "f6524252fe5bc85c7fc916dfcbd4a26ad551ebd7abf9b690dbbc7a2f28bbeb3e",
+    "sarif-qWoHhHjO.js": "68bac5d164834405b02600632292187512908d3e79751a8b5d2cfef3684ec84c"
+  },
+  "source": {
+    "engine": "9061ba67f5fa3ec41a5551ad740ef322f24f27f0c947d7a692cadf4c9627c2aa",
+    "implementation": "cc250a1eac656e3e910068c9a23434d1ffa58a2a6418818748dfcbefeea9b98d",
+    "procedure": "283f397caac85edfccfd974d5266d1cb468a45cf138bdef9ceae30e0ec8523c1",
+    "design": "487e47eac53dbd4881edcfec5778ca3dbd5ca95d1d790e04d5a204fea1c2ccc2"
+  },
+  "splits": {
+    "development": {
+      "cases": 44,
+      "inputsChanged": [],
+      "groups": 228,
+      "identical": 157,
+      "snapshots": 456,
+      "documents": 2736,
+      "drift": {
+        "issues[].detail": {
+          "entries": 4,
+          "groups": 4,
+          "example": "development-split/vite/full:closed"
+        },
+        "components[].evidence[].positions": {
+          "entries": 6,
+          "groups": 3,
+          "example": "development-split/vite/readable:C"
+        },
+        "components[].evidence[].detail": {
+          "entries": 66,
+          "groups": 66,
+          "example": "development-split/esbuild/full:B"
+        },
+        "components[].uncertainties[]": {
+          "entries": 66,
+          "groups": 66,
+          "example": "development-split/esbuild/full:B"
+        }
+      },
+      "sha256": "825c874b88c2e4e3f046cb00ac19d5b363e29255364491875d9a3ba5f6480306"
+    },
+    "validation": {
+      "cases": 100,
+      "inputsChanged": [
+        "validation-workspaces/webpack/full",
+        "validation-workspaces/webpack/readable",
+        "validation-workspaces/webpack/no-maps",
+        "validation-workspaces/webpack/conflict",
+        "validation-interop/rollup/full",
+        "validation-interop/rollup/readable",
+        "validation-interop/rollup/no-maps",
+        "validation-interop/rollup/partial",
+        "validation-interop/rollup/conflict"
+      ],
+      "groups": 524,
+      "identical": 393,
+      "snapshots": 1048,
+      "documents": 6288,
+      "drift": {
+        "issues[].detail": {
+          "entries": 12,
+          "groups": 12,
+          "example": "validation-nested/vite/full:closed"
+        },
+        "components[].evidence[].positions": {
+          "entries": 15,
+          "groups": 9,
+          "example": "validation-nested/vite/readable:C"
+        },
+        "components[].evidence[].detail": {
+          "entries": 137,
+          "groups": 114,
+          "example": "validation-nested/esbuild/full:B"
+        },
+        "components[].uncertainties[]": {
+          "entries": 123,
+          "groups": 114,
+          "example": "validation-nested/esbuild/full:B"
+        },
+        "components[].evidence[].module": {
+          "entries": 9,
+          "groups": 6,
+          "example": "validation-interop/rollup/partial:B"
+        },
+        "components[].conflicts[]": {
+          "entries": 8,
+          "groups": 3,
+          "example": "validation-interop/rollup/conflict:B"
+        }
+      },
+      "sha256": "6ae2cb21bcd8e6ba5bb5bc78d6b151c927979bf0570bb07267201ec6f3efb7b1"
+    }
+  }
+}

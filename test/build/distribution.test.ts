@@ -8,6 +8,7 @@ import {
   verifyArtifact,
 } from '../../src/index.js'
 import { cli, scratch } from '../support/cli.js'
+import { copyProject } from '../support/fixtures.js'
 import { buildInput, code, lookup, metafile } from './support.js'
 
 describe('artifact coverage in both directions', () => {
@@ -130,10 +131,7 @@ describe('other package managers and monorepos', () => {
   })
   it('limits the project graph to a selected member and resolves a sibling workspace', async () => {
     const dir = await scratch()
-    await cp('test/fixtures/npm-workspaces', dir, {
-      recursive: true,
-      filter: (path) => !path.endsWith('.cradle'),
-    })
+    await copyProject('test/fixtures/npm-workspaces', dir)
     const dest = join(dir, 'packages', 'ui', 'output')
     await mkdir(dest, { recursive: true })
     await writeFile(join(dest, 'app.js'), code)

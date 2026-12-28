@@ -210,6 +210,49 @@ describe('licence coverage', () => {
 })
 
 describe('maintenance', () => {
+  it('does not pass when the registry supplied no evidence', () => {
+    const check = evaluate({ packageFacts: new Map() }).get('maintenance')
+    expect(check?.status).toBe('not-assessable')
+    expect(check?.detail).toContain('0 of 1')
+    expect(check?.detail).not.toContain('No deprecated')
+  })
+
+  it('names the coverage gap when only one manifest was checked', () => {
+    const check = evaluate({
+      graph: graph(component(), component({ name: 'other', direct: false })),
+      packageFacts: new Map([['pkg:npm/lodash@4.17.15', { lastPublish: '2026-04-01' }]]),
+    }).get('maintenance')
+    expect(check?.status).toBe('partial')
+    expect(check?.detail).toContain('1 of 2')
+    expect(check?.detail).not.toContain('No deprecated')
+  })
+
+  it('does not report registry checks for local copies sharing a published identity', () => {
+    const check = evaluate({
+      graph: graph(
+        component(),
+        component({ workspace: true }),
+        component({ localDirectory: 'local/lib' }),
+      ),
+      packageFacts: new Map([['pkg:npm/lodash@4.17.15', { deprecated: 'no longer supported' }]]),
+    }).get('maintenance')
+    expect(check?.detail).toContain('1 deprecated')
+    expect(check?.detail).toContain('1 of 1')
+  })
+
+  it('distinguishes unavailable deprecation and release data', () => {
+    for (const facts of [
+      { deprecationChecked: false, lastPublish: '2026-04-01' },
+      { deprecationChecked: true },
+      { deprecationChecked: true, lastPublish: 'bad date' },
+    ]) {
+      const check = evaluate({ packageFacts: new Map([['pkg:npm/lodash@4.17.15', facts]]) }).get(
+        'maintenance',
+      )
+      expect(check?.status).toBe('partial')
+      expect(check?.detail).toContain('0 of 1')
+    }
+  })
   it('cannot be assessed offline, and says so instead of guessing', () => {
     const check = evaluate({ offline: true }).get('maintenance')
     expect(check?.status).toBe('not-assessable')
@@ -247,6 +290,67 @@ describe('maintenance', () => {
       packageFacts: new Map([['pkg:npm/lodash@4.17.15', { lastPublish: '2026-04-01' }]]),
     }).get('maintenance')
     expect(check?.detail).toContain('release dates for the direct dependencies only')
+  })
+})
+
+describe('missing evidence', () => {
+  it('distinguishes a supplied SBOM from a lockfile that could not be read', () => {
+    const source = { kind: 'sbom' as const, path: 'supplier.json' }
+    const check = evaluate({ graph: { ...graph(), source }, sbomWrittenAt: NOW }).get('sbom')
+    expect(check?.status).toBe('partial')
+    expect(check?.detail).toContain('supplied SBOM')
+  })
+
+  it('does not turn a skipped lookup into a successful assessment', () => {
+    const check = evaluate({ offline: true }).get('unresolved')
+    expect(check?.status).toBe('not-assessable')
+    expect(check?.detail).not.toContain('No open findings')
+    expect(check?.nextStep).toContain('--offline')
+  })
+
+  it('does not grade an empty inventory', () => {
+    const checks = evaluate({ graph: { ...graph(), components: [] } })
+    for (const id of ['unresolved', 'licences'])
+      expect(checks.get(id)?.status).toBe('not-assessable')
+  })
+
+  it('distinguishes a completely unversioned inventory from an incomplete lookup', () => {
+    const unknownVersion = component({ name: 'member', version: '', workspace: true })
+    expect(evaluate({ graph: graph(unknownVersion) }).get('unresolved')?.status).toBe(
+      'not-assessable',
+    )
+    const checks = evaluate({ graph: graph(unknownVersion, component()), suppressed: [finding()] })
+    expect(checks.get('unresolved')?.status).toBe('partial')
+    expect(checks.get('unresolved')?.detail).toContain('1 of 2')
+    expect(checks.get('unresolved')?.detail).toContain('ruled out by VEX')
+  })
+
+  it.each([
+    'non-npm-component',
+    'unidentified-component',
+    'unresolved-dependency',
+    'local-dependency',
+  ] as const)('limits conclusions to the observed inventory with a %s gap', (kind) => {
+    const inventory = {
+      ...graph(),
+      notes: [
+        { kind, subject: 'x', message: '', hint: '', requiredBy: [{ location: '', dev: false }] },
+      ],
+    }
+    const checks = evaluate({ graph: inventory })
+    expect(checks.get('licences')?.status).toBe('partial')
+    expect(checks.get('unresolved')?.status).toBe('partial')
+    expect(evaluate({ graph: inventory, findings: [finding()] }).get('unresolved')?.status).toBe(
+      'open',
+    )
+  })
+
+  it('keeps informational alias notes separate from missing dependencies', () => {
+    const inventory = graph()
+    inventory.notes.push({ kind: 'aliased-dependency', subject: 'copy', message: '', hint: '' })
+    const checks = evaluate({ graph: inventory })
+    expect(checks.get('licences')?.status).toBe('met')
+    expect(checks.get('unresolved')?.status).toBe('met')
   })
 })
 
@@ -292,6 +396,18 @@ describe('unresolved findings', () => {
     const check = evaluate({ findings: [finding()], baseline }).get('unresolved')
     expect(check?.status).toBe('open')
     expect(check?.detail).toContain('is not a ruling')
+    expect(check?.detail).not.toContain('keeps CI green')
+    for (const other of [
+      { ...baseline, scope: 'all' as const },
+      { ...baseline, project: { name: 'other', version: '1.0.0' } },
+      {
+        ...baseline,
+        entries: baseline.entries.map((e) => ({ ...e, severity: 'medium' as const })),
+      },
+    ]) {
+      const mismatch = evaluate({ findings: [finding()], baseline: other }).get('unresolved')
+      expect(mismatch?.detail).not.toContain('baseline')
+    }
   })
 })
 
@@ -309,7 +425,11 @@ describe('evaluateReadiness', () => {
     expect(report.checks).toHaveLength(6)
     const total = Object.values(report.counts).reduce((sum, count) => sum + count, 0)
     expect(total).toBe(6)
-    expect(report.counts['not-assessable']).toBe(1)
+    expect(report.counts['not-assessable']).toBe(2)
+    expect(report.checks.filter((c) => c.status === 'not-assessable').map((c) => c.id)).toEqual([
+      'maintenance',
+      'unresolved',
+    ])
   })
 
   it('gives every check a next step', () => {
@@ -326,5 +446,16 @@ describe('evaluateReadiness', () => {
       expect(check.nextStep.length).toBeGreaterThan(0)
       expect(check.detail.length).toBeGreaterThan(0)
     }
+  })
+})
+
+describe('support period supplied programmatically', () => {
+  it.each([
+    { placedOnMarket: '2026-02-30', supportPeriodEnd: '2032-03-01' },
+    { placedOnMarket: '2026-02-28', supportPeriodEnd: '2032-02-30' },
+  ])('does not silently normalise impossible dates in %o', (config) => {
+    const check = evaluate({ config }).get('support-period')
+    expect(check?.status).toBe('partial')
+    expect(check?.detail).toContain('not a date')
   })
 })

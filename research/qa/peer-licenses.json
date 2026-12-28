@@ -1,0 +1,99 @@
+{
+  "node": "v26.15.1",
+  "platform": "darwin",
+  "arch": "arm64",
+  "script": "44eb2c3509208d61805a1d6b50db0a039073649eb0cae4c4fffb39a239abd397",
+  "policy": {
+    "deny": [
+      "Apache-2.0"
+    ],
+    "unknown": "warn"
+  },
+  "installed": {
+    "started": "2026-12-28T08:46:58.484Z",
+    "finished": "2026-12-28T08:47:02.425Z",
+    "manager": "pnpm@10.18.0",
+    "importMethod": "copy",
+    "lock": "cb63c16ba84fd525ab7eca53317c37c64398980b668b0f65a0545ebb27b1dc1e",
+    "originalManifests": [
+      "e9dc152383f08758ce59b7f4a941714643d8e40dd72a41785f2f0620cf041b78",
+      "e9dc152383f08758ce59b7f4a941714643d8e40dd72a41785f2f0620cf041b78"
+    ],
+    "package": "react-dom@18.2.0",
+    "peers": [
+      "react@18.2.0",
+      "react@18.3.1"
+    ],
+    "declarations": [
+      "MIT",
+      "Apache-2.0",
+      null
+    ]
+  },
+  "before": {
+    "implementation": "cc250a1eac656e3e910068c9a23434d1ffa58a2a6418818748dfcbefeea9b98d",
+    "bundle": {
+      "index.js": "f6524252fe5bc85c7fc916dfcbd4a26ad551ebd7abf9b690dbbc7a2f28bbeb3e",
+      "sarif-qWoHhHjO.js": "68bac5d164834405b02600632292187512908d3e79751a8b5d2cfef3684ec84c"
+    },
+    "cli": "f1103c9051060766cc3abdbb2194033c0e6a38cce6187998df96e1ccc1614f23",
+    "realLayout": {
+      "views": 18,
+      "wrong": 8,
+      "wrongPolicy": 8,
+      "wrongDenials": 2,
+      "missedDenials": 2,
+      "documents": 54,
+      "wrongImports": 24,
+      "cli": 18,
+      "wrongExit": 4
+    },
+    "generated": {
+      "graphs": 54,
+      "views": 378,
+      "wrongDeclarations": 192,
+      "wrongObservations": 276,
+      "wrongPolicies": 228,
+      "missedDenials": 108,
+      "falseDenials": 24,
+      "documents": 1134,
+      "wrongImports": 576,
+      "wrongImportedObservations": 828,
+      "wrongImportedPolicies": 684
+    },
+    "generatedRecord": "2026-12-28T08:47:02.683Z"
+  },
+  "after": {
+    "implementation": "2dd61c03490ee7b380cc08a63bdbf69872cfe71ef2280ddde2206ca8b6cbdc1f",
+    "bundle": {
+      "index.js": "d6b30855612784cd94ca7039d086e0a0734d94db0f0f8953d1e89584692828a1",
+      "sarif-B6BvN6RX.js": "6258ee2569ef0e4eb84fc269cf9299173d6d02dd54d3e34700138f4a2fa33761"
+    },
+    "cli": "39b5cc054f46b3233957a07be44cafc3fbf38ba1e41d51c204e60440812a8ae0",
+    "realLayout": {
+      "views": 18,
+      "wrong": 0,
+      "wrongPolicy": 0,
+      "wrongDenials": 0,
+      "missedDenials": 0,
+      "documents": 54,
+      "wrongImports": 0,
+      "cli": 18,
+      "wrongExit": 0
+    },
+    "generated": {
+      "graphs": 54,
+      "views": 378,
+      "wrongDeclarations": 0,
+      "wrongObservations": 0,
+      "wrongPolicies": 0,
+      "missedDenials": 0,
+      "falseDenials": 0,
+      "documents": 1134,
+      "wrongImports": 0,
+      "wrongImportedObservations": 0,
+      "wrongImportedPolicies": 0
+    },
+    "generatedRecord": "2026-12-28T08:47:03.214Z"
+  }
+}

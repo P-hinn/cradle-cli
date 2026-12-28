@@ -6,7 +6,7 @@ import { afterEach, describe, expect, it } from 'vitest'
 import { main } from '../../src/cli/main.js'
 import { MemoryCache } from '../../src/core/vulns/cache.js'
 import type { BaselineDocument } from '../../src/types/index.js'
-import { fixture } from '../support/fixtures.js'
+import { copyProject, fixture } from '../support/fixtures.js'
 import { fakeOsv } from '../support/osv.js'
 
 const NOW = new Date('2026-08-28T00:00:00.000Z')
@@ -30,10 +30,7 @@ afterEach(async () => {
 async function project(name: string): Promise<string> {
   const dir = await mkdtemp(join(tmpdir(), 'cradle-check-'))
   temporaries.push(dir)
-  await cp(fixture(name), dir, {
-    recursive: true,
-    filter: (source) => !source.includes('node_modules') && !source.includes('.cradle'),
-  })
+  await copyProject(fixture(name), dir)
   return dir
 }
 
@@ -299,6 +296,18 @@ describe('cradle check — the exploit gate', () => {
     expect(caught.out).toContain('— EPSS')
     expect(missed.code).toBe(0)
     expect(missed.out).toContain('nothing new is EPSS at or above 90%')
+  })
+
+  it('distinguishes an inclusive EPSS boundary from the next higher threshold', async () => {
+    const dir = await project('npm-vulnerable')
+    const args = ['check', dir, '--fail-on', 'never', '--fail-on-epss']
+    const at = await run([...args, '0.04581'])
+    const above = await run([...args, '0.04582'])
+    expect(at.code, at.err).toBe(1)
+    expect(at.out).toContain('EPSS 4.581%, 91st percentile')
+    expect(at.out).toContain('EPSS at or above 4.581%')
+    expect(above.code, above.err).toBe(0)
+    expect(above.out).toContain('EPSS at or above 4.582%')
   })
 
   it('rejects a probability that is not one', async () => {

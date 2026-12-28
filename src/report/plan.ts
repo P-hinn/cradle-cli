@@ -1,3 +1,4 @@
+import { releaseLabel } from '../core/text.js'
 import type { UpgradePlan, UpgradeStep } from '../core/vulns/plan.js'
 import { type Language, strings } from './i18n/index.js'
 import type { ReviewTable } from './table.js'
@@ -42,7 +43,7 @@ export function planTable(plan: UpgradePlan, lang: Language = 'en'): ReviewTable
         : 'OSV was queried for every candidate. The resulting dependency tree is unverified.',
     )
   return {
-    title: `${de ? 'Maßnahmenplan' : 'Upgrade plan'} · ${plan.project.name}@${plan.project.version}`,
+    title: `${de ? 'Maßnahmenplan' : 'Upgrade plan'} · ${releaseLabel(plan.project)}`,
     summary: de
       ? `${plan.steps.length} ${plan.steps.length === 1 ? 'betroffene Paketversion' : 'betroffene Paketversionen'} · ${commands} ${commands === 1 ? 'Befehlsvorschlag' : 'Befehlsvorschläge'}`
       : `${plan.steps.length} affected package ${plan.steps.length === 1 ? 'version' : 'versions'} · ${commands} suggested ${commands === 1 ? 'command' : 'commands'}`,

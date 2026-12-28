@@ -1,5 +1,12 @@
 import type { Strings } from './strings.js'
 
+/** English percentile labels, shared between the CLI and the HTML report. */
+export function ordinal(value: number): string {
+  const suffix =
+    value % 100 >= 11 && value % 100 <= 13 ? 'th' : (['th', 'st', 'nd', 'rd'][value % 10] ?? 'th')
+  return `${value}${suffix}`
+}
+
 /** The original wording. Every other locale is measured against this one. */
 export const en: Strings = {
   htmlLang: 'en',
@@ -60,6 +67,7 @@ export const en: Strings = {
     licence: 'Licence',
     components: 'Components',
     undeclared: 'undeclared',
+    partial: (terms) => `${terms} (no common declaration)`,
   },
 
   findings: {

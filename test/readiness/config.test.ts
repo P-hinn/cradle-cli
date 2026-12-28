@@ -60,3 +60,20 @@ describe('parseConfig', () => {
     expect(error.hint).toContain('runs fine without it')
   })
 })
+
+describe('calendar dates in .cradle/config.json', () => {
+  it.each(['1', '2031-02-29', '2032-02-30T12:34:56Z', '2027/03/31'])(
+    'rejects ambiguous or impossible dates such as %s',
+    (date) => {
+      for (const key of ['placedOnMarket', 'supportPeriodEnd']) {
+        expect(fails(JSON.stringify({ [key]: date })).message).toContain(key)
+      }
+    },
+  )
+  it('accepts leap days and does not invent an email address from whitespace', () => {
+    const config = { placedOnMarket: '2024-02-29', supportPeriodEnd: '2032-02-29T12:30:00+02:00' }
+    expect(parseConfig(JSON.stringify({ ...config, contactEmail: '   ' }), 'config.json')).toEqual(
+      config,
+    )
+  })
+})

@@ -157,6 +157,121 @@ describe('cross-channel corroboration', () => {
       1,
     )
   })
+
+  it('accepts a project-relative target but refuses an ambiguous output path', async () => {
+    const map = {
+      path: 'maps/app.map',
+      content: JSON.stringify(sourceMap({ file: 'dist/app.js' })),
+    }
+    const input = await buildInput({
+      metadata: [],
+      artifacts: [{ path: 'app.js', content: 'abc' }],
+      maps: [map],
+    })
+    expect(analyzeBuild(input).summary.confirmed).toBe(1)
+    const ambiguous = analyzeBuild({
+      ...input,
+      artifacts: [...input.artifacts, { path: 'dist/app.js', content: 'xyz' }],
+    })
+    expect(ambiguous.summary.confirmed).toBe(0)
+    expect(ambiguous.issues.map((i) => i.code)).toContain('orphan-map')
+  })
+
+  it('normalizes local input paths once and rejects conflicting copies of a map', async () => {
+    const map = { path: './maps/app.map', content: JSON.stringify(sourceMap()) }
+    const input = await buildInput({
+      artifacts: [{ path: './app.js', content: 'abc' }],
+      maps: [map],
+      metadata: [{ path: './meta.json', data: { fileName: 'app.js', modules: {} } }],
+      lockfile: './package-lock.json',
+      manifests: [{ path: './package.json', manifest: { dependencies: { ms: '2.0.0' } } }],
+    })
+    const result = analyzeBuild(input)
+    expect(result.summary.confirmed).toBe(1)
+    expect(parseBuildAnalysis(JSON.stringify(result))).toEqual(result)
+    expect(() =>
+      analyzeBuild({ ...input, maps: [map, { path: 'maps/app.map', content: '{}' }] }),
+    ).toThrow(/map/i)
+    expect(() => analyzeBuild({ ...input, maps: [{ ...map, path: '../out.map' }] })).toThrow()
+    expect(() =>
+      analyzeBuild({
+        ...input,
+        maps: [{ path: 'dist/app.js.map', content: '{}' }],
+        artifacts: files(moduleId),
+      }),
+    ).toThrow(/map/i)
+  })
+
+  it('ignores positions within the source map directive, including after CSS code', () => {
+    for (const [content, mappings] of [
+      ['abc/*# sourceMappingURL=app.css.map */', 'GAAA'],
+      ['abc//# sourceMappingURL=app.js.map', 'GAAA'],
+      [`//#${' '.repeat(160)}sourceMappingURL=a.map`, 'AAAA'],
+    ] as const) {
+      expect(mappedSources(sourceMap({ mappings }), content, 'dist', '/tmp')[0]?.positions).toBe(0)
+    }
+    expect(
+      mappedSources(
+        sourceMap({ mappings: 'AAAA,GAAA' }),
+        'abc/*# sourceMappingURL=a.map */',
+        'dist',
+        '/tmp',
+      )[0]?.positions,
+    ).toBe(1)
+  })
+
+  it('distinguishes a trailer on a minified line from a marker inside a string', async () => {
+    const app = 'const text="//# sourceMappingURL=not-a-directive";a()'
+    const result = analyzeBuild(
+      await buildInput({
+        method: 'sourcemap',
+        artifacts: [
+          { path: 'app.js', content: `${app};//# sourceMappingURL=hidden.map` },
+          {
+            path: 'hidden.map',
+            content: JSON.stringify(sourceMap({ mappings: 'kDAAA' })),
+          },
+        ],
+      }),
+    )
+    expect(result.issues).toEqual([])
+    expect(lookup(result).state).toBe('ARTIFACT_CONFIRMED')
+    const remote = analyzeBuild(
+      await buildInput({
+        method: 'sourcemap',
+        artifacts: [
+          { path: 'app.js', content: 'a();//# sourceMappingURL=https://example.invalid/x.map' },
+          { path: 'app.js.map', content: JSON.stringify(sourceMap()) },
+        ],
+      }),
+    )
+    expect(remote.summary.confirmed).toBe(0)
+    expect(remote.issues.map((i) => i.code)).toContain('missing-map')
+  })
+
+  it('deduplicates equivalent input paths but rejects competing records for one origin', async () => {
+    const manifest = { path: 'package.json', manifest: { dependencies: { debug: '^4' } } }
+    const metadata = { path: 'meta.json', data: metafile() }
+    const input = await buildInput({
+      manifests: [manifest],
+      metadata: [metadata],
+      completeMetadata: true,
+    })
+    const repeated = analyzeBuild({
+      ...input,
+      manifests: [manifest, { ...manifest, path: './package.json' }],
+      metadata: [metadata, { path: 'sub/../meta.json', data: metafile() }],
+    })
+    expect(repeated).toEqual(analyzeBuild(input))
+    expect(repeated.completeMetadata).toBe(true)
+    expect(() =>
+      analyzeBuild({ ...input, metadata: [metadata, { ...metadata, data: metafile(0) }] }),
+    ).toThrow(/conflicting/i)
+    expect(() =>
+      analyzeBuild({ ...input, manifests: [manifest, { ...manifest, manifest: {} }] }),
+    ).toThrow(/conflicting/i)
+    expect(() => analyzeBuild({ ...input, lockfileSha256: 'short' })).toThrow(/sha256/i)
+  })
 })
 
 describe('distributed packages', () => {

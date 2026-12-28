@@ -1,0 +1,254 @@
+{
+  "started": "2026-12-28T05:06:20.797Z",
+  "node": "v26.15.1",
+  "platform": "darwin",
+  "arch": "arm64",
+  "rollup": "5.2.1",
+  "webpack": "5.114.4",
+  "esbuild": "0.28.2",
+  "engine": "01fb53c383cafdae58a41068e03c11c6592a84cea454f4a01583812b30b39204",
+  "script": "79a1f7bd54bc5df1f079949709b248d49f129dbd4b4ca30809a902ed7547a8f3",
+  "lock": "71b838410c2fa8feabbf1f9c93a37f846fac7861f4d9c79fc28ffd952407dd30",
+  "cases": [
+    {
+      "bundler": "rollup",
+      "scenario": "none",
+      "minify": false,
+      "present": false,
+      "state": "EXCLUDED",
+      "closed": true,
+      "issues": [],
+      "artifactHash": "eaac58a9f337026f3ff2abadcd0425fa07e30a9d88fce0b97a7953a7bab63838"
+    },
+    {
+      "bundler": "rollup",
+      "scenario": "text",
+      "minify": false,
+      "present": false,
+      "state": "EXCLUDED",
+      "closed": true,
+      "issues": [],
+      "artifactHash": "318161fc28f14c9d94e55df6ffab2e5c1be122189edef4ea69f80d44ec640400"
+    },
+    {
+      "bundler": "rollup",
+      "scenario": "package-js",
+      "minify": false,
+      "present": true,
+      "state": "EXCLUDED",
+      "closed": true,
+      "issues": [],
+      "artifactHash": "4bd7809daa8a8056d68ae70fd6a85142add817265cd26a2c738ae5a9934ce355"
+    },
+    {
+      "bundler": "rollup",
+      "scenario": "package-css",
+      "minify": false,
+      "present": true,
+      "state": "EXCLUDED",
+      "closed": true,
+      "issues": [],
+      "artifactHash": "f6dea47d94b11dfc31deed464d526a13daa6624c42347f6f925d7f585f6920e7"
+    },
+    {
+      "bundler": "rollup",
+      "scenario": "app-js",
+      "minify": false,
+      "present": false,
+      "state": "EXCLUDED",
+      "closed": true,
+      "issues": [],
+      "artifactHash": "de0ca4e97dd5bd9f01f0112a0f701ed5f09e8828915c90aebc22ad0e585df221"
+    },
+    {
+      "bundler": "rollup",
+      "scenario": "app-css",
+      "minify": false,
+      "present": false,
+      "state": "EXCLUDED",
+      "closed": true,
+      "issues": [],
+      "artifactHash": "4c11e566beb26515ffe8cebc55876ce39fafc861803982b96b93c85163fca3af"
+    },
+    {
+      "bundler": "rollup",
+      "scenario": "none",
+      "minify": true,
+      "present": false,
+      "state": "EXCLUDED",
+      "closed": true,
+      "issues": [],
+      "artifactHash": "67aff3084046589a9a3d2e5a85666867e87f10ba3379a92939ab6d87150b6a3a"
+    },
+    {
+      "bundler": "rollup",
+      "scenario": "text",
+      "minify": true,
+      "present": false,
+      "state": "EXCLUDED",
+      "closed": true,
+      "issues": [],
+      "artifactHash": "95e8d2d8cfde3f8fe8ea15719170340dd33a42908265d8e5e9eea562a98b8c32"
+    },
+    {
+      "bundler": "rollup",
+      "scenario": "package-js",
+      "minify": true,
+      "present": true,
+      "state": "EXCLUDED",
+      "closed": true,
+      "issues": [],
+      "artifactHash": "9963992e985f0e86fd83a5cda8b289be93b27801eac38053617183060bca5804"
+    },
+    {
+      "bundler": "rollup",
+      "scenario": "package-css",
+      "minify": true,
+      "present": true,
+      "state": "EXCLUDED",
+      "closed": true,
+      "issues": [],
+      "artifactHash": "d6124a1b619513dc6c54e45b79984fa1df27e155813eb20e53aa1c5ac896c67f"
+    },
+    {
+      "bundler": "rollup",
+      "scenario": "app-js",
+      "minify": true,
+      "present": false,
+      "state": "EXCLUDED",
+      "closed": true,
+      "issues": [],
+      "artifactHash": "bead05cc4421eea4511441c545f1c9b9cbf45638ff41f4c6aa42932ea073311d"
+    },
+    {
+      "bundler": "rollup",
+      "scenario": "app-css",
+      "minify": true,
+      "present": false,
+      "state": "EXCLUDED",
+      "closed": true,
+      "issues": [],
+      "artifactHash": "7b1e05e5416be0b9b0a5ed165c93a8333ed9437f78205f7f337aced28a19d078"
+    },
+    {
+      "bundler": "webpack",
+      "scenario": "none",
+      "minify": false,
+      "present": false,
+      "state": "EXCLUDED",
+      "closed": true,
+      "issues": [],
+      "artifactHash": "5a0ffa4e21f148f1c8e898911f31a6d5b43c109cd02ac838c88bb32f7f12219f"
+    },
+    {
+      "bundler": "webpack",
+      "scenario": "text",
+      "minify": false,
+      "present": false,
+      "state": "EXCLUDED",
+      "closed": true,
+      "issues": [],
+      "artifactHash": "058e6fdae50f7a939c6ebc8eb8ac34b0cecf580b8fb7b178b2c9c6b092d6f0c6"
+    },
+    {
+      "bundler": "webpack",
+      "scenario": "package-js",
+      "minify": false,
+      "present": true,
+      "state": "EXCLUDED",
+      "closed": true,
+      "issues": [],
+      "artifactHash": "efb777dbb85aaf4b2bc06b64c6d4673fcdf16824961fca656027dd97ddc73ec8"
+    },
+    {
+      "bundler": "webpack",
+      "scenario": "package-css",
+      "minify": false,
+      "present": true,
+      "state": "EXCLUDED",
+      "closed": true,
+      "issues": [],
+      "artifactHash": "0c2a93a32d98888ef1a468c742ac145d1ea9110afd4f96bea901392f234e8ffe"
+    },
+    {
+      "bundler": "webpack",
+      "scenario": "app-js",
+      "minify": false,
+      "present": false,
+      "state": "EXCLUDED",
+      "closed": true,
+      "issues": [],
+      "artifactHash": "e27fa65be377f39405aa88b37dee8268784dd43e8a02880b6233725aa7d64c82"
+    },
+    {
+      "bundler": "webpack",
+      "scenario": "app-css",
+      "minify": false,
+      "present": false,
+      "state": "EXCLUDED",
+      "closed": true,
+      "issues": [],
+      "artifactHash": "296295d655be12f76bd9b32c1db63d628dbb83b75c8e01eb6d534eaf18b49bf1"
+    },
+    {
+      "bundler": "webpack",
+      "scenario": "none",
+      "minify": true,
+      "present": false,
+      "state": "EXCLUDED",
+      "closed": true,
+      "issues": [],
+      "artifactHash": "bf2d267a50b488e34f279b084adfd45cc7ae14a04fa1db38b1fc9e681554b93a"
+    },
+    {
+      "bundler": "webpack",
+      "scenario": "text",
+      "minify": true,
+      "present": false,
+      "state": "EXCLUDED",
+      "closed": true,
+      "issues": [],
+      "artifactHash": "7dafd63d03839321d5ad23b7c4a962caf60ee03fe24d782c2b10fde0f9acb30e"
+    },
+    {
+      "bundler": "webpack",
+      "scenario": "package-js",
+      "minify": true,
+      "present": true,
+      "state": "EXCLUDED",
+      "closed": true,
+      "issues": [],
+      "artifactHash": "64e64db12040f72e1d23ddefd8c1c35fbc145bbca4e4af642ed3bb49f4e43f27"
+    },
+    {
+      "bundler": "webpack",
+      "scenario": "package-css",
+      "minify": true,
+      "present": true,
+      "state": "EXCLUDED",
+      "closed": true,
+      "issues": [],
+      "artifactHash": "9a157c37f6cf4e7697d46d2fbc50a7af58434b665fa53bff4dfede1a6f37006e"
+    },
+    {
+      "bundler": "webpack",
+      "scenario": "app-js",
+      "minify": true,
+      "present": false,
+      "state": "EXCLUDED",
+      "closed": true,
+      "issues": [],
+      "artifactHash": "7f61fc83a2fd5ef44be585291f57312a553e060a5d03a7ea8620fb18a91bf805"
+    },
+    {
+      "bundler": "webpack",
+      "scenario": "app-css",
+      "minify": true,
+      "present": false,
+      "state": "EXCLUDED",
+      "closed": true,
+      "issues": [],
+      "artifactHash": "f5ac5399f94a9ed3785efadea97a96071851da6d5974c44bd38a4a6b01065681"
+    }
+  ]
+}

@@ -30,6 +30,30 @@ function document(overrides: Record<string, unknown> = {}): string {
 }
 
 describe('readCycloneDx — round trip', () => {
+  it('ignores blank licences and unusable digests when counting SBOM coverage', () => {
+    const read = readCycloneDx(
+      document({
+        components: [
+          {
+            'bom-ref': 'c1',
+            purl: 'pkg:npm/example@1.0.0',
+            licenses: [{ expression: '' }, { license: { name: ' ' } }, { license: { id: '' } }],
+            hashes: [
+              { alg: 'SHA-256', content: '' },
+              { alg: 'MD5', content: '0'.repeat(30) },
+              { alg: 'SHA-512', content: 'z'.repeat(128) },
+              { alg: 'unknown', content: 'a'.repeat(128) },
+              { alg: 'SHA-384', content: 'AB'.repeat(48) },
+            ],
+          },
+        ],
+      }),
+      OPTIONS,
+    )
+    expect(read.components[0]?.hashes).toEqual([{ alg: 'SHA-384', content: 'ab'.repeat(48) }])
+    expect(read.components[0]?.licenses).toEqual([])
+    expect(read.components[0]?.licenseUnknown).toBe(true)
+  })
   it('reads back a document cradle wrote, component for component', async () => {
     // The point of the feature: a shipped product's tree lives in its SBOM, and
     // checking it later must give the same answer as scanning it did.
@@ -133,6 +157,49 @@ describe('readCycloneDx — a document someone else wrote', () => {
     expect(read.notes[0]?.hint).toContain('purl')
   })
 
+  it('distinguishes an unversioned npm identity from a missing package URL', () => {
+    const read = readCycloneDx(
+      document({
+        components: [{ 'bom-ref': 'unversioned', name: 'ms', purl: 'pkg:npm/ms' }],
+        dependencies: [{ ref: 'root', dependsOn: ['unversioned'] }],
+      }),
+      OPTIONS,
+    )
+    expect(read.components).toEqual([])
+    expect(read.notes).toMatchObject([
+      { kind: 'unidentified-component', message: expect.stringContaining('version') },
+    ])
+  })
+
+  it.each(['[', 'null', '[]', '[null]', '[" "]', '["MIT",3]'])(
+    'rejects invalid license observations %s with a typed error',
+    (value) => {
+      const raw = document({
+        components: [
+          {
+            name: 'ms',
+            purl: 'pkg:npm/ms@2.1.3',
+            properties: [{ name: 'cradle:licenseObservations', value }],
+          },
+        ],
+      })
+      expect(() => readCycloneDx(raw, OPTIONS)).toThrow(CradleError)
+    },
+  )
+
+  it('rejects a common declaration combined with unresolved license observations', () => {
+    const observed = { name: 'cradle:licenseObservations', value: '["MIT"]' }
+    const pkg = { name: 'ms', purl: 'pkg:npm/ms@2.1.3' }
+    for (const fields of [
+      { properties: [observed], licenses: [{ license: { id: 'MIT' } }] },
+      { properties: [observed, { name: 'cradle:licenseUnknown', value: 'false' }] },
+      { properties: [observed, { name: observed.name, value: '["ISC"]' }] },
+    ]) {
+      expect(() =>
+        readCycloneDx(document({ components: [{ ...pkg, ...fields }] }), OPTIONS),
+      ).toThrow(CradleError)
+    }
+  })
   it('rebuilds the purl rather than trusting the one in the document', () => {
     // A hand-written purl is the field most likely to be subtly wrong, and every
     // later advisory match depends on it.
@@ -220,6 +287,20 @@ describe('readCycloneDx — refusals', () => {
     expect(read.notes).toMatchObject([{ kind: 'unresolved-dependency', subject: 'missing' }])
     expect(read.edges.get('root')).toEqual(['c1'])
     expect(read.edges.get('c1')).toEqual([])
+  })
+
+  it('flags a missing parent even if the child is declared', () => {
+    const graph = readCycloneDx(
+      document({
+        dependencies: [
+          { ref: 'missing', dependsOn: ['c1'] },
+          { ref: 'missing', dependsOn: ['c1'] },
+        ],
+      }),
+      OPTIONS,
+    )
+    expect(graph.notes).toMatchObject([{ kind: 'unresolved-dependency', subject: 'missing' }])
+    expect(graph.edges.has('missing')).toBe(false)
   })
 
   it('fails loudly on malformed JSON', () => {

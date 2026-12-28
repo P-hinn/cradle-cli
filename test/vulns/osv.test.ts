@@ -12,6 +12,39 @@ const PACKAGES = [
 const noSleep = () => Promise.resolve()
 
 describe('queryOsv', () => {
+  it('refuses malformed UTF-8 even when replacement would produce valid JSON', async () => {
+    const body = Buffer.concat([
+      Buffer.from('{"results":[{},{}],"note":"'),
+      Buffer.of(0xff),
+      Buffer.from('"}'),
+    ])
+    await expect(
+      queryOsv(PACKAGES, { fetch: async () => new Response(body), cache: NULL_CACHE }),
+    ).rejects.toThrow('OSV returned invalid JSON')
+  })
+
+  it.each([
+    { batchSize: Infinity },
+    { batchSize: 1001.1 },
+    { batchSize: 0 },
+    { concurrency: 0.1 },
+    { maxRetries: -1 },
+    { maxRetries: Infinity },
+  ])('rejects invalid limits before making a request (%j)', async (overrides) => {
+    const server = fakeOsv()
+    await expect(
+      queryOsv(PACKAGES, { fetch: server.fetch, cache: NULL_CACHE, ...overrides }),
+    ).rejects.toThrow('Invalid OSV')
+    expect(server.calls).toEqual([])
+  })
+
+  it('respects an immediate retry with the default timer', async () => {
+    const server = fakeOsv({ failWith: [429] })
+    const result = await queryOsv(PACKAGES, { fetch: server.fetch, cache: NULL_CACHE })
+    expect(server.osvCalls.filter((url) => url.endsWith('querybatch'))).toHaveLength(2)
+    expect(result.byPackage.size).toBe(2)
+  })
+
   it('resolves advisories for the packages that have them', async () => {
     const osv = fakeOsv()
     const result = await queryOsv(PACKAGES, { fetch: osv.fetch, cache: NULL_CACHE })
@@ -207,5 +240,125 @@ describe('OSV paging and incomplete data', () => {
           : { id: 'another' },
       )
     await expect(queryOsv(PACKAGES, { fetch, cache: NULL_CACHE })).rejects.toThrow('incomplete')
+  })
+})
+
+describe('OSV detail integrity', () => {
+  const batch = { results: [{ vulns: [{ id: 'one', modified: '2026-07-12T00:00:00Z' }] }, {}] }
+  const key = 'osv/v1/one@2026-07-12T00:00:00Z'
+  function server(detail: unknown): typeof globalThis.fetch {
+    return async (input) => Response.json(String(input).endsWith('/querybatch') ? batch : detail)
+  }
+  it.each([
+    { withdrawn: null },
+    { withdrawn: false },
+    { withdrawn: '' },
+    { withdrawn: 'yesterday' },
+    { withdrawn: '2026-02-31T12:15:30Z' },
+    { severity: [{ type: 'CVSS_V3', score: 7.8 }] },
+    { affected: [null] },
+    { affected: [{ severity: [{}] }] },
+    { affected: [{ package: 'minimist' }] },
+    { affected: [{ package: { name: 42, ecosystem: 'npm' } }] },
+    { affected: [{ versions: '1.0.0' }] },
+    { affected: [{ versions: [null] }] },
+    { affected: [{ ranges: [{ type: 42, events: [{ introduced: '0' }] }] }] },
+    { affected: [{ ranges: [{ type: 'SEMVER', events: [{ introduced: 0 }] }] }] },
+    {
+      affected: [
+        { ranges: [{ type: 'SEMVER', events: [{ fixed: '2.0.0', introduced: '1.0.0' }] }] },
+      ],
+    },
+    { affected: [{ ranges: [{ type: 'SEMVER', events: [{ limit: false }] }] }] },
+    { affected: [{ ranges: [{ events: { fixed: '2.0.0' } }] }] },
+    { affected: [{ ranges: [{ events: [{ fixed: 42 }] }] }] },
+    { aliases: 'CVE-2026-1234' },
+    { aliases: [null] },
+    { references: [{ url: 0 }] },
+    { summary: {} },
+    { details: [] },
+  ])('never treats malformed fields as a clean or cacheable response (%j)', async (bad) => {
+    const cache = new MemoryCache()
+    await expect(
+      queryOsv(PACKAGES, { cache, fetch: server({ id: 'one', ...bad }) }),
+    ).rejects.toThrow('incomplete')
+    expect(cache.size).toBe(0)
+    await cache.set(key, JSON.stringify({ id: 'one', ...bad }))
+    const result = await queryOsv(PACKAGES, {
+      cache,
+      fetch: server({ id: 'one', summary: 'fresh' }),
+    })
+    expect(result.cacheHits).toBe(0)
+    expect(result.byPackage.get('lodash@4.17.15')).toEqual([{ id: 'one', summary: 'fresh' }])
+    expect(JSON.parse((await cache.get(key)) ?? '{}')).toEqual({ id: 'one', summary: 'fresh' })
+  })
+  it('refetches cached details with a shadowed advisory field', async () => {
+    const cache = new MemoryCache()
+    await cache.set(key, '{"id":"other","id":"one","summary":"stale"}')
+    const result = await queryOsv(PACKAGES, {
+      cache,
+      fetch: server({ id: 'one', summary: 'fresh' }),
+    })
+    expect(result.cacheHits).toBe(0)
+    expect(result.byPackage.get('lodash@4.17.15')).toEqual([{ id: 'one', summary: 'fresh' }])
+  })
+  it('does not serve stale advisory details without a batch modification stamp', async () => {
+    const cache = new MemoryCache()
+    let active = false
+    const fetch: typeof globalThis.fetch = async (input) =>
+      Response.json(
+        String(input).endsWith('/querybatch')
+          ? { results: [{ vulns: [{ id: 'one' }] }, {}] }
+          : active
+            ? { id: 'one' }
+            : { id: 'one', withdrawn: '2026-01-01T10:00:00.002Z' },
+      )
+    expect((await queryOsv(PACKAGES, { cache, fetch })).byPackage.size).toBe(0)
+    active = true
+    const fresh = await queryOsv(PACKAGES, { cache, fetch })
+    expect(fresh.cacheHits).toBe(0)
+    expect(fresh.byPackage.size).toBe(1)
+  })
+  it('reports unparseable JSON as an OSV input error', async () => {
+    const fetch = async () => new Response('not json')
+    await expect(queryOsv(PACKAGES, { fetch, cache: NULL_CACHE })).rejects.toThrow(CradleError)
+  })
+  it('refetches an older cached revision even when the advisory ID agrees', async () => {
+    const cache = new MemoryCache()
+    await cache.set(
+      key,
+      JSON.stringify({
+        id: 'one',
+        modified: '2026-03-01T10:00:00Z',
+        withdrawn: '2026-03-01T10:00:00Z',
+      }),
+    )
+    const fresh = await queryOsv(PACKAGES, {
+      cache,
+      fetch: server({ id: 'one', modified: '2026-07-12T00:00:00.000000Z' }),
+    })
+    expect(fresh.byPackage.size).toBe(1)
+    expect(fresh.cacheHits).toBe(0)
+    const next = await queryOsv(PACKAGES, { cache, fetch: server(null) })
+    expect(next.cacheHits).toBe(1)
+  })
+
+  it('does not trust one timestamp when different batches disagree', async () => {
+    const cache = new MemoryCache()
+    await cache.set(key, JSON.stringify({ id: 'one', withdrawn: '2026-02-01T00:00:00Z' }))
+    const fetch: typeof globalThis.fetch = async (input) =>
+      Response.json(
+        String(input).endsWith('/querybatch')
+          ? {
+              results: [
+                { vulns: [{ id: 'one', modified: '2026-05-01T09:00:00Z' }] },
+                batch.results[0],
+              ],
+            }
+          : { id: 'one' },
+      )
+    const fresh = await queryOsv(PACKAGES, { cache, fetch })
+    expect(fresh.byPackage.size).toBe(2)
+    expect(fresh.cacheHits).toBe(0)
   })
 })

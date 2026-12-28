@@ -1,5 +1,7 @@
 import type { DependencyGraph, FindingsDocument, ReadinessReport } from '../types/index.js'
 import { CradleError } from './errors.js'
+import { parseJson } from './json.js'
+import { isoTimestamp } from './validation.js'
 
 /** History is opt-in. Keep aggregate counts only, without advisory details,
  * package lists, paths, policy contents or contact data. */
@@ -35,7 +37,7 @@ export function scanSnapshot(
   return {
     schemaVersion: 1,
     timestamp,
-    project,
+    project: { name: project.name, version: project.version },
     scope,
     source: graph.source ? 'sbom' : 'lockfile',
     components: graph.components.length,
@@ -64,14 +66,14 @@ export function parseSnapshot(raw: string, path: string): ScanSnapshot {
   )
   let row: ScanSnapshot
   try {
-    row = JSON.parse(raw) as ScanSnapshot
-  } catch {
+    row = parseJson(raw, path) as ScanSnapshot
+  } catch (cause) {
+    if (cause instanceof CradleError) throw cause
     throw error
   }
   if (
     row?.schemaVersion !== 1 ||
-    typeof row.timestamp !== 'string' ||
-    !Number.isFinite(Date.parse(row.timestamp)) ||
+    !Number.isFinite(isoTimestamp(row.timestamp)) ||
     typeof row.project?.name !== 'string' ||
     typeof row.project.version !== 'string' ||
     !['production', 'all'].includes(row.scope) ||
@@ -89,7 +91,27 @@ export function parseSnapshot(raw: string, path: string): ScanSnapshot {
       v.fixable > v.active)
   )
     throw error
-  return row
+  // Keep private extensions out of exports and the report's embedded data.
+  return {
+    schemaVersion: 1,
+    timestamp: row.timestamp,
+    project: { name: row.project.name, version: row.project.version },
+    scope: row.scope,
+    source: row.source,
+    components: row.components,
+    missingLicenses: row.missingLicenses,
+    openChecks: row.openChecks,
+    vulnerabilities:
+      v === null
+        ? null
+        : {
+            active: v.active,
+            critical: v.critical,
+            high: v.high,
+            fixable: v.fixable,
+            suppressed: v.suppressed,
+          },
+  }
 }
 
 export function sameSeries(a: ScanSnapshot, b: ScanSnapshot): boolean {
@@ -98,9 +120,10 @@ export function sameSeries(a: ScanSnapshot, b: ScanSnapshot): boolean {
 
 export function buildHistory(snapshots: readonly ScanSnapshot[]): HistoryPoint[] {
   const last = new Map<string, number>()
-  return [...snapshots]
-    .sort((a, b) => Date.parse(a.timestamp) - Date.parse(b.timestamp))
-    .map((row) => {
+  return snapshots
+    .map((row) => ({ row, at: Date.parse(row.timestamp) }))
+    .sort((a, b) => a.at - b.at)
+    .map(({ row }) => {
       const key = JSON.stringify([row.project.name, row.scope, row.source])
       const previous = last.get(key)
       const active = row.vulnerabilities?.active

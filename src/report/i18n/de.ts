@@ -79,6 +79,7 @@ export const de: Strings = {
     licence: 'Lizenz',
     components: 'Komponenten',
     undeclared: 'nicht angegeben',
+    partial: (terms) => `${terms} (keine einheitliche Angabe)`,
   },
 
   findings: {

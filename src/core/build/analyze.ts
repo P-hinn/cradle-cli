@@ -1,121 +1,166 @@
+import { isUtf8 } from 'node:buffer'
 import { createHash } from 'node:crypto'
+import { realpath } from 'node:fs/promises'
 import { posix } from 'node:path'
+import { isDeepStrictEqual } from 'node:util'
 import { CradleError } from '../errors.js'
-import { record } from './adapters/common.js'
+import { productIdentity } from '../resolve/product.js'
 import { readMetadata } from './adapters/index.js'
+import { copiedPackages, hasCopiedPayload } from './copies.js'
 import { decide, summarizeBuild } from './decision.js'
-import { localPath, normalizeId, slash } from './identity.js'
-import { matchInstalledSources } from './installed.js'
+import {
+  artifactKind,
+  conflictingDigest,
+  localPath,
+  outputLookup,
+  type ProjectRoot,
+  relativeToCheckout,
+  slash,
+} from './identity.js'
+import { copyLocation, matchInstalledSources } from './installed.js'
 import { attribute } from './inventory.js'
-import { contents, readSourceMaps } from './maps.js'
+import { readSourceMaps } from './maps.js'
 import { graphDigest } from './provenance.js'
+import { parseInputJson } from './read-file.js'
 import type {
   ArtifactRecord,
+  AssetSource,
   BuildAnalysis,
   BuildInput,
   BuildInputFile,
   BuildIssue,
+  DetachedSourceMap,
   ModuleObservation,
 } from './types.js'
 
 export const digest = (data: string | Uint8Array) => createHash('sha256').update(data).digest('hex')
 
-function checked(path: string) {
+function checked(path: string, directory = false) {
   const key = posix.normalize(slash(path))
-  if (!localPath(key))
+  if (directory && (path === '.' || key === './')) return '.'
+  if (!localPath(key) || (!directory && key.endsWith('/')))
     throw new CradleError(
       `Invalid local artifact path: ${path}`,
       'Use a relative path inside the selected artifact directory.',
     )
-  return key
+  return directory ? key.replace(/\/$/, '') : key
+}
+
+export type FileMeasurement = Pick<ArtifactRecord, 'path' | 'bytes' | 'sha256'> & {
+  /** Private CLI observation of the exact bytes hashed during this read. */
+  payload?: true
+}
+
+/** Keep only text inputs for parsing. The CLI can validate a bounded data
+ * entry or Wasm module during the initial read, then discard its bytes. */
+export function needsContent(path: string) {
+  return artifactKind(path) !== 'asset' || posix.basename(path) === 'package.json'
 }
 
 export function fingerprint(
   files: readonly BuildInputFile[],
   metadata: ReadonlySet<string> = new Set(),
+  measured: readonly FileMeasurement[] = [],
 ): ArtifactRecord[] {
   const records: ArtifactRecord[] = []
   const seen = new Set<string>()
-  for (const file of files) {
+  const add = (file: FileMeasurement) => {
     const path = checked(file.path)
     if (seen.has(path))
       throw new CradleError(`Duplicate artifact path: ${path}`, 'Supply each file once.')
     seen.add(path)
     records.push({
       path,
-      bytes: Buffer.byteLength(file.content),
-      sha256: digest(file.content),
-      kind: metadata.has(path)
-        ? 'metadata'
-        : path.endsWith('.map')
-          ? 'map'
-          : /\.(?:[cm]?js|css)$/i.test(path)
-            ? 'code'
-            : 'asset',
+      bytes: file.bytes,
+      sha256: file.sha256,
+      kind: metadata.has(path) ? 'metadata' : artifactKind(path),
     })
   }
+  for (const { path, content } of files)
+    add({ path, bytes: Buffer.byteLength(content), sha256: digest(content) })
+  for (const asset of measured) add(asset)
   return records.sort((a, b) => (a.path < b.path ? -1 : a.path > b.path ? 1 : 0))
 }
 
-/** A distributed node_modules tree can provide direct evidence without a map.
- * A package manifest alone is insufficient. Verify its identity and require payload. */
-function copiedPackages(
+/** A plugin can describe an output more than once. Ignore ambiguous
+ * origins and placeholders before doing any installation reads. */
+function namedCopies(
+  hints: AssetSource[],
+  project: ProjectRoot,
   files: Map<string, BuildInputFile>,
-  records: ArtifactRecord[],
-  issues: BuildIssue[],
-) {
-  const modules: ModuleObservation[] = []
-  const payload = new Map<string, ArtifactRecord[]>()
-  for (const entry of records) {
-    if (entry.kind !== 'code' || !entry.bytes) continue
-    const root = /^((?:.*\/)?node_modules\/(?:@[^/]+\/)?[^/]+)\//.exec(entry.path)?.[1]
-    if (root) {
-      const records = payload.get(root) ?? []
-      records.push(entry)
-      payload.set(root, records)
-    }
+): AssetSource[] {
+  const origins = new Map<string, AssetSource>()
+  for (const hint of hints) {
+    const raw = hint.source && hint.source.length <= 8192 && slash(hint.source)
+    const source =
+      raw && !/(^|\/)\.\.(\/|$)/.test(raw)
+        ? relativeToCheckout(raw.replace(/^\.\//, ''), project)
+        : null
+    const prior = origins.get(hint.file.path)
+    if (!prior) origins.set(hint.file.path, { ...hint, source })
+    else if (prior.source !== source) prior.source = null
   }
-  for (const [path, file] of files) {
-    const root = posix.dirname(path)
-    const outputs = payload.get(root)
-    if (!outputs || posix.basename(path) !== 'package.json') continue
-    let data: unknown
-    try {
-      data = JSON.parse(contents(file))
-    } catch {
-      data = null
-    }
-    if (
-      !record(data) ||
-      typeof data.name !== 'string' ||
-      !/^(?:@[\w.-]+\/)?[\w~-][\w.~-]*$/.test(data.name) ||
-      typeof data.version !== 'string' ||
-      !/^[\w.+~-]+$/.test(data.version)
-    ) {
-      issues.push({
-        code: 'invalid-copy',
-        origin: path,
-        detail: 'Missing package identity for a copied module.',
-      })
-      continue
-    }
-    for (const code of outputs)
-      modules.push({
-        origin: path,
-        provider: 'artifact',
-        signal: 'copied',
-        reliability: 'strong',
-        module: code.path,
-        artifact: code.path,
-        bytes: code.bytes,
-        detail: `Distributed file next to the manifest of ${data.name}@${data.version}.`,
-        identity: { name: data.name, version: data.version },
-      })
-  }
-  return modules
+  return [...origins.values()].filter(({ file, source }) => {
+    if (!source) return false
+    // The CLI has already streamed opaque resources into digests. Check
+    // the syntax of the matching local source within the installation budget.
+    if (file.kind === 'asset') return !!copyLocation(source, file.path)
+    const content = files.get(file.path)
+    return !!content && hasCopiedPayload(content)
+  })
 }
 
-function observe(input: BuildInput, hashSources: boolean) {
+function checkDigest(path: string, value: string | undefined) {
+  if (value !== undefined && !/^[a-f0-9]{64}$/.test(value))
+    throw new CradleError(`Invalid sha256 for ${path}.`, 'Supply a lowercase SHA-256 hex digest.')
+}
+
+function uniqueFiles<T extends { path: string; sha256?: string }>(files: readonly T[] = []) {
+  const seen = new Map<string, T>()
+  for (const file of files) {
+    const path = checked(file.path)
+    checkDigest(path, file.sha256)
+    const normalized = { ...file, path }
+    const previous = seen.get(path)
+    if (previous && !isDeepStrictEqual(previous, normalized))
+      throw new CradleError(`Conflicting evidence for ${path}.`, 'Supply one record per file.')
+    seen.set(path, normalized)
+  }
+  return [...seen.values()]
+}
+
+/** Normalize API inputs before assigning origins so every generated path can
+ * be read back by parseBuildAnalysis, including paths supplied on Windows. */
+function normalizeInput(input: BuildInput): BuildInput {
+  checkDigest(input.lockfile ?? 'lockfile', input.lockfileSha256)
+  return {
+    ...input,
+    directory: checked(input.directory, true),
+    ...(input.lockfile !== undefined ? { lockfile: checked(input.lockfile) } : {}),
+    manifests: uniqueFiles(input.manifests),
+    metadata: uniqueFiles(input.metadata),
+    maps: (input.maps ?? []).map((file) => ({
+      ...file,
+      path: checked(file.path),
+      ...(file.artifactPath !== undefined ? { artifactPath: checked(file.artifactPath) } : {}),
+    })),
+  }
+}
+
+function matchesMetadata(file: BuildInputFile, data: unknown) {
+  try {
+    return isDeepStrictEqual(parseInputJson(file), data)
+  } catch {
+    return false
+  }
+}
+
+function observe(
+  input: BuildInput,
+  hashSources: boolean,
+  assets: readonly FileMeasurement[] = [],
+  project: ProjectRoot = input.graph.projectDir,
+) {
   const { graph } = input
   if (graph.source)
     throw new CradleError(
@@ -123,7 +168,12 @@ function observe(input: BuildInput, hashSources: boolean) {
       'Use a lockfile or an unresolved manifest. Use sbomQuality to inspect an existing SBOM.',
     )
   const method = input.method ?? 'combined'
-  const directory = input.directory === '.' ? '.' : checked(input.directory)
+  if (input.reviewVersions && !hashSources)
+    throw new CradleError(
+      'Reviewing competing installations requires analyzeBuildWithSources.',
+      'Supply the project checkout for local file comparisons.',
+    )
+  const directory = input.directory
   const useMetadata = method === 'combined' || method === 'metadata'
   const useMaps = method === 'combined' || method === 'sourcemap'
   const documents = useMetadata ? (input.metadata ?? []) : []
@@ -131,11 +181,36 @@ function observe(input: BuildInput, hashSources: boolean) {
     (input.metadata ?? []).map((d) => posix.relative(directory, d.path)),
   )
   const files = new Map(input.artifacts.map((file) => [checked(file.path), file]))
-  const artifacts = fingerprint(input.artifacts, metadataPaths)
+  const artifacts = fingerprint(input.artifacts, metadataPaths, assets)
   const byPath = new Map(artifacts.map((file) => [file.path, file]))
+  const find = outputLookup(directory, project, byPath)
   const issues: BuildIssue[] = []
+  if (useMaps) {
+    for (const { kind, path } of artifacts) {
+      if (kind !== 'code') continue
+      const bytes = files.get(path)?.content
+      if (bytes && typeof bytes !== 'string' && !isUtf8(bytes)) {
+        files.delete(path)
+        issues.push({
+          code: 'invalid-code-encoding',
+          origin: path,
+          detail: 'Invalid UTF-8. Source positions and copied code cannot be verified.',
+        })
+      }
+    }
+  }
+  for (const note of graph.notes) {
+    if (
+      note.kind === 'unresolved-dependency' ||
+      note.kind === 'unidentified-component' ||
+      (note.kind === 'local-dependency' && note.requiredBy?.length)
+    ) {
+      issues.push({ code: note.kind, origin: input.lockfile ?? 'lockfile', detail: note.message })
+    }
+  }
   const modules: ModuleObservation[] = []
   const inputs: BuildAnalysis['inputs'] = []
+  const hints: AssetSource[] = []
   if (input.lockfile)
     inputs.push({
       path: input.lockfile,
@@ -148,47 +223,94 @@ function observe(input: BuildInput, hashSources: boolean) {
       provider: 'manifest',
       ...(manifest.sha256 ? { sha256: manifest.sha256 } : {}),
     })
+  if (graph.packageManager === 'yarn-berry') {
+    const files = graph.components.flatMap((c) => c.installationFiles ?? [])
+    for (const { path, sha256 } of uniqueFiles(files))
+      inputs.push({ path, provider: 'installation', sha256 })
+  }
   const outputs = new Set<string>()
   const requestedClosure = input.completeMetadata === true
+  const closureNotes = new Set<string>()
+  if (requestedClosure && documents.length !== 1)
+    closureNotes.add(`Expected one complete metadata export, received ${documents.length}.`)
   let closed = requestedClosure && documents.length === 1
   for (const document of documents) {
-    const result = readMetadata(document, {
+    const relativePath = posix.relative(directory, document.path)
+    const local = byPath.get(relativePath)
+    const { providers, results } = readMetadata(document, {
       origin: document.path,
-      find(raw) {
-        const path = normalizeId(raw, graph.projectDir)
-        const relative = posix.relative(directory, path)
-        const a = byPath.get(relative),
-          b = byPath.get(path)
-        if (a && b && a !== b) return undefined
-        return a ?? b
-      },
+      inspectCopies: hashSources && method === 'combined',
+      find,
     })
-    if (!result.canClose) closed = false
-    inputs.push({
-      path: document.path,
-      provider: result.provider,
-      ...(document.sha256 ? { sha256: document.sha256 } : {}),
-    })
-    for (const entry of result.outputs) outputs.add(entry)
-    for (const entry of result.modules) modules.push(entry)
-    for (const entry of result.issues) issues.push(entry)
+    if (providers.length > 1)
+      issues.push({
+        code: 'ambiguous-metadata',
+        origin: document.path,
+        detail: `Multiple inventory formats (${providers.join(', ')}). Supply separate exports.`,
+      })
+    const sha256 = document.sha256 ?? local?.sha256
+    for (const result of results) {
+      if (!result.canClose) closed = false
+      if (result.incompleteReason) closureNotes.add(result.incompleteReason)
+      inputs.push({
+        path: document.path,
+        provider: result.provider,
+        ...(sha256 ? { sha256 } : {}),
+      })
+    }
+    // An API caller may supply both raw bytes and a parsed export. The
+    // CLI parses its own capture and passes only that file's measurement.
+    const file = files.get(relativePath)
+    if (file && !matchesMetadata(file, document.data)) {
+      issues.push({
+        code: 'metadata-content-mismatch',
+        origin: document.path,
+        detail: 'The parsed export differs from the metadata in the artifact.',
+      })
+      continue
+    }
+    for (const result of results) {
+      for (const entry of result.outputs) outputs.add(entry)
+      for (const entry of result.modules) modules.push(entry)
+      for (const entry of result.issues) issues.push(entry)
+      for (const hint of result.assetSources ?? []) hints.push(hint)
+    }
   }
   if (useMaps) {
-    const detached = input.maps ?? []
+    const records = new Map<string, { sha256: string; artifactPath?: string }>()
+    const detached: DetachedSourceMap[] = []
+    for (const map of input.maps ?? []) {
+      const { path, artifactPath } = map
+      const sha256 = digest(map.content)
+      const prior = records.get(path)
+      const local = byPath.get(posix.relative(directory, path))
+      if (
+        (prior && (prior.sha256 !== sha256 || prior.artifactPath !== artifactPath)) ||
+        (local && (local.sha256 !== sha256 || artifactPath !== undefined))
+      ) {
+        throw new CradleError(`Conflicting source map: ${path}`, 'Supply one copy of each map.')
+      }
+      if (prior) continue
+      const record = { sha256, ...(artifactPath !== undefined ? { artifactPath } : {}) }
+      records.set(path, record)
+      inputs.push({ path, provider: 'sourcemap', ...record })
+      if (local?.kind !== 'map') detached.push(map)
+    }
     const result = readSourceMaps({
       files,
       outputs: artifacts,
       directory,
-      projectDir: graph.projectDir,
+      projectDir: project,
       detached,
       hashSources,
+      reviewReexports: input.reviewReexports === true,
     })
-    for (const map of detached)
-      inputs.push({ path: map.path, provider: 'sourcemap', sha256: digest(map.content) })
     for (const entry of result.modules) modules.push(entry)
     for (const entry of result.issues) issues.push(entry)
   }
-  if (method === 'combined') modules.push(...copiedPackages(files, artifacts, issues))
+  if (method === 'combined')
+    for (const entry of copiedPackages(directory, files, byPath, issues, assets))
+      modules.push(entry)
   const payload = artifacts.filter((a) => a.kind !== 'map' && a.kind !== 'metadata')
   if (!payload.length && method !== 'lockfile')
     issues.push({
@@ -202,15 +324,47 @@ function observe(input: BuildInput, hashSources: boolean) {
       origin: 'package.json',
       detail: 'No resolved inventory. Version attribution is incomplete.',
     })
-  if (!payload.length || !payload.every((e) => outputs.has(e.path)) || issues.length) closed = false
-  return { method, directory, requestedClosure, closed, modules, issues, inputs, artifacts }
+  if (requestedClosure && documents.length === 1) {
+    const uncovered = payload.filter((e) => !outputs.has(e.path))
+    if (uncovered.length) {
+      closed = false
+      const examples = uncovered
+        .slice(0, 3)
+        .map((e) => e.path)
+        .join(', ')
+      closureNotes.add(
+        `Unverified outputs (${uncovered.length}): ${examples}${uncovered.length > 3 ? ', …' : ''}.`,
+      )
+    }
+  }
+  if (!payload.length || issues.length) closed = false
+  return {
+    project,
+    byPath,
+    closureNotes,
+    method,
+    directory,
+    requestedClosure,
+    closed,
+    modules,
+    copies: namedCopies(hints, project, files),
+    issues,
+    inputs,
+    artifacts,
+  }
 }
 
 function finish(input: BuildInput, result: ReturnType<typeof observe>): BuildAnalysis {
   const { graph } = input
   const { method, directory, requestedClosure, modules, issues, inputs, artifacts } = result
+  const conflict = conflictingDigest(inputs, directory, result.byPath)
+  if (conflict)
+    throw new CradleError(
+      `Conflicting digests for ${conflict}.`,
+      'Supply one generation of the file across all inputs and artifacts.',
+    )
   let closed = result.closed
-  const components = attribute(input, modules, issues, closed)
+  const components = attribute(input, modules, issues, closed, result.project)
   if (issues.length || components.some((c) => c.conflicts.length)) {
     closed = false
     for (const c of components) if (c.state === 'EXCLUDED') decide(c, false)
@@ -219,15 +373,19 @@ function finish(input: BuildInput, result: ReturnType<typeof observe>): BuildAna
     issues.push({
       code: 'open-inventory',
       origin: directory,
-      detail: 'A single, consistent record of every output is required for exclusions.',
+      detail:
+        [...result.closureNotes].join(' ') ||
+        'A single, consistent record of every output is required for exclusions.',
     })
   return {
     schemaVersion: 1,
     kind: 'cradle-build',
     graphSha256: graphDigest(graph),
-    project: { name: graph.root.name, version: graph.root.version },
+    project: productIdentity(graph.root),
     scope: graph.includeDev ? 'all' : 'production',
     method,
+    ...(input.reviewReexports ? { reviewReexports: true } : {}),
+    ...(input.reviewVersions ? { reviewVersions: true } : {}),
     directory,
     completeMetadata: closed,
     artifacts,
@@ -239,13 +397,32 @@ function finish(input: BuildInput, result: ReturnType<typeof observe>): BuildAna
 }
 
 export function analyzeBuild(input: BuildInput): BuildAnalysis {
-  return finish(input, observe(input, false))
+  const normalized = normalizeInput(input)
+  return finish(normalized, observe(normalized, false))
 }
 
-/** Opt in to a local, byte-for-byte comparison across duplicate npm installations.
+/** Compare embedded sources or named plugin copies with installed files.
  * Unlike analyzeBuild, this reads bounded source and package files from graph.projectDir. */
 export async function analyzeBuildWithSources(input: BuildInput): Promise<BuildAnalysis> {
-  const result = observe(input, true)
-  await matchInstalledSources(input.graph, result.modules, result.inputs, result.issues)
-  return finish(input, result)
+  return analyzeMeasuredBuild(input, [], true)
+}
+
+/** Internal CLI boundary. Only measurements computed from the current file
+ * tree enter this function. Public API callers always supply the actual bytes. */
+export async function analyzeMeasuredBuild(
+  input: BuildInput,
+  assets: readonly FileMeasurement[],
+  matchSources: boolean,
+): Promise<BuildAnalysis> {
+  const normalized = normalizeInput(input)
+  const logical = input.graph.projectDir
+  const physical = await realpath(logical).catch(() => undefined)
+  const result = observe(
+    normalized,
+    matchSources,
+    assets,
+    !physical || physical === logical ? logical : { logical, physical },
+  )
+  if (matchSources) await matchInstalledSources(input.graph, physical, result)
+  return finish(normalized, result)
 }

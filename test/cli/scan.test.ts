@@ -1,4 +1,4 @@
-import { mkdtemp, readdir, readFile, rm } from 'node:fs/promises'
+import { mkdtemp, readdir, readFile, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { Writable } from 'node:stream'
@@ -302,6 +302,23 @@ describe('cradle scan --sbom-format and --vex-format', () => {
     expect(spdx.packages).toHaveLength(cdx.components.length + 1)
   })
 
+  it('leaves the previous report intact when a baseline cannot be parsed', async () => {
+    const dir = await outputDir()
+    await writeFile(join(dir, 'baseline.json'), '{')
+    await writeFile(join(dir, 'sbom.cdx.json'), 'previous')
+    const { code, err } = await run([
+      'scan',
+      fixture('npm-basic'),
+      '--offline',
+      '--output-dir',
+      dir,
+    ])
+    expect(code).toBe(2)
+    expect(err).toContain('baseline.json')
+    expect(await readFile(join(dir, 'sbom.cdx.json'), 'utf8')).toBe('previous')
+    expect(await readdir(dir)).toHaveLength(2)
+  })
+
   it('describes the actual SPDX file in readiness and embedded report data', async () => {
     const dir = await outputDir()
     const { code } = await run([
@@ -320,7 +337,11 @@ describe('cradle scan --sbom-format and --vex-format', () => {
     const block = html.match(
       /<script type="application\/json" id="cradle-data">([\s\S]*?)<\/script>/,
     )
-    expect(JSON.parse(block?.[1] ?? '').sbom).toMatchObject({ format: 'spdx', specVersion: '2.3' })
+    const data = JSON.parse(block?.[1] ?? '')
+    expect(data.sbom).toMatchObject({ format: 'spdx', specVersion: '2.3' })
+    expect(data.readiness.checks).toContainEqual(
+      expect.objectContaining({ id: 'unresolved', status: 'not-assessable' }),
+    )
     expect(await readdir(dir)).not.toContain('sbom.cdx.json')
   })
 

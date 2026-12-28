@@ -1,0 +1,57 @@
+/**
+ * Recognize a narrow, complete sequence of ESM re-exports. No evaluation,
+ * import resolution or function inspection. An unrecognized token anywhere
+ * leaves the original map observation unchanged.
+ */
+export function onlyReexports(source: string): boolean {
+  if (source.length > 65536 || !source.includes('export') || !source.includes('from')) return false
+
+  // Sticky matching never skips over an unsupported expression. Strings
+  // intentionally exclude escape sequences and line terminators.
+  const token =
+    /\s+|\/\/[^\r\n\u2028\u2029]*|\/\*[\s\S]*?\*\/|[a-zA-Z_$][\w$]*|"[^"\\\r\n\u2028\u2029]+"|'[^'\\\r\n\u2028\u2029]+'|[{}*,;]/y
+  let word = ''
+  let lineBreak = false
+  function advance() {
+    lineBreak = false
+    while (token.lastIndex < source.length) {
+      const next = token.exec(source)
+      if (!next) {
+        word = '?' // an unsupported token, distinct from the end of input
+        return
+      }
+      word = next[0]
+      if (!/^[\s/]/.test(word)) return
+      if (/[\r\n\u2028\u2029]/.test(word)) lineBreak = true
+    }
+    word = ''
+  }
+  function take(expected: string) {
+    if (word !== expected) return false
+    advance()
+    return true
+  }
+  function binding() {
+    if (!/^[a-zA-Z_$]/.test(word)) return false
+    advance()
+    return true
+  }
+
+  advance()
+  do {
+    if (!take('export')) return false
+    if (take('*')) {
+      if (take('as') && !binding()) return false
+    } else {
+      if (!take('{')) return false
+      do {
+        if (!binding() || (take('as') && !binding())) return false
+      } while (take(',') && word !== '}')
+      if (!take('}')) return false
+    }
+    if (!take('from') || !/^['"]/.test(word)) return false
+    advance()
+    if (!take(';') && word && !lineBreak) return false
+  } while (word)
+  return true
+}

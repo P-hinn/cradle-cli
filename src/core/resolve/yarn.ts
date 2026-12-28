@@ -1,12 +1,20 @@
-import { readFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import semver from 'semver'
 import { parse as parseYaml } from 'yaml'
 import type { DependencyGraph, PackageManager, ResolveNote } from '../../types/index.js'
 import { CradleError } from '../errors.js'
-import { buildGraph, type RawPackage, type RootManifest } from './graph.js'
-import { hoistedCandidates, readLicensesFromDisk } from './licenses.js'
-import { readManifest } from './manifest.js'
+import { readTextFile, withoutBom } from '../utf8.js'
+import {
+  addPackageNote,
+  buildGraph,
+  type RawPackage,
+  type RootManifest,
+  unresolvedDependency,
+} from './graph.js'
+import { registryAlias } from './installation.js'
+import { hoistedCandidates, withInstalledLicenses } from './licenses.js'
+import { isMapping, projectManifest, type ResolutionFiles, validRanges } from './manifest.js'
+import { yarnLocators } from './yarn-locators.js'
 import { yarnWorkspaces } from './yarn-workspaces.js'
 
 /**
@@ -33,6 +41,7 @@ export interface YarnEntry {
   /** Dependency name -> the range it was declared with. */
   dependencies: Map<string, string>
   peers: Set<string>
+  optional?: Set<string>
   workspace?: boolean
 }
 
@@ -60,26 +69,45 @@ export async function resolveYarn(
   manager: 'yarn-classic' | 'yarn-berry',
   options: ResolveYarnOptions,
 ): Promise<DependencyGraph> {
+  return resolveYarnTree(manager, options)
+}
+
+export async function resolveYarnTree(
+  manager: 'yarn-classic' | 'yarn-berry',
+  options: ResolveYarnOptions,
+  files?: ResolutionFiles,
+): Promise<DependencyGraph> {
   const lockPath = join(options.projectDir, 'yarn.lock')
-  const raw = await read(lockPath)
-  const manifest = await readManifest(options.projectDir)
+  const raw = files?.raw ?? (await read(lockPath))
+  const manifest = files?.manifest ?? (await projectManifest(options.projectDir))
 
   const entries =
     manager === 'yarn-berry' ? parseBerryLockfile(raw, lockPath) : parseClassicLockfile(raw)
 
-  // A descriptor is `name@range`; resolving an edge means looking up the range a
-  // dependent declared, because that is all either lockfile records.
-  const byDescriptor = new Map<string, YarnEntry>()
-  for (const entry of entries) {
-    for (const descriptor of entry.descriptors) byDescriptor.set(descriptor, entry)
-  }
-
   const notes: ResolveNote[] = []
-  const members = await yarnWorkspaces(options.projectDir, manager, manifest, entries, notes)
-  const resolve = (name: string, range: string, declared = false): string | undefined => {
-    const entry = byDescriptor.get(`${name}@${range}`)
+  const members = await yarnWorkspaces(
+    options.projectDir,
+    manager,
+    manifest,
+    entries,
+    notes,
+    files?.member,
+  )
+  const locators = await yarnLocators(entries, options.projectDir, members.values(), files?.member)
+  const resolve = (
+    name: string,
+    range: string,
+    issuer?: string,
+    declared = false,
+  ): string | undefined => {
+    const entry = locators.lookup(name, range, issuer)
     const local = members.get(name)
-    if (entry?.workspace) return local?.pkg.key
+    if (entry?.workspace) {
+      const member = members.get(entry.name)
+      return member && entry.resolution === `${entry.name}@workspace:${member.pkg.location}`
+        ? member.pkg.key
+        : undefined
+    }
     if (
       declared &&
       manager === 'yarn-classic' &&
@@ -88,15 +116,24 @@ export async function resolveYarn(
     ) {
       return local.pkg.key
     }
-    return entry === undefined ? undefined : `${entry.name}@${entry.version}`
+    return entry ? locators.bindings.get(entry)?.key : undefined
   }
 
   const packages = new Map<string, RawPackage>()
   for (const { pkg } of members.values()) packages.set(pkg.key, pkg)
   for (const entry of entries) {
-    if (entry.workspace === true) continue
-    const key = `${entry.name}@${entry.version}`
-    const subject = `${entry.name}@${entry.version}`
+    const binding = locators.bindings.get(entry)
+    if (!binding) continue
+    const { key, memberManifest } = binding
+    const pkg: RawPackage = packages.get(key) ?? {
+      ...binding,
+      name: memberManifest?.name ?? entry.name,
+      version: memberManifest ? (memberManifest.version?.trim() ?? '') : entry.version,
+      dependencies: new Map(),
+      peers: new Set(),
+    }
+    packages.set(key, pkg)
+    const subject = `${pkg.name}@${pkg.version}`
 
     // A `patch:` entry is Yarn applying a patch to a package that also appears
     // under its plain resolution. It is deliberately not a second component -
@@ -105,9 +142,10 @@ export async function resolveYarn(
     // the patch descriptor onto this same key, so an edge declared against the
     // patch still lands on the right component.
     if (entry.resolution?.includes('@patch:') === true) {
-      notes.push({
+      addPackageNote(pkg, {
         kind: 'patched-dependency',
         subject,
+        locations: [pkg.key],
         message: `${entry.name} has a Yarn patch applied on top of version ${entry.version}.`,
         hint:
           'The SBOM lists the unpatched package, because that is what advisories are keyed ' +
@@ -124,7 +162,7 @@ export async function resolveYarn(
         : splitDescriptor(entry.resolution).range
 
     if (GIT_PROTOCOL.test(protocol) || protocol.includes('commit=')) {
-      notes.push({
+      addPackageNote(pkg, {
         kind: 'git-dependency',
         subject,
         message: `${entry.name} is installed from git, not from a registry.`,
@@ -134,77 +172,46 @@ export async function resolveYarn(
           `as — so "${entry.name}" here is the name it was installed under.`,
       })
     } else if (LOCAL_PROTOCOL.test(protocol)) {
-      notes.push({
+      addPackageNote(pkg, {
         kind: 'local-dependency',
         subject,
-        message: `${entry.name} is installed from a local path, not from a registry.`,
+        locations: [pkg.location ?? pkg.key],
+        message:
+          manager === 'yarn-berry' && protocol.startsWith('file:') && !pkg.installationFiles
+            ? `${pkg.name} is a local copy. The lockfile may use an alias and the installed identity could not be verified.`
+            : `${pkg.name} is installed from a local path.`,
         hint:
           'Its purl names a registry package that may not be the same code, and advisory ' +
           'lookups will match on that name. Vendored code has to be reviewed on its own.',
       })
+      if (!pkg.version)
+        addPackageNote(pkg, {
+          kind: 'unidentified-component',
+          subject: pkg.name,
+          message: `Local package ${pkg.name} declares no version. Its dependencies are retained.`,
+          hint: 'Provide a version in the local package.json for advisory lookup.',
+        })
     }
 
-    const pkg: RawPackage = {
-      key,
-      name: entry.name,
-      version: entry.version,
-      dependencies: new Map(),
-      peers: new Set(),
-    }
     if (entry.integrity !== undefined) pkg.integrity = entry.integrity
     if (entry.resolvedUrl !== undefined) pkg.resolvedUrl = entry.resolvedUrl
-    packages.set(key, pkg)
-  }
-
-  // An `npm:` alias installs a package under a name it is not published as. The
-  // component carries the published name, because that is what OSV keys on -
-  // which means the name in package.json appears nowhere in the output. Berry
-  // records both names in the lockfile; Classic records only the alias, so there
-  // the manifest range is the only place the pairing exists.
-  for (const entry of entries) {
-    if (entry.workspace === true || entry.installedAs === undefined) continue
-    notes.push({
-      kind: 'aliased-dependency',
-      subject: `${entry.name}@${entry.version}`,
-      message: `${entry.name} is installed under the name ${entry.installedAs}.`,
-      hint:
-        `The SBOM records the published name ${entry.name}, because that is what advisories ` +
-        'are keyed on. Searching it for the alias will find nothing.',
-    })
-  }
-
-  for (const [name, range] of Object.entries({
-    ...manifest.dependencies,
-    ...manifest.devDependencies,
-    ...manifest.optionalDependencies,
-  })) {
-    if (!range.startsWith('npm:')) continue
-    const target = range.slice('npm:'.length)
-    // `npm:@scope/real@^1.0.0` is an alias; a bare `npm:^2.1.3` is only a
-    // protocol-qualified range, and reading a name out of it produced notes about
-    // a package called "^2.1.3".
-    if (target.indexOf('@', 1) === -1) continue
-    const aliased = splitDescriptor(target).name
-    if (aliased === '' || aliased === name) continue
-    notes.push({
-      kind: 'aliased-dependency',
-      subject: resolve(name, range) ?? aliased,
-      message: `${aliased} is installed under the name ${name}.`,
-      hint:
-        `The SBOM records the published name ${aliased}, because that is what advisories are ` +
-        'keyed on. Searching it for the alias will find nothing.',
-    })
   }
 
   for (const entry of entries) {
-    if (entry.workspace === true) continue
-    const pkg = packages.get(`${entry.name}@${entry.version}`)
+    const key = locators.bindings.get(entry)?.key
+    if (key === undefined) continue
+    const pkg = packages.get(key)
     if (pkg === undefined) continue
     for (const [name, range] of entry.dependencies) {
-      const key = resolve(name, range)
-      if (key === undefined) continue
+      const key = resolve(name, range, entry.resolution)
+      if (key === undefined || !packages.has(key)) {
+        if (!entry.peers.has(name) && !entry.optional?.has(name))
+          addPackageNote(pkg, unresolvedDependency(name, pkg, false))
+        continue
+      }
       pkg.dependencies.set(name, key)
       if (entry.peers.has(name)) pkg.peers?.add(name)
+      if (entry.optional?.has(name)) pkg.optional = (pkg.optional ?? new Set()).add(name)
     }
   }
 
@@ -217,28 +224,23 @@ export async function resolveYarn(
     into: Map<string, string>,
     owner?: RawPackage,
   ): void {
+    const issuer = owner ? `${owner.name}@workspace:${owner.location}` : locators.root
     for (const [name, range] of Object.entries(ranges ?? {})) {
-      const key = resolve(name, range, true)
+      const key = resolve(name, range, issuer, true)
       if (key !== undefined && packages.has(key)) {
         into.set(name, key)
         continue
       }
       if ((owner?.optional ?? optionalNames).has(name)) continue
-      const file = owner ? `${owner.location}/package.json` : 'package.json'
-      notes.push({
-        kind: 'unresolved-dependency',
-        subject: name,
-        message: `${name} is declared in ${file} but absent from yarn.lock.`,
-        hint:
-          'It is missing from the SBOM and from the vulnerability lookup. Run `yarn install` ' +
-          'to write a complete lockfile.',
-      })
+      notes.push(
+        unresolvedDependency(name, owner, into === rootDev || into === owner?.devDependencies),
+      )
     }
   }
 
   linkManifest(manifest.dependencies, rootProd)
   linkManifest(manifest.optionalDependencies, rootProd)
-  linkManifest(manifest.devDependencies, rootDev)
+  if (options.includeDev) linkManifest(manifest.devDependencies, rootDev)
   for (const { manifest: member, pkg } of members.values()) {
     linkManifest(member.dependencies, pkg.dependencies, pkg)
     linkManifest(member.optionalDependencies, pkg.dependencies, pkg)
@@ -250,13 +252,7 @@ export async function resolveYarn(
     rootProd.set(pkg.key, pkg.key)
   }
 
-  const licenses = await readLicensesFromDisk(
-    options.projectDir,
-    packages.values(),
-    hoistedCandidates,
-  )
-
-  return buildGraph({
+  const graph = buildGraph({
     packageManager: manager satisfies PackageManager,
     projectDir: options.projectDir,
     manifest,
@@ -265,9 +261,9 @@ export async function resolveYarn(
     rootDev,
     rootOptional: optionalNames,
     includeDev: options.includeDev,
-    licenses,
     notes,
   })
+  return withInstalledLicenses(graph, packages.values(), hoistedCandidates)
 }
 
 // ---------------------------------------------------------------------------
@@ -285,7 +281,7 @@ export async function resolveYarn(
  */
 export function parseClassicLockfile(raw: string): YarnEntry[] {
   const entries: YarnEntry[] = []
-  const lines = raw.split('\n')
+  const lines = withoutBom(raw).split('\n')
 
   let current: YarnEntry | undefined
   let section: 'dependencies' | 'optionalDependencies' | 'peerDependencies' | undefined
@@ -333,6 +329,8 @@ export function parseClassicLockfile(raw: string): YarnEntry[] {
       // Peer ranges are recorded so the graph can label the edge, but they
       // resolve through the same descriptor table as everything else.
       if (section === 'peerDependencies') current.peers.add(name)
+      if (section === 'optionalDependencies')
+        current.optional = (current.optional ?? new Set()).add(name)
       current.dependencies.set(name, range)
     }
   }
@@ -342,7 +340,8 @@ export function parseClassicLockfile(raw: string): YarnEntry[] {
     const first = entry.descriptors[0]
     if (first === undefined) continue
     const { name, range } = splitDescriptor(first)
-    entry.name = name
+    entry.name = registryAlias(range) ?? name
+    if (entry.name !== name) entry.installedAs = name
     entry.requestedRange = range
   }
   return entries.filter((entry) => entry.name !== '' && entry.version !== '')
@@ -359,13 +358,31 @@ function parseClassicHeader(text: string): string[] {
 // ---------------------------------------------------------------------------
 
 interface BerryEntry {
-  version?: unknown
-  resolution?: unknown
-  checksum?: unknown
-  linkType?: unknown
+  version?: string
+  resolution?: string
   dependencies?: Record<string, string>
   peerDependencies?: Record<string, string>
-  dependenciesMeta?: unknown
+  dependenciesMeta?: Record<string, { optional?: boolean }>
+}
+
+function berryRecord(value: unknown): value is BerryEntry {
+  if (
+    !isMapping(value) ||
+    (value.version !== undefined && typeof value.version !== 'string') ||
+    (value.resolution !== undefined && typeof value.resolution !== 'string') ||
+    !validRanges(value.dependencies) ||
+    !validRanges(value.peerDependencies)
+  )
+    return false
+  const metadata = value.dependenciesMeta
+  if (metadata === undefined) return true
+  return (
+    isMapping(metadata) &&
+    Object.values(metadata).every(
+      (meta) =>
+        isMapping(meta) && (meta.optional === undefined || typeof meta.optional === 'boolean'),
+    )
+  )
 }
 
 /**
@@ -391,15 +408,20 @@ export function parseBerryLockfile(raw: string, source: string): YarnEntry[] {
       { cause },
     )
   }
-  if (parsed === null || typeof parsed !== 'object') return []
+  if (!isMapping(parsed))
+    throw new CradleError(`${source} is not a Yarn Berry lockfile`, 'Expected a YAML mapping.')
 
   const entries: YarnEntry[] = []
-  for (const [key, value] of Object.entries(parsed as Record<string, BerryEntry>)) {
+  for (const [key, value] of Object.entries(parsed)) {
     if (key === '__metadata') continue
-    if (value === null || typeof value !== 'object') continue
+    if (!berryRecord(value))
+      throw new CradleError(
+        `Invalid package record in ${source} at ${key}`,
+        'Check the package version, resolution and dependency ranges, then refresh yarn.lock.',
+      )
 
-    const version = typeof value.version === 'string' ? value.version : ''
-    const resolution = typeof value.resolution === 'string' ? value.resolution : ''
+    const version = value.version ?? ''
+    const resolution = value.resolution ?? ''
     if (version === '') continue
 
     // Both spellings are registered. A dependent may declare `ms@^2.1.3` where the
@@ -444,10 +466,12 @@ export function parseBerryLockfile(raw: string, source: string): YarnEntry[] {
     // dependencies a soft link too, and treating those as workspaces dropped them
     // from the SBOM entirely while reporting them as missing from a lockfile they
     // were plainly in.
-    if (resolution.includes('@workspace:')) entry.workspace = true
+    if (splitDescriptor(resolution).range.startsWith('workspace:')) entry.workspace = true
 
     for (const [name, range] of Object.entries(value.dependencies ?? {})) {
       entry.dependencies.set(name, stripRangeProtocol(range))
+      if (value.dependenciesMeta?.[name]?.optional === true)
+        entry.optional = (entry.optional ?? new Set()).add(name)
     }
     for (const [name, range] of Object.entries(value.peerDependencies ?? {})) {
       entry.peers.add(name)
@@ -492,7 +516,7 @@ function stripRangeProtocol(range: string): string {
  * Yarn's own built-in patches, so the damage stayed invisible; a hand-written
  * `patch:` or an alias would have surfaced it as a fabricated component.
  */
-export function splitDescriptor(descriptor: string): { name: string; range: string } {
+function splitDescriptor(descriptor: string): { name: string; range: string } {
   const at = descriptor.indexOf('@', 1)
   if (at <= 0) return { name: descriptor, range: '' }
   return { name: descriptor.slice(0, at), range: descriptor.slice(at + 1) }
@@ -508,8 +532,9 @@ function unquote(value: string): string {
 
 async function read(path: string): Promise<string> {
   try {
-    return await readFile(path, 'utf8')
+    return await readTextFile(path)
   } catch (cause) {
+    if (cause instanceof CradleError) throw cause
     throw new CradleError(`Could not read ${path}`, 'Run `yarn install` and try again.', { cause })
   }
 }

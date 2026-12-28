@@ -1,20 +1,56 @@
 import { createHash } from 'node:crypto'
 import type { DependencyGraph, ResolvedComponent } from '../../types/index.js'
 import { CradleError } from '../errors.js'
-import { npmPurl } from '../sbom/purl.js'
+import { reportingGraph } from '../resolve/product.js'
+import { exactNpmPurl } from '../sbom/purl.js'
 import type { BuildAnalysis, BuildComponent } from './types.js'
 
 // Bind the normalized resolution, not the machine-specific checkout path.
 export function graphDigest(graph: DependencyGraph) {
   const sorted = (a: string, b: string) => (a < b ? -1 : a > b ? 1 : 0)
   const rows = graph.components
-    .map((c) => [c.bomRef, c.name, c.version, c.location, c.dev, c.workspace, c.hashes])
+    .map((c) => [
+      c.bomRef,
+      c.name,
+      c.version,
+      c.location,
+      c.dev,
+      c.workspace,
+      c.hashes,
+      ...(c.localLinks?.toSorted() ?? []),
+      ...(c.localDirectory && c.localDirectory !== c.location
+        ? [{ localDirectory: c.localDirectory }]
+        : []),
+      ...(c.requests?.length
+        ? [{ requests: c.requests.map((r) => JSON.stringify([r.from, r.name, r.dev])).sort() }]
+        : []),
+    ])
     .sort((a, b) => sorted(String(a[0]), String(b[0])))
   const edges = [...graph.edges]
     .sort(([a], [b]) => sorted(a, b))
     .map(([from, targets]) => [from, [...targets].sort()])
+  const contexts = graph.pnpmContexts
+    ? [...graph.pnpmContexts]
+        .sort(([a], [b]) => sorted(a, b))
+        .map(([id, c]) => [
+          id,
+          c.ref,
+          c.location,
+          c.snapshot,
+          c.targets.toSorted(),
+          c.dev.toSorted(),
+        ])
+    : []
   return createHash('sha256')
-    .update(JSON.stringify([graph.root.bomRef, graph.packageManager, rows, edges]))
+    .update(
+      JSON.stringify([
+        graph.root.bomRef,
+        graph.packageManager,
+        rows,
+        edges,
+        ...(contexts.length ? [contexts] : []),
+      ]),
+    )
     .digest('hex')
 }
 
@@ -24,7 +60,8 @@ export interface BuildProvenance {
   confirmedOnly?: boolean
 }
 
-export function evidenceIndex(graph: DependencyGraph, build?: BuildProvenance) {
+export function evidenceIndex(source: DependencyGraph, build?: BuildProvenance) {
+  const graph = reportingGraph(source)
   if (!build) return { graph, entries: new Map<string, BuildComponent>() }
   const { analysis } = build
   const entries = new Map(
@@ -39,7 +76,9 @@ export function evidenceIndex(graph: DependencyGraph, build?: BuildProvenance) {
     entries.size !== graph.components.length ||
     !graph.components.every((c) => {
       const row = entries.get(c.bomRef)
-      return row?.name === c.name && row.version === c.version && row.location === c.location
+      return (
+        row?.name === c.name && row.version === (c.version || null) && row.location === c.location
+      )
     })
   ) {
     throw new CradleError(
@@ -62,7 +101,7 @@ export function evidenceIndex(graph: DependencyGraph, build?: BuildProvenance) {
       bomRef: row.ref,
       name: row.name,
       version: row.version,
-      purl: npmPurl(row.name, row.version),
+      purl: exactNpmPurl(row.name, row.version),
       location: row.location,
       licenses: [],
       licenseUnknown: true,
@@ -103,6 +142,8 @@ export function provenanceSummary(build: BuildProvenance) {
   return {
     inventory: build.confirmedOnly ? 'confirmed' : 'resolved',
     method: build.analysis.method,
+    ...(build.analysis.reviewReexports ? { reviewReexports: true } : {}),
+    ...(build.analysis.reviewVersions ? { reviewVersions: true } : {}),
     graphSha256: build.analysis.graphSha256,
     unresolved: build.analysis.summary.unresolved,
     conflicts: build.analysis.summary.conflicts,
@@ -139,10 +180,12 @@ export function componentProvenance(row: BuildComponent) {
         reliability,
         disputed,
         artifact,
+        candidateArtifacts,
         module,
         sourceModule,
         sourceSha256,
         matchedSource,
+        dataEntry,
         positions,
         bytes,
       }) => ({
@@ -152,10 +195,12 @@ export function componentProvenance(row: BuildComponent) {
         reliability,
         disputed,
         artifact,
+        candidateArtifacts,
         module,
         sourceModule,
         sourceSha256,
         matchedSource,
+        dataEntry,
         positions,
         bytes,
       }),

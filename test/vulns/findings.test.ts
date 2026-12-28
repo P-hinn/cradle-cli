@@ -62,6 +62,48 @@ describe('resolveFindings — against recorded advisories', () => {
 })
 
 describe('resolveFindings — path through the tree', () => {
+  it('uses the first shortest route in edge order and tolerates cycles and unreachable packages', async () => {
+    const graph = await resolveNpm({ projectDir: fixture('npm-basic'), includeDev: false })
+    const root = graph.root.bomRef
+    const ref = (name: string) => {
+      const component = graph.components.find((entry) => entry.name === name)
+      if (!component) throw new Error('Missing fixture package')
+      return component.bomRef
+    }
+    const target = ref('ms')
+    const left = ref('debug')
+    const right = ref('@sindresorhus/is')
+    const edges = new Map([
+      [root, [right, left]],
+      [right, [root, target]],
+      [left, [target]],
+      [target, [target, right]],
+    ])
+    const results = () =>
+      resolveFindings({ ...graph, edges }, new Map([['ms@2.1.3', [{ id: 'test' }]]]))
+    expect(results()[0]?.path).toEqual(['acme-widget', '@sindresorhus/is', 'ms'])
+    expect(results()[0]?.dependents).toEqual(['@sindresorhus/is', 'debug', 'ms'])
+    edges.set(root, [left, target, right])
+    expect(results()[0]?.path).toEqual(['acme-widget', 'ms'])
+    edges.delete(root)
+    expect(results()[0]?.path).toEqual(['ms'])
+  })
+
+  it('resolves a deep path without a recursive walk', async () => {
+    const graph = await resolveNpm({ projectDir: fixture('npm-basic'), includeDev: false })
+    const target = graph.components.find((c) => c.name === 'ms')
+    if (!target) throw new Error('Missing fixture package')
+    const chain = Array.from({ length: 3500 }, (_, i) => `bridge-${i}`)
+    const edges = new Map<string, string[]>()
+    let ref = graph.root.bomRef
+    for (const step of chain) {
+      edges.set(ref, [step])
+      ref = step
+    }
+    edges.set(ref, [target.bomRef])
+    const [result] = resolveFindings({ ...graph, edges }, new Map([['ms@2.1.3', [{ id: 'test' }]]]))
+    expect(result?.path).toEqual([graph.root.name, ...chain, 'ms'])
+  })
   it('shows the route from the product to a transitive package', async () => {
     // ms is not something this project chose; it arrives through debug. Saying so
     // is the difference between "upgrade this" and "you cannot fix this directly".

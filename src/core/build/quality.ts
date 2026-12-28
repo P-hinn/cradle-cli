@@ -1,7 +1,11 @@
-import { readSbom } from '../sbom/read.js'
-import { list, record } from './adapters/common.js'
+import { parseJson } from '../json.js'
+import { productIdentity } from '../resolve/product.js'
+import { inspectSbom } from '../sbom/read.js'
+import { isText } from '../validation.js'
+import { list, record, size } from './adapters/common.js'
 import { sortedUnique } from './decision.js'
-import { analysisDigest } from './document.js'
+import { evidenceDigest } from './document.js'
+import { componentProvenance } from './provenance.js'
 import type { BuildAnalysis, BuildComponent } from './types.js'
 
 export interface QualityRow {
@@ -32,6 +36,8 @@ export interface SbomQuality {
     projectMatches: boolean
     /** Artifact, graph and evidence digests recorded by a Cradle inventory, if present. */
     binding: 'match' | 'different' | 'invalid' | 'unreported'
+    /** When the header matches, do all installations carry the expected evidence? */
+    inventoryMatches?: boolean
     confirmed: number
     covered: number
     missing: string[]
@@ -46,7 +52,7 @@ function inventoryBinding(
   doc: Record<string, unknown>,
   root: string,
   analysis: BuildAnalysis,
-): NonNullable<SbomQuality['comparison']>['binding'] {
+): 'resolved' | 'confirmed' | 'different' | 'invalid' | 'unreported' {
   const values: unknown[] = []
   const name = 'cradle:build:inventory'
   if (doc.spdxVersion) {
@@ -62,10 +68,18 @@ function inventoryBinding(
   if (!values.length) return 'unreported'
   if (values.length !== 1 || typeof values[0] !== 'string') return 'invalid'
   try {
-    const value: unknown = JSON.parse(values[0])
+    const value: unknown = parseJson(values[0])
     if (
       !record(value) ||
       !Array.isArray(value.artifacts) ||
+      (value.inventory !== 'confirmed' && value.inventory !== 'resolved') ||
+      typeof value.directory !== 'string' ||
+      typeof value.method !== 'string' ||
+      (value.reviewReexports !== undefined && value.reviewReexports !== true) ||
+      (value.reviewVersions !== undefined && value.reviewVersions !== true) ||
+      !size(value.unresolved) ||
+      !size(value.conflicts) ||
+      !size(value.issues) ||
       typeof value.analysisSha256 !== 'string' ||
       !/^[a-f0-9]{64}$/.test(value.analysisSha256) ||
       typeof value.graphSha256 !== 'string' ||
@@ -86,67 +100,126 @@ function inventoryBinding(
       files.set(entry.path, entry.sha256)
     }
     return value.graphSha256 === analysis.graphSha256 &&
-      value.analysisSha256 === analysisDigest(analysis) &&
+      value.directory === analysis.directory &&
+      value.method === analysis.method &&
+      value.reviewReexports === analysis.reviewReexports &&
+      value.reviewVersions === analysis.reviewVersions &&
+      value.unresolved === analysis.summary.unresolved &&
+      value.conflicts === analysis.summary.conflicts &&
+      value.issues === analysis.issues.length &&
       files.size === analysis.artifacts.length &&
-      analysis.artifacts.every((f) => files.get(f.path) === f.sha256)
-      ? 'match'
+      analysis.artifacts.every((f) => files.get(f.path) === f.sha256) &&
+      value.analysisSha256 === evidenceDigest(analysis)
+      ? value.inventory
       : 'different'
   } catch {
     return 'invalid'
   }
 }
 
-function suppliedTrace(doc: Record<string, unknown>) {
+function suppliedTrace(doc: Record<string, unknown>, bind: boolean) {
   const refs = new Set<string>()
-  const rows = [...list(doc.components), ...list(doc.packages)]
+  const claims = new Map<string, string>()
+  const spdx = 'spdxVersion' in doc
+  const rows = [...list(spdx ? doc.packages : doc.components)]
+  if (!spdx && record(doc.metadata) && record(doc.metadata.component))
+    for (const child of list(doc.metadata.component.components)) rows.push(child)
   for (const item of rows) {
     if (!record(item)) continue
-    for (const child of list(item.components)) rows.push(child)
-    const ref = item['bom-ref'] ?? item.SPDXID ?? item.purl
+    if (!spdx) for (const child of list(item.components)) rows.push(child)
+    const ref = spdx ? item.SPDXID : (item['bom-ref'] ?? item.purl)
     if (typeof ref !== 'string') continue
-    if (
-      record(item.evidence) &&
-      list(item.evidence.occurrences).some(
-        (e) => record(e) && typeof e.location === 'string' && e.location.trim(),
-      )
-    ) {
-      refs.add(ref)
-    }
-    const property = list(item.properties).find(
-      (p) => record(p) && p.name === 'cradle:build:provenance',
-    )
+    const evidence = spdx ? undefined : item.evidence
+    const declared = record(evidence) ? evidence.occurrences : undefined
+    // A row without output evidence can legitimately omit both fields.
+    // A malformed claim cannot stand in for an empty list in a bound SBOM.
+    const validOccurrences =
+      evidence === undefined ||
+      (record(evidence) && (declared === undefined || Array.isArray(declared)))
+    const occurrences = list(declared).map((entry) => (record(entry) ? entry.location : undefined))
+    if (occurrences.some(isText)) refs.add(ref)
+    const properties = list(item.properties).filter(record)
+    const values = (name: string) => properties.filter((p) => p.name === name).map((p) => p.value)
     const prefix = 'cradle:build:provenance='
-    const serialized = record(property)
-      ? property.value
-      : typeof item.comment === 'string'
+    const entries = spdx
+      ? typeof item.comment === 'string'
         ? item.comment
             .split('\n')
-            .find((line) => line.startsWith(prefix))
-            ?.slice(prefix.length)
-        : undefined
-    if (typeof serialized !== 'string') continue
+            .filter((line) => line.startsWith(prefix))
+            .map((line) => line.slice(prefix.length))
+        : []
+      : values('cradle:build:provenance')
+    if (entries.length !== 1 || typeof entries[0] !== 'string') continue
     try {
-      const trace: unknown = JSON.parse(serialized)
+      const trace: unknown = parseJson(entries[0])
       if (
-        record(trace) &&
-        list(trace.evidence).some(
-          (e) => record(e) && typeof e.origin === 'string' && typeof e.signal === 'string',
-        )
+        !record(trace) ||
+        !list(trace.evidence).some((e) => record(e) && isText(e.origin) && isText(e.signal))
       )
-        refs.add(ref)
+        continue
+      refs.add(ref)
+      if (bind && validOccurrences) {
+        const claim = spdx
+          ? [trace]
+          : [trace, values('cradle:build:state'), values('cradle:location'), occurrences.sort()]
+        claims.set(ref, evidenceDigest(claim))
+      }
     } catch {
       /* A free-text comment with this prefix is not a trace. */
     }
   }
-  return refs
+  return { refs, claims }
+}
+
+/** Package/version coverage collapses duplicates. A bound inventory also has
+ * to account for every installation, independent of generator-local ref IDs. */
+function inventoryMatches(
+  { doc, inventory, graph }: ReturnType<typeof inspectSbom>,
+  claims: ReadonlyMap<string, string>,
+  analysis: BuildAnalysis,
+  scope: 'resolved' | 'confirmed',
+) {
+  // The graph defaults to production for supplier documents with no scope.
+  // A bound Cradle inventory must carry the actual, unambiguous assertion.
+  const scopes = inventory.metadata?.properties?.filter((p) => p.name === 'cradle:scope')
+  if (scopes?.length !== 1 || scopes[0]?.value !== analysis.scope) return false
+  const spdx = 'spdxVersion' in doc
+  const rows = analysis.components.filter((row) =>
+    scope === 'confirmed' ? row.delivery === 'confirmed' : row.stages.includes('RESOLVED'),
+  )
+  if (rows.length !== graph.components.length) return false
+  // An unversioned workspace remains a graph node, with one note of its
+  // own. A note from the source inventory still matters for quality,
+  // but only new reader diagnostics indicate unaccounted-for rows.
+  if (
+    graph.notes.filter((note) => !note.reported).length !==
+    rows.filter((row) => !row.version).length
+  )
+    return false
+  const counts = new Map<string, number>()
+  for (const row of rows) {
+    const trace = componentProvenance(row)
+    const claim = spdx ? [trace] : [trace, [row.state], [row.location], trace.locations]
+    const key = JSON.stringify([row.name, row.version, evidenceDigest(claim)])
+    counts.set(key, (counts.get(key) ?? 0) + 1)
+  }
+  for (const c of graph.components) {
+    const key = JSON.stringify([c.name, c.version || null, claims.get(c.bomRef)])
+    const count = counts.get(key)
+    if (!count) return false
+    counts.set(key, count - 1)
+  }
+  return true
 }
 
 /** Field completeness is separate from coverage of independently supplied evidence.
  * Package/version sets are used for coverage. A supplier's bom-ref is local to that document. */
 export function sbomQuality(raw: string, analysis?: BuildAnalysis): SbomQuality {
-  const graph = readSbom(raw, { projectDir: '.', path: 'SBOM' })
-  const doc = JSON.parse(raw) as Record<string, unknown>
-  const traced = suppliedTrace(doc)
+  const inspected = inspectSbom(raw, { projectDir: '.', path: 'SBOM' })
+  const { graph, doc } = inspected
+  const header = analysis ? inventoryBinding(doc, graph.root.bomRef, analysis) : 'unreported'
+  const bound = header === 'confirmed' || header === 'resolved'
+  const { refs: traced, claims } = suppliedTrace(doc, bound)
   const reachable = new Set<string>()
   const queue = [graph.root.bomRef]
   for (const id of queue) {
@@ -166,38 +239,43 @@ export function sbomQuality(raw: string, analysis?: BuildAnalysis): SbomQuality 
     installed.set(key, copies)
     if (row.delivery === 'confirmed') confirmed.add(key)
   }
-  const components: QualityRow[] = graph.components.map((c) => {
-    const key = `${c.name}@${c.version}`
-    claimed.add(key)
-    names.add(c.name)
-    const rows = installed.get(key)
-    const match = !analysis
-      ? 'not-checked'
-      : !rows
-        ? 'outside'
-        : confirmed.has(key)
-          ? 'confirmed'
-          : rows.every((r) => r.delivery === 'excluded')
-            ? 'excluded'
-            : 'unresolved'
-    return {
-      ref: c.bomRef,
-      name: c.name,
-      version: c.version,
-      license: !c.licenseUnknown,
-      checksum: c.hashes.length > 0,
-      linked: reachable.has(c.bomRef),
-      documented: traced.has(c.bomRef),
-      match,
-    }
-  })
-  const project = { name: graph.root.name, version: graph.root.version }
+  const components: QualityRow[] = graph.components
+    .filter((c) => c.version)
+    .map((c) => {
+      const key = `${c.name}@${c.version}`
+      claimed.add(key)
+      names.add(c.name)
+      const rows = installed.get(key)
+      const match = !analysis
+        ? 'not-checked'
+        : !rows
+          ? 'outside'
+          : confirmed.has(key)
+            ? 'confirmed'
+            : rows.every((r) => r.delivery === 'excluded')
+              ? 'excluded'
+              : 'unresolved'
+      return {
+        ref: c.bomRef,
+        name: c.name,
+        version: c.version,
+        license: !c.licenseUnknown,
+        checksum: c.hashes.length > 0,
+        linked: reachable.has(c.bomRef),
+        documented: traced.has(c.bomRef),
+        match,
+      }
+    })
+  const project = productIdentity(graph.root)
   const missing = [...confirmed].filter((id) => !claimed.has(id)).sort()
   const count = (key: 'license' | 'checksum' | 'linked' | 'documented') =>
     components.filter((c) => c[key]).length
-  const comparison = analysis
+  const comparison: SbomQuality['comparison'] = analysis
     ? {
-        binding: inventoryBinding(doc, graph.root.bomRef, analysis),
+        binding: bound ? 'match' : header,
+        ...(bound
+          ? { inventoryMatches: inventoryMatches(inspected, claims, analysis, header) }
+          : {}),
         projectMatches:
           analysis.project.name === project.name && analysis.project.version === project.version,
         confirmed: confirmed.size,
@@ -234,7 +312,33 @@ export function sbomQuality(raw: string, analysis?: BuildAnalysis): SbomQuality 
   }
 }
 
-export function qualityFailures(q: SbomQuality) {
+/** Shared release checks for verify-artifact and sbom-quality. */
+export function comparisonFailures(
+  match: SbomQuality['comparison'],
+  strict: boolean,
+  requireBinding: boolean,
+) {
+  const reasons: string[] = []
+  if (
+    requireBinding
+      ? match?.binding !== 'match'
+      : match?.binding === 'invalid' || match?.binding === 'different'
+  )
+    reasons.push('build-binding')
+  if (match) {
+    if ((requireBinding || strict) && match.inventoryMatches === false)
+      reasons.push('component-provenance')
+    if (!match.projectMatches) reasons.push('project-mismatch')
+    if (match.missing.length) reasons.push('missing-confirmed')
+    if (match.excluded.length) reasons.push('excluded')
+    if (strict && match.unverified.length) reasons.push('unverified')
+  }
+  return reasons
+}
+
+export function qualityFailures(q: SbomQuality, options: { requireBinding?: boolean }): string[]
+export function qualityFailures(q: SbomQuality): string[]
+export function qualityFailures(q: SbomQuality, options: { requireBinding?: boolean } = {}) {
   const reasons: string[] = []
   const { counts: c, comparison: match } = q
   if (!c.identified) reasons.push('empty-inventory')
@@ -243,12 +347,5 @@ export function qualityFailures(q: SbomQuality) {
   if (c.checksums < c.identified) reasons.push('missing-checksum')
   if (c.linked < c.identified) reasons.push('unlinked')
   if (c.documented < c.identified) reasons.push('missing-trace')
-  if (match) {
-    if (match.binding === 'invalid' || match.binding === 'different') reasons.push('build-binding')
-    if (!match.projectMatches) reasons.push('project-mismatch')
-    if (match.missing.length) reasons.push('missing-confirmed')
-    if (match.excluded.length) reasons.push('excluded')
-    if (match.unverified.length) reasons.push('unverified')
-  }
-  return reasons
+  return [...reasons, ...comparisonFailures(match, true, options.requireBinding === true)]
 }

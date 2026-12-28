@@ -1,5 +1,6 @@
 import type { BuildAnalysis, BuildComponent } from '../core/build/types.js'
 import { artifactCoverage } from '../core/build/verify.js'
+import { releaseLabel } from '../core/text.js'
 import { embedJson, escapeHtml } from './escape.js'
 import type { Language } from './i18n/index.js'
 import { REPORT_CSS } from './styles.js'
@@ -13,7 +14,11 @@ function details(row: BuildComponent) {
         e.provider,
         e.disputed ? `!${e.signal}` : e.signal,
         e.module,
-        e.artifact ? `→ ${e.artifact}` : '',
+        e.artifact
+          ? `→ ${e.artifact}`
+          : e.candidateArtifacts
+            ? `→ ? (${e.candidateArtifacts.join(', ')})`
+            : '',
         e.positions !== undefined ? `(${e.positions})` : '',
       ]
         .filter(Boolean)
@@ -58,12 +63,7 @@ export function buildTable(analysis: BuildAnalysis, lang: Language = 'en'): Revi
   const de = lang === 'de'
   const { summary: s, project } = analysis
   return {
-    title:
-      (de ? 'Artefaktanalyse' : 'Artifact composition') +
-      ' · ' +
-      project.name +
-      '@' +
-      project.version,
+    title: `${de ? 'Artefaktanalyse' : 'Artifact composition'} · ${releaseLabel(project)}`,
     summary: de
       ? `${s.confirmed} nachgewiesen · ${s.excluded} ausgeschlossen · ${s.unresolved} ungeklärt · ${s.conflicts} mit Konflikten`
       : `${s.confirmed} confirmed · ${s.excluded} excluded · ${s.unresolved} unresolved · ${s.conflicts} with conflicts`,
@@ -82,6 +82,20 @@ export function buildTable(analysis: BuildAnalysis, lang: Language = 'en'): Revi
       ...(detail === '—' ? [] : [`  ${detail}`]),
     ],
     notes: [
+      ...(analysis.reviewVersions
+        ? [
+            de
+              ? 'Bei mehreren Installationen muss ein eindeutiger Bytevergleich oder ein Modulbeitrag in derselben Ausgabedatei die Zuordnung stützen.'
+              : 'Maps of competing installations require a unique byte match or a matching module contribution in the same output.',
+          ]
+        : []),
+      ...(analysis.reviewReexports
+        ? [
+            de
+              ? 'Positionen in reinen ESM-Re-Exporten können auf erzeugten Adaptercode verweisen und gelten allein als ungeklärt.'
+              : 'Mappings to pure ESM re-exports can refer to generated interop code and do not confirm a package on their own.',
+          ]
+        : []),
       ...(analysis.completeMetadata
         ? [
             de
@@ -111,6 +125,7 @@ export function buildSection(analysis: BuildAnalysis, lang: Language = 'en') {
         e.sourceModule,
         e.module,
         e.artifact,
+        e.candidateArtifacts ? `? (${e.candidateArtifacts.join(', ')})` : '',
         e.detail,
       ]
         .filter(Boolean)

@@ -1,12 +1,8 @@
 /**
  * Propagates the version in package.json to every other place that carries it.
  *
- * `npm version` bumps exactly one file. Other files repeat the number: the
- * generated constant the tool stamps into SBOMs, the action's default
- * cradle-cli version, the `uses:` tag in the README, the spec and the example
- * workflow, and the recorded session in the demo image. Bumping by hand meant
- * remembering all of them, and the first release attempt found out the hard way
- * that nobody does.
+ * The generated constant, action default, pinned CI examples and recorded
+ * demo must all refer to the same version as the npm package.
  *
  * Wired into npm's `version` lifecycle, so it runs after the bump and before the
  * commit, and its changes land in that same commit.
@@ -15,9 +11,8 @@
  *
  * `--check` reports drift without writing, for use in a test.
  */
-import { execFileSync } from 'node:child_process'
-import { readFileSync, writeFileSync } from 'node:fs'
-import { fileURLToPath } from 'node:url'
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { demoSvg } from './gen-demo-svg.mjs'
 
 const check = process.argv.includes('--check')
 
@@ -32,15 +27,21 @@ const TAG_REFERENCES = [
   'examples/express-service/.github/workflows/cradle.yml',
 ]
 
-const changed = []
+const updates = new Map()
 
 function update(file, transform) {
   const url = new URL(file, root)
-  const before = readFileSync(url, 'utf8')
+  const before = existsSync(url) ? readFileSync(url, 'utf8') : ''
   const after = transform(before)
   if (after === before) return
-  changed.push(file)
-  if (!check) writeFileSync(url, after)
+  updates.set(file, after)
+}
+
+function replacePinned(file, pattern, value) {
+  update(file, (text) => {
+    if (!text.match(pattern)) throw new Error(`Could not find a pinned version in ${file}`)
+    return text.replace(pattern, value)
+  })
 }
 
 // The constant the tool stamps into every SBOM and VEX document.
@@ -52,28 +53,21 @@ update(
 
 // The action's default cradle-cli version: a pinned action tag has to mean a
 // pinned tool.
-update('action.yml', (text) =>
-  text.replace(/(\n {2}version:\n(?: {4}.*\n)*? {4}default: )'[^']*'/, `$1'${version}'`),
+replacePinned(
+  'action.yml',
+  /(\n {2}version:\n(?: {4}.*\n)*? {4}default: )'[^'\n]*'/,
+  `$1'${version}'`,
 )
 
-update('examples/gitlab-ci.yml', (text) =>
-  text.replace(/(CRADLE_VERSION: )'[^']*'/, `$1'${version}'`),
-)
+replacePinned('examples/gitlab-ci.yml', /(CRADLE_VERSION: )'[^'\n]*'/, `$1'${version}'`)
 
-for (const file of TAG_REFERENCES) {
-  update(file, (text) => text.replace(/cradle-cli@v\d+\.\d+\.\d+/g, `cradle-cli@v${version}`))
-}
+// Replace the complete tag, including earlier prerelease and build suffixes.
+// The explicitly documented floating major tag stays unchanged.
+const tag = /cradle-cli@v\d+\.\d+\.\d+(?:[-+][0-9A-Za-z-]+(?:[.+][0-9A-Za-z-]+)*)?/g
+for (const file of TAG_REFERENCES) replacePinned(file, tag, `cradle-cli@v${version}`)
+update('assets/demo.svg', () => demoSvg)
 
-if (!check) {
-  // The demo image embeds a recorded session that starts with the version line.
-  // fileURLToPath, not .pathname: on Windows the latter yields "/D:/a/..." with
-  // a leading slash before the drive letter, which node cannot run. This only
-  // ever surfaced once the CI matrix included Windows.
-  execFileSync(process.execPath, [fileURLToPath(new URL('gen-demo-svg.mjs', import.meta.url))], {
-    stdio: 'ignore',
-  })
-}
-
+const changed = [...updates.keys()]
 if (check) {
   if (changed.length > 0) {
     console.error(`Out of step with package.json ${version}:\n  ${changed.join('\n  ')}`)
@@ -82,6 +76,12 @@ if (check) {
   }
   console.log(`every version reference matches ${version}`)
 } else {
+  // Resolve every reference before writing the first changed file.
+  for (const [file, text] of updates) {
+    const url = new URL(file, root)
+    mkdirSync(new URL('.', url), { recursive: true })
+    writeFileSync(url, text)
+  }
   console.log(
     changed.length === 0
       ? `every version reference already matched ${version}`

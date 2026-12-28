@@ -1,4 +1,4 @@
-import { cp, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
+import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { Writable } from 'node:stream'
@@ -7,9 +7,9 @@ import { afterEach, describe, expect, it } from 'vitest'
 import { main } from '../../src/cli/main.js'
 import { MemoryCache } from '../../src/core/vulns/cache.js'
 import type { CdxBom, FindingsDocument } from '../../src/types/index.js'
-import { fixture } from '../support/fixtures.js'
+import { copyProject, fixture } from '../support/fixtures.js'
 import { fakeOsv } from '../support/osv.js'
-import { validateBom } from '../support/schema.js'
+import { validateBom, validateCsaf } from '../support/schema.js'
 
 function capture(): { stream: NodeJS.WritableStream; text: () => string } {
   const chunks: string[] = []
@@ -32,7 +32,7 @@ const temporaries: string[] = []
 async function workingCopy(source: string): Promise<string> {
   const dir = await mkdtemp(join(tmpdir(), 'cradle-ws-'))
   temporaries.push(dir)
-  await cp(source, join(dir, 'project'), { recursive: true })
+  await copyProject(source, join(dir, 'project'))
   return join(dir, 'project')
 }
 
@@ -62,6 +62,129 @@ const PNPM_MONOREPO = fileURLToPath(new URL('../corpus/pnpm-workspace', import.m
  * resolved separately, so the two can never disagree about a version.
  */
 describe('cradle scan --workspace', () => {
+  const advisory = 'GHSA-p6mc-m468-83gw'
+  const product = 'pkg:npm/lodash@4.17.15'
+  const cleared = {
+    vulnerability: { name: advisory },
+    products: [{ '@id': product }],
+    status: 'not_affected',
+    justification: 'vulnerable_code_not_in_execute_path',
+  }
+  const open = {
+    vulnerability: { name: advisory },
+    products: [{ '@id': product }],
+    status: 'under_investigation',
+  }
+
+  it.each([
+    ['an empty member document', [open, cleared], []],
+    ['duplicate member statements', [cleared], [open, cleared]],
+    [
+      'a member decision by CVE alias',
+      [cleared],
+      [{ ...open, vulnerability: { name: 'CVE-2020-8203' } }],
+    ],
+    ['a product-specific member decision', [{ ...cleared, products: [] }], [open]],
+    [
+      'an inherited versionless decision',
+      [{ ...cleared, products: [{ '@id': 'pkg:npm/lodash' }] }],
+      [open],
+    ],
+  ] as const)(
+    'respects first match within each file and local precedence with %s',
+    async (_label, root, local) => {
+      const project = await workingCopy(fixture('npm-vulnerable-workspaces'))
+      const save = async (dir: string, statements: readonly unknown[]) => {
+        await mkdir(join(dir, '.cradle'), { recursive: true })
+        const file = join(dir, '.cradle/vex.json')
+        const body = JSON.stringify({ author: 'review@example.test', version: 1, statements })
+        await writeFile(file, body)
+        return { file, body }
+      }
+      const member = join(project, 'packages/api')
+      const documents = [await save(project, root), await save(member, local)]
+      const args = [project, '--include-dev', '--workspace', '@acme/api']
+      const scan = await run(['scan', ...args])
+      expect(scan.code, scan.err).toBe(0)
+      const findings = JSON.parse(
+        await readFile(join(member, '.cradle/findings.json'), 'utf8'),
+      ) as FindingsDocument
+      expect(findings.findings.find((f) => f.id === advisory)?.suppression?.status).toBe(
+        'under_investigation',
+      )
+      expect(findings.suppressed.some((f) => f.id === advisory)).toBe(false)
+      const check = await run(['check', ...args, '--fail-on', 'never', '--fail-on-kev'])
+      expect(check.code, check.err).toBe(1)
+      expect(check.out).toContain(advisory)
+      for (const { file, body } of documents) expect(await readFile(file, 'utf8')).toBe(body)
+    },
+  )
+
+  it('preflights a CSAF output selected by effective workspace decisions', async () => {
+    const project = await workingCopy(fixture('npm-vulnerable-workspaces'))
+    const output = join(project, 'packages/api/.cradle')
+    await mkdir(join(output, 'vex.csaf.json'), { recursive: true })
+    await writeFile(
+      join(output, 'vex.json'),
+      JSON.stringify({ author: 'auditor', statements: [cleared] }),
+    )
+    const previous = join(output, 'sbom.cdx.json')
+    await writeFile(previous, 'archived')
+    const result = await run([
+      'scan',
+      project,
+      '--include-dev',
+      '--workspace',
+      '@acme/api',
+      '--vex-format',
+      'both',
+    ])
+    expect(result.code, result.err).toBe(2)
+    expect(result.err).toContain('vex.csaf.json')
+    expect(await readFile(previous, 'utf8')).toBe('archived')
+  })
+
+  it('exports CSAF from the effective workspace decision without rewriting the source documents', async () => {
+    const project = await workingCopy(fixture('npm-vulnerable-workspaces'))
+    const output = join(project, 'packages/api/.cradle')
+    for (const [dir, decision] of [
+      [join(project, '.cradle'), open],
+      [output, cleared],
+    ] as const) {
+      await mkdir(dir, { recursive: true })
+      await writeFile(
+        join(dir, 'vex.json'),
+        JSON.stringify({ author: 'auditor', statements: [decision] }),
+      )
+    }
+    const args = [
+      'scan',
+      project,
+      '--include-dev',
+      '--workspace',
+      '@acme/api',
+      '--vex-format',
+      'both',
+    ]
+    const scan = await run(args)
+    expect(scan.code, scan.err).toBe(0)
+    expect(scan.out).toContain('vex.csaf.json')
+    const path = join(output, 'vex.csaf.json')
+    const csaf = JSON.parse(await readFile(path, 'utf8'))
+    expect(validateCsaf(csaf).errors).toEqual([])
+    expect(csaf.product_tree.full_product_names).toMatchObject([
+      { product_identification_helper: { purl: product } },
+    ])
+    const earlier = await readFile(path, 'utf8')
+    await writeFile(
+      join(output, 'vex.json'),
+      JSON.stringify({ author: 'auditor', statements: [open] }),
+    )
+    const again = await run(args)
+    expect(again.code, again.err).toBe(0)
+    expect(again.out).toContain('vex.csaf.json is from a previous run')
+    expect(await readFile(path, 'utf8')).toBe(earlier)
+  })
   it('makes the named package the product, with only its own dependencies', async () => {
     const project = await workingCopy(fixture('npm-workspaces'))
     const { code, out, err } = await run([
@@ -88,6 +211,32 @@ describe('cradle scan --workspace', () => {
     expect(names).toEqual(['@acme/core', 'debug', 'ms'])
     expect(names).not.toContain('@sindresorhus/is')
   })
+
+  it.each(['config.json', 'baseline.json'])(
+    'preflights every member %s before replacing any outputs',
+    async (file) => {
+      const project = await workingCopy(fixture('npm-workspaces'))
+      const core = join(project, 'packages/core/.cradle')
+      const ui = join(project, 'packages/ui/.cradle')
+      await mkdir(core, { recursive: true })
+      await mkdir(ui, { recursive: true })
+      await writeFile(join(ui, file), '{')
+      await writeFile(join(core, 'sbom.cdx.json'), 'previous core')
+      await writeFile(join(ui, 'sbom.cdx.json'), 'previous ui')
+      const { code, err } = await run([
+        'scan',
+        project,
+        '--offline',
+        '--include-dev',
+        '--workspace',
+        'all',
+      ])
+      expect(code).toBe(2)
+      expect(err).toContain(file)
+      expect(await readFile(join(core, 'sbom.cdx.json'), 'utf8')).toBe('previous core')
+      expect(await readFile(join(ui, 'sbom.cdx.json'), 'utf8')).toBe('previous ui')
+    },
+  )
 
   it('writes one report per package with --workspace all', async () => {
     const project = await workingCopy(fixture('npm-workspaces'))

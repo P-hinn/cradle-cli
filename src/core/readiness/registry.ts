@@ -1,9 +1,15 @@
 import type { ResolvedComponent } from '../../types/index.js'
+import { forEachLimited } from '../concurrency.js'
+import { parseJson } from '../json.js'
+import { readResponseText } from '../utf8.js'
+import { isoTimestamp, isRecord } from '../validation.js'
 import type { VulnCache } from '../vulns/cache.js'
 
 const REGISTRY = 'https://registry.npmjs.org'
 
 export interface PackageFacts {
+  /** False when a release date was found but the version manifest was unavailable. */
+  deprecationChecked?: boolean
   /** The deprecation message the registry carries for the installed version. */
   deprecated?: string
   /** When the package last published any version. */
@@ -15,76 +21,72 @@ export interface RegistryOptions {
   cache: VulnCache
   concurrency?: number
   userAgent?: string
+  /** UTC cache day, shared with the rest of the scan. */
+  today?: string
 }
 
-/**
- * Look up maintenance facts for the dependency tree.
- *
- * Two questions with very different costs, so they get different scopes:
- *
- *   - *Is the installed version deprecated?* comes from the single-version
- *     manifest, a few kilobytes, so every component is checked.
- *   - *When did this package last publish?* only exists in the full packument,
- *     which runs to hundreds of kilobytes per package. That is checked for
- *     direct dependencies only, and the report says so. It is also the set the
- *     answer is actionable for: for a transitive package the response is
- *     "upgrade its parent", which is a different conversation.
- *
- * The registry's own `modified` timestamp looks like a cheap shortcut and is
- * not one — it moves when metadata changes. The `request` package reads as
- * modified last month while its last actual release was in 2020.
- */
+export function registryCandidate(c: ResolvedComponent) {
+  return Boolean(c.version && !c.workspace && !c.localDirectory && !c.localLinks?.length)
+}
+
+// One lookup may cover several installations, including distinct purls in a
+// supplier SBOM. Group before scheduling so concurrent requests also coalesce.
+function groupBy(components: ResolvedComponent[], key: (c: ResolvedComponent) => string) {
+  const values = new Map<string, { component: ResolvedComponent; purls: Set<string> }>()
+  for (const component of components) {
+    const id = key(component)
+    const group = values.get(id) ?? { component, purls: new Set<string>() }
+    group.purls.add(component.purl)
+    values.set(id, group)
+  }
+  return [...values.values()]
+}
+
+/** Deprecation belongs to a release. Publication history belongs to a name
+ * and is only requested for direct dependencies. */
 export async function fetchPackageFacts(
   components: readonly ResolvedComponent[],
   options: RegistryOptions,
 ): Promise<Map<string, PackageFacts>> {
   const facts = new Map<string, PackageFacts>()
   const concurrency = options.concurrency ?? 8
-
-  // Workspace packages are this repository's own code; the registry knows
-  // nothing about them.
-  const external = components.filter((component) => !component.workspace)
-
-  await forEachLimited(external, concurrency, async (component) => {
-    const manifest = await getJson<{ deprecated?: unknown }>(
-      `${REGISTRY}/${encodeName(component.name)}/${encodeURIComponent(component.version)}`,
-      `registry/v1/manifest/${component.name}@${component.version}`,
-      options,
-    )
-    if (manifest === undefined) return
-    if (typeof manifest.deprecated === 'string' && manifest.deprecated !== '') {
-      facts.set(component.purl, {
-        ...facts.get(component.purl),
-        deprecated: manifest.deprecated,
-      })
-    }
+  const today = options.today ?? new Date().toISOString().slice(0, 10)
+  const external = components.filter(registryCandidate)
+  const releases = groupBy(external, (c) => JSON.stringify([c.name, c.version]))
+  await forEachLimited(releases, concurrency, async ({ component, purls }) => {
+    const { name, version } = component
+    const deprecated = await getFact(name, version, today, options)
+    if (deprecated === undefined) return
+    for (const purl of purls)
+      facts.set(purl, { deprecationChecked: true, ...(deprecated ? { deprecated } : {}) })
   })
 
-  const direct = external.filter((component) => component.direct)
-  await forEachLimited(direct, concurrency, async (component) => {
-    const packument = await getJson<{ time?: Record<string, string> }>(
-      `${REGISTRY}/${encodeName(component.name)}`,
-      // Not keyed by version: the answer is about the package, not the release
-      // we happen to have installed.
-      `registry/v1/packument/${component.name}`,
-      options,
-    )
-    const lastPublish = newestPublish(packument?.time)
-    if (lastPublish === undefined) return
-    facts.set(component.purl, { ...facts.get(component.purl), lastPublish })
+  const direct = groupBy(
+    external.filter((c) => c.direct),
+    (c) => c.name,
+  )
+  await forEachLimited(direct, concurrency, async ({ component, purls }) => {
+    const lastPublish = await getFact(component.name, undefined, today, options)
+    if (!lastPublish) return
+    for (const purl of purls)
+      facts.set(purl, { deprecationChecked: false, ...facts.get(purl), lastPublish })
   })
-
   return facts
 }
 
-/** `time` also holds `created` and `modified`, which are not releases. */
-function newestPublish(time: Record<string, string> | undefined): string | undefined {
-  if (time === undefined) return undefined
+/** Registry metadata changes independently of a release. Only use actual
+ * publication dates, comparing instants even if their precision differs. */
+function newestPublish(time: unknown): string | undefined {
+  if (!isRecord(time)) return
   let newest: string | undefined
+  let latest = -Infinity
   for (const [key, value] of Object.entries(time)) {
-    if (key === 'created' || key === 'modified') continue
-    if (typeof value !== 'string') continue
-    if (newest === undefined || value > newest) newest = value
+    if (key === 'created' || key === 'modified' || typeof value !== 'string') continue
+    const at = isoTimestamp(value)
+    if (at > latest) {
+      newest = value
+      latest = at
+    }
   }
   return newest
 }
@@ -96,58 +98,57 @@ function encodeName(name: string): string {
     : encodeURIComponent(name)
 }
 
-/**
- * A registry lookup that never fails the scan.
- *
- * This information makes the readiness checklist better; it is not what the tool
- * is for. An unreachable registry, a private package, a 404 — all of them mean
- * "no answer", which the checklist reports honestly as not assessable.
- */
-async function getJson<T>(
-  url: string,
-  cacheKey: string,
+// A missing response is different from a manifest with no deprecation notice.
+// Store only the selected value. A full history can contain many MB of metadata.
+async function getFact(
+  name: string,
+  version: string | undefined,
+  today: string,
   options: RegistryOptions,
-): Promise<T | undefined> {
-  const cached = await options.cache.get(cacheKey)
+): Promise<string | null | undefined> {
+  const path = version ? `${encodeName(name)}/${encodeURIComponent(version)}` : encodeName(name)
+  const key = `registry/v2/${version ? 'version' : 'releases'}/${path}`
+  const cached = await options.cache.get(key)
   if (cached !== undefined) {
     try {
-      return JSON.parse(cached) as T
+      const row: unknown = parseJson(cached)
+      if (
+        isRecord(row) &&
+        row.day === today &&
+        (version
+          ? row.value === null || typeof row.value === 'string'
+          : typeof row.value === 'string' && Number.isFinite(isoTimestamp(row.value)))
+      )
+        return row.value as string | null
     } catch {
-      // Fall through and refetch.
+      // Refetch invalid entries.
     }
   }
-
   try {
-    const response = await options.fetch(url, {
+    const response = await options.fetch(`${REGISTRY}/${path}`, {
       signal: AbortSignal.timeout(10000),
-      headers: {
-        accept: 'application/json',
-        'user-agent': options.userAgent ?? 'cradle-cli',
-      },
+      headers: { accept: 'application/json', 'user-agent': options.userAgent ?? 'cradle-cli' },
     })
-    if (!response.ok) return undefined
-    const body = (await response.json()) as T
-    await options.cache.set(cacheKey, JSON.stringify(body))
-    return body
-  } catch {
-    return undefined
-  }
-}
-
-async function forEachLimited<T>(
-  items: readonly T[],
-  limit: number,
-  worker: (item: T) => Promise<void>,
-): Promise<void> {
-  let cursor = 0
-  const runners = Array.from({ length: Math.min(limit, items.length) }, async () => {
-    while (cursor < items.length) {
-      const item = items[cursor]
-      cursor += 1
-      if (item !== undefined) await worker(item)
+    if (!response.ok) return
+    const body: unknown = parseJson(await readResponseText(response))
+    if (!isRecord(body) || (body.name !== undefined && body.name !== name)) return
+    let value: string | null
+    if (version) {
+      if (body.version !== undefined && body.version !== version) return
+      if (body.deprecated !== undefined && typeof body.deprecated !== 'string') return
+      if (!body.deprecated && (body.name !== name || body.version !== version)) return
+      value = body.deprecated || null
+    } else {
+      const date = newestPublish(body.time)
+      if (!date) return
+      value = date
     }
-  })
-  await Promise.all(runners)
+    await options.cache.set(key, JSON.stringify({ day: today, value }))
+    return value
+  } catch {
+    // Degraded registry access leaves the check incomplete.
+    return
+  }
 }
 
 /** Confirm the exact version, without treating a cache hit on yesterday's
@@ -165,12 +166,13 @@ export async function publishedTargets(
         headers: { accept: 'application/json', 'user-agent': options.userAgent ?? 'cradle-cli' },
       })
       if (!response.ok) return
-      const record = (await response.json()) as {
-        name?: unknown
-        version?: unknown
-        deprecated?: unknown
-      }
-      if (record?.name === name && record.version === version && !record.deprecated)
+      const record = parseJson(await readResponseText(response))
+      if (
+        isRecord(record) &&
+        record.name === name &&
+        record.version === version &&
+        (record.deprecated === undefined || record.deprecated === '')
+      )
         available.add(`${name}@${version}`)
     } catch {
       // The advisory evidence is still useful. Withhold the command.

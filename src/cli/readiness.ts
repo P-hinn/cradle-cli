@@ -1,10 +1,11 @@
 import { existsSync } from 'node:fs'
-import { readFile, stat } from 'node:fs/promises'
+import { stat } from 'node:fs/promises'
 import { join } from 'node:path'
 import { parseBaseline } from '../core/baseline/diff.js'
 import { evaluateReadiness, type ReadinessInput } from '../core/readiness/checks.js'
 import { parseConfig } from '../core/readiness/config.js'
 import { fetchPackageFacts } from '../core/readiness/registry.js'
+import { readTextFile } from '../core/utf8.js'
 import { NULL_CACHE, type VulnCache } from '../core/vulns/cache.js'
 import type {
   BaselineDocument,
@@ -18,11 +19,23 @@ import { TOOL_NAME, TOOL_VERSION } from '../version.generated.js'
 /** Filenames a project might use for its disclosure policy, in the order we look. */
 const SECURITY_FILES = ['SECURITY.md', '.github/SECURITY.md', 'docs/SECURITY.md', 'SECURITY']
 
-/** Lockfiles, so the SBOM's age can be compared against the tree it describes. */
-const LOCKFILES = ['package-lock.json', 'npm-shrinkwrap.json', 'pnpm-lock.yaml', 'yarn.lock']
+type ReadinessSources = Pick<
+  ReadinessInput,
+  'config' | 'baseline' | 'securityPolicy' | 'lockfileChangedAt'
+>
+
+/** Read repository evidence once. A supplier SBOM has no associated lockfile. */
+export async function repositoryEvidence(projectDir: string, lockfile: string | undefined) {
+  const securityPolicy = await readSecurityPolicy(projectDir)
+  const lockfileChangedAt = lockfile && (await modifiedAt(lockfile))
+  return {
+    ...(securityPolicy === undefined ? {} : { securityPolicy }),
+    ...(lockfileChangedAt ? { lockfileChangedAt } : {}),
+  }
+}
 
 export interface GatherOptions {
-  projectDir: string
+  sources: ReadinessSources
   outputDir: string
   sbomFilename?: string
   graph: DependencyGraph
@@ -45,8 +58,7 @@ export async function gatherReadiness(options: GatherOptions): Promise<Readiness
     graph: options.graph,
     findings: options.findings,
     suppressed: options.suppressed,
-    baseline: await readBaseline(options.outputDir),
-    config: await readConfig(options.outputDir),
+    ...options.sources,
     now: options.now,
     offline: options.offline,
   }
@@ -56,16 +68,9 @@ export async function gatherReadiness(options: GatherOptions): Promise<Readiness
   )
   if (sbomWrittenAt !== undefined) input.sbomWrittenAt = sbomWrittenAt
 
-  const lockfileChangedAt = options.graph.source
-    ? undefined
-    : await newestLockfile(options.projectDir)
-  if (lockfileChangedAt !== undefined) input.lockfileChangedAt = lockfileChangedAt
-
-  const securityPolicy = await readSecurityPolicy(options.projectDir)
-  if (securityPolicy !== undefined) input.securityPolicy = securityPolicy
-
   if (!options.offline) {
     input.packageFacts = await fetchPackageFacts(options.graph.components, {
+      today: options.now.toISOString().slice(0, 10),
       fetch: options.fetch ?? globalThis.fetch,
       cache: options.cache ?? NULL_CACHE,
       userAgent: `${TOOL_NAME}/${TOOL_VERSION}`,
@@ -93,33 +98,23 @@ export function creatorFrom(
 export async function readConfig(outputDir: string): Promise<CradleConfig | undefined> {
   const path = join(outputDir, 'config.json')
   if (!existsSync(path)) return undefined
-  return parseConfig(await readFile(path, 'utf8'), path)
+  return parseConfig(await readTextFile(path), path)
 }
 
-async function readBaseline(outputDir: string): Promise<BaselineDocument | undefined> {
-  const path = join(outputDir, 'baseline.json')
+export async function readBaseline(path: string): Promise<BaselineDocument | undefined> {
   if (!existsSync(path)) return undefined
-  return parseBaseline(await readFile(path, 'utf8'), path)
+  return parseBaseline(await readTextFile(path), path)
 }
 
 async function readSecurityPolicy(projectDir: string): Promise<string | undefined> {
   for (const candidate of SECURITY_FILES) {
     try {
-      return await readFile(join(projectDir, candidate), 'utf8')
+      return await readTextFile(join(projectDir, candidate))
     } catch {
       // Try the next location.
     }
   }
   return undefined
-}
-
-async function newestLockfile(projectDir: string): Promise<Date | undefined> {
-  let newest: Date | undefined
-  for (const name of LOCKFILES) {
-    const at = await modifiedAt(join(projectDir, name))
-    if (at !== undefined && (newest === undefined || at > newest)) newest = at
-  }
-  return newest
 }
 
 async function modifiedAt(path: string): Promise<Date | undefined> {

@@ -2,6 +2,283 @@
 
 Notable changes, newest first. Versions follow [semantic versioning](https://semver.org).
 
+## 1.2.0 — 2026-12-28
+
+Cradle 1.2 lets you check which version reached each shipped file. Run
+`npx cradle-cli@1.2.0 analyze-build --artifact dist --review-versions`
+to check competing installations against local source bytes or module
+contributions. Add `--map-dir private-maps` to keep source maps outside
+the deployment.
+
+For CI, `verify-artifact --require-confirmed <purl>` checks a specific
+release and `compare-builds --fail-on-output-loss` catches a lost
+confirmation in one chunk even when another chunk still contains the
+package. Review the [artifact analysis guide](https://github.com/P-hinn/cradle-cli/blob/v1.2.0/docs/artifact-analysis.md)
+for examples and limits, including stale metadata and identical sources.
+
+### Added
+
+- `compare-builds --fail-on-output-loss` checks retained files individually.
+  `compareBuilds` reports attribution changes even when a package remains
+  confirmed in another chunk and the shipped bytes are unchanged.
+- Select scan history by project, dependency scope, source and date range.
+  Deltas include the last comparable online scan before the chosen window.
+- `verify-artifact --require-confirmed <purl>` and `--require-excluded <purl>`
+  check individual npm releases. The `verifyArtifact` API accepts the same
+  requirements as optional lists. File matching remains a separate result.
+- `notify --component <purl>` selects one affected package version. An
+  unqualified draft lists the choices when an advisory has several matches.
+- `analyze-build --map-dir` reads a private mirror of the deployed tree.
+  The analysis records each map's path, logical destination and checksum.
+  `compare-builds` reports changes to those inputs.
+- `analyze-build --review-reexports` treats mappings to pure ESM re-exports
+  in embedded sources as possible generated interop code. The optional
+  review preserves the evidence and leaves delivery open on that basis alone.
+- `analyze-build --review-versions` requires a unique byte match or a
+  matching module contribution for mapped sources with competing
+  installations. The library option is `analyzeBuildWithSources({ ...input,
+  reviewVersions: true })`. The setting travels with snapshots and SBOMs.
+- `verify-artifact --sbom … --require-binding` and
+  `sbom-quality … --analysis … --require-binding` gate the inventory and
+  each installation's provenance against a trusted build analysis. The
+  JSON comparison exposes `inventoryMatches` for bound documents.
+- Preserve source resolution notes across CLI SBOM conversions, including
+  checks with `--require-complete`. Library writers support the optional
+  `includeResolutionNotes` setting.
+- Include the artifact analysis guide in the npm package for offline use.
+- Extend `--match-sources` and `analyzeBuildWithSources` to hoisted and
+  aliased pnpm and Yarn releases and local pnpm store directories.
+- Confirm byte-identical plugin copies without maps when Rollup or
+  Webpack names a single source and `--match-sources` verifies its
+  installation, package identity and file digest. Follow renamed scripts,
+  stylesheets and Wasm resources, including separate Wasm outputs from
+  Vite and esbuild. Check Wasm payloads in shipped `node_modules` trees
+  directly, without running any module.
+- Identify distributed packages that provide JSON data through a literal
+  root export, `main` or a default `index.json`. Record the selection in
+  `dataEntry` in the analysis and both SBOM formats.
+
+### Fixed
+
+- Detect a conflicting mapped or inferred version when embedded bytes
+  match several other installations and none of them is the selected
+  release. Keep positive build contributions separate from delivery.
+- Include the security guide and demo image in the npm package. Check
+  links in installed Markdown files and point repository examples and
+  research references to GitHub.
+- Check the recorded demo against the package version without writing
+  files. Synchronize full action tags when moving from a local prerelease
+  to a stable version, and detect missing pins before updating files.
+
+- Reject malformed CycloneDX occurrence lists when checking an inventory
+  binding, including on components without confirmed locations.
+- Write schema-valid CycloneDX 1.6 for mixed license lists and keep
+  their SPDX expressions on re-import. `toCycloneDx` accepts an optional
+  target version. Retain free-text license names on SPDX products and
+  avoid nesting the same expression on every conversion.
+- Reject conflicting license fields within a single supplier entry.
+  Preserve unfamiliar license identifiers as text on export.
+- Include optional dependency changes in `diff --fail-on relationship`
+  and `scan --compare`, including changes limited to some installations of
+  the same release. Preserve optional scope when converting a flat
+  CycloneDX inventory to SPDX without inventing a dependency edge.
+- Preserve the nested installation path when `--artifact` selects
+  `node_modules` or a package directory within it. Keep the required
+  manifest inside the verification boundary.
+- Handle npm installation prefixes through known checkout links. Reject
+  conflicting records for the same location and report a workspace link
+  whose target is absent from the lockfile.
+- Resolve Yarn Berry local requests in the issuing workspace or package.
+  Read portal manifests, retain separate copies with the same version
+  and avoid reporting `0.0.0-use.local` as a release. Check local directory
+  copies against Yarn's installation state and the source and installed
+  manifests before assigning physical slots or expanding an alias.
+- Keep exclusions open for unaccounted binary and extensionless resources.
+  Bind loader copy claims in saved analyses to the original output record.
+- Reject duplicate JSON property names in input text, including escaped
+  variants. A second value could otherwise change an artifact decision.
+  Ignore upgrade targets with an invalid npm deprecation field.
+- Detect conflicting Cradle scope and package properties on SBOM import.
+  Read SPDX flags on separate comment lines, including CRLF, and preserve
+  multi-valued CycloneDX development edges.
+- Avoid selecting the root installation from an absolute path on another
+  build machine. Keep unique nested chains as lower-confidence evidence.
+  Check conflicting contributions after identifying the installation.
+- Refuse corrupted inline maps and invalid UTF-8 in text inputs and network
+  responses. Preserve binary measurements. Support padded and unpadded
+  Base64 and recognize a leading byte order mark in JSON and Yarn lockfiles.
+- Preserve case-sensitive npm release identities across SBOMs, VEX and
+  artifact requirements. Reject conflicting npm product identities, mixed
+  document formats and invalid or ambiguous references before lookup.
+  Use `exactNpmPurl` for the spelling recorded in the inventory. The v1
+  `npmPurl` helper retains its lowercase behavior.
+- Keep missing product versions distinct from explicit `0.0.0` releases
+  through export, import and build checks. The graph API marks its
+  existing fallback with `root.versionMissing`.
+- Keep descriptive application names and version labels in both SBOM
+  formats without assigning an invalid npm URL. Reject unrepresentable
+  dependency identities before writing a report.
+- Scope optional, development and required relationships to the selected
+  workspace. Preserve optional edges across CycloneDX and SPDX round
+  trips, including shared releases with several declaring members.
+- Mark skipped vulnerability checks as unassessed in the readiness report.
+  Distinguish missing coverage from a clean lookup and use the same project,
+  scope and severity rules as `check` when describing accepted findings.
+- Reject empty positional arguments, paths and workspace names. An empty
+  shell variable could previously select the working directory or write
+  reports to the project root.
+- Validate saved history before replacing a report, reject impossible
+  calendar dates and omit private extension fields from history exports.
+- Select workspace graphs before OSV and prioritization requests. Reuse
+  the graph index across member reports, query shared releases once and
+  reject ambiguous workspace names before writing any member report.
+- Validate every selected workspace's configuration and baseline before
+  replacing reports. Reuse the repository policy and selected lockfile.
+- Bind recorded digests to the lockfile, workspace, manifest and metadata
+  bytes actually analyzed. Refuse conflicting local export contents and
+  avoid following a replaced final symlink where supported.
+- Require an exclusion to account for every relevant output. A zero in
+  one file cannot settle another file's Rollup or source-map entry.
+- Distinguish Webpack chunk membership from individual file evidence.
+  Record `candidateArtifacts` for multi-file chunks and avoid using the
+  group to infer a specific installation from an ambiguous map.
+- Keep incomplete import lists, hidden Webpack modules, malformed records
+  and conflicting output descriptions from supporting exclusions.
+  Explain partial exports and name uncovered files in `open-inventory`.
+- Report overlapping module inventories in a single document and retain
+  contradictory observations during automatic detection. Keep exclusions
+  open for opaque JavaScript or CSS assets in Rollup and Webpack exports.
+- Match output files independently of the caller's working directory.
+  Preserve literal filenames with special characters and handle Webpack
+  query and fragment suffixes when looking up emitted files.
+- Check conflicting digests consistently for output directories with and
+  without trailing separators, including existing API snapshots.
+- Avoid exceeding the JavaScript argument limit when comparing large
+  groups of releases or resolving an alias with many possible targets.
+- Reject inconsistent evidence in saved analyses, including exclusions
+  without an eligible metadata export and observations from absent providers.
+- Keep local source matching optional when an API caller no longer has
+  the checkout. Preserve other evidence.
+- Ignore empty and comment-only files when identifying copied packages.
+  Reject encoded absolute map links and conflicting file digests across
+  evidence providers.
+- Withhold confirmations from source entries whose original positions
+  fall outside `sourcesContent`. Keep independent evidence in the same map.
+- Preserve VEX statement order within each file and give the workspace
+  decision precedence. Warn when an existing CSAF file was left untouched.
+- Check saved findings before drafting notifications or recording VEX.
+  Escape package and advisory text in Markdown drafts.
+- Apply `check --sort exploit` in each output format. Include signals and
+  feed warnings in the PR comment before limiting it to ten new findings.
+- Preserve fractional EPSS thresholds in terminal and pull request messages.
+  Show small nonzero scores accurately in terminal, HTML and SARIF reports.
+- Scope OSV scores to the npm package and applicable version branches.
+  Skip fixes still covered by another range or listed as affected in
+  the same advisory. Preserve the finding when no candidate remains.
+  Ignore invalid hints and downgrades in upgrade recommendations. Reject
+  malformed CVSS vectors, invalid advisory details and inconsistent feed
+  counts. Refetch damaged cache entries.
+- Reject impossible support dates. Check populated SBOM fields, timestamps,
+  SHA-512 digest shape and dependency references in the BSI profile.
+- Report incomplete maintenance checks when npm metadata is unavailable.
+  Keep local, aliased and patched resolutions out of install commands.
+- Compare the distribution of checksums, license declarations and
+  relationships across copies of a package even if aggregate sets match.
+  Distinct combinations are recorded in the optional `variants` field.
+- Show license gate failures in terminal output during offline checks and
+  when vulnerability thresholds also fail.
+- Replace cache files atomically. Skip linked project cache directories
+  and linked cache buckets.
+- Check all planned report destinations before replacing the first file.
+  A directory or dangling link at a later destination no longer leaves
+  partially refreshed SBOMs and history.
+- Apply the same default directory checks to `plan`, `history`, `notify`
+  and `suppress`. Protect reserved input paths from Markdown output even
+  when the input file does not exist yet.
+- Keep conflicting workspace aliases, unresolved required dependencies,
+  ambiguous external imports and impossible esbuild totals from justifying
+  exclusions. Distinguish Webpack chunk listings from generated code.
+- Check esbuild input, entry point and CSS bundle references. A stylesheet
+  with zero bytes in a JavaScript importer can still ship in a CSS file.
+  Keep its status open when the relevant CSS contribution is missing.
+- Resolve map links before trailing license comments and JavaScript
+  `sourceURL` lines. Keep broken links from selecting stale sidecars and
+  ignore directive examples embedded in other comments or templates.
+  Exclude the trailer from mapped output positions.
+- Keep mappings to license notices, inline comments and shebangs as
+  weak evidence when no generated code position supports the module.
+  Apply nonempty `sourceRoot` prefixes before resolving source paths.
+  Check symbol names and embedded section fields before attribution.
+- Resolve npm shrinkwrap precedence, installed root peers and nested workspace
+  installations. Anchor transitive SARIF results to the detected lockfile.
+  Report missing required npm edges. Omit sibling development declarations
+  from workspace build analysis.
+- Preserve workspace dependency paths when npm omits a linked name or a
+  member lacks a version. Skip advisory lookup for unversioned members
+  across npm, pnpm and Yarn. Preserve them in both SBOM formats.
+- Resolve pnpm and Yarn Classic registry aliases under the published
+  identity. Match local npm and pnpm file links relative to each importer.
+  Distinguish pnpm workspaces from registry copies of the same release.
+- Follow pnpm peer snapshots before merging releases in the SBOM. Keep
+  their edges scoped to the selected workspace and match virtual store
+  paths against the selected peer installations.
+- Read licenses from the selected pnpm peer installations. Missing or
+  contradictory declarations keep the shared release under review.
+  Preserve observed terms through CycloneDX, SPDX and policy reports so
+  `unknown: warn` cannot hide a blocked license on a selected copy.
+- Resolve transitive pnpm `link:` overrides and report missing link targets.
+  Keep `file:` copies distinct from workspaces at the same source path.
+  Identify pnpm patches, reject mismatched snapshot suffixes and include
+  patch notices in the affected packages' build provenance.
+- Report missing required pnpm and Yarn dependencies in the affected
+  scopes. Honor Yarn optional dependencies and keep development-only
+  notices out of production checks. Include the requester in diagnostics
+  for missing edges when running `check --require-complete`.
+- Distinguish a missing pnpm dependency snapshot from an empty one.
+  Identify invalid pnpm and Yarn Berry records in parser errors, and
+  reject unsupported pnpm lockfile versions with misleading prefixes.
+- Keep pnpm directory lookups inside the checkout. Avoid taking a license
+  from a different installation with the same name and version.
+- Check map destinations, generated positions, conflicting file records
+  and snapshot decisions. Recognize trailing map links on minified lines.
+  Resolve project-relative paths across a linked checkout and its real
+  directory. Report conflicts between a mapped file and embedded bytes.
+- Preserve distinct root, tool and component references. Reject malformed
+  digest values and count nested CycloneDX evidence in SBOM quality checks.
+- Respect OpenVEX product identifiers, subcomponent scope and calendar
+  expiration. Escape profile details in Markdown and workflow annotations.
+- Protect project inputs and measured trees from overlapping output paths.
+  Replace reports individually without truncating older hard-linked files.
+
+### Performance
+
+- Read workspace manifests with bounded concurrency while preserving
+  their order. Reuse a single capture for pnpm importers and directory
+  dependencies at equivalent paths. An installed copy can still supply
+  a different license from its source directory.
+
+- Index versions on demand for repeated pnpm store paths and avoid
+  splitting the full module path on each installation lookup.
+- Avoid rescanning every assigned SPDXID suffix for repeated installations.
+  Preserve the exporter’s ID order when names and version suffixes collide.
+  Allocate package IDs and index development edges in the same pass.
+- Keep bounded file reads busy across large directories and drain in-flight
+  work after a failure. Parse scan dates once when sorting history.
+- Limit directory enumeration and check both size budgets before reading
+  build outputs. Read sibling directories and explicit maps with bounded
+  concurrency. Preserve deterministic file order and reuse shared inputs.
+- Read generated text one line at a time during map validation and
+  index embedded source lengths only as needed.
+- Share one registry lookup per installed version and one publication
+  history per direct package name. Cache only the selected maintenance
+  facts and refresh them on the next UTC day.
+- Index detached maps and OpenVEX statements, decode dense mappings with
+  less repeated work and build dependency paths only for findings.
+  Compute each sort key once for packages with many mapped modules.
+- Stream large assets and file verification in blocks, bound concurrent
+  reads and reuse parsed SBOM documents. No new runtime dependencies.
+- Read local licenses only for packages reached by a pnpm or Yarn scan.
+
 ## 1.1.0 — 2026-12-27
 
 Cradle 1.1 traces npm package versions into the files you ship. In a project

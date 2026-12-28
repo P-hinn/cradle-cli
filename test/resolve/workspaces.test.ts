@@ -2,6 +2,11 @@ import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
 import { resolveNpm } from '../../src/core/resolve/npm.js'
 import { resolvePnpm } from '../../src/core/resolve/pnpm.js'
+import {
+  sliceWorkspace,
+  workspaceNames,
+  workspaceSelector,
+} from '../../src/core/resolve/workspace.js'
 import { resolveYarn } from '../../src/core/resolve/yarn.js'
 import type { DependencyGraph } from '../../src/types/index.js'
 import { fixture } from '../support/fixtures.js'
@@ -54,6 +59,43 @@ describe.each([
       resolveYarn(resolver, { projectDir: fixture(`${resolver}-workspaces`), includeDev }),
   })),
 ])('$resolver workspaces', ({ load }) => {
+  it.each([true, false])(
+    'keeps indexed member views identical to individual calls (includeDev %s)',
+    async (includeDev) => {
+      const graph = await load(includeDev)
+      const members = workspaceNames(graph)
+      expect(members.length).toBeGreaterThan(0)
+      const unseen = {
+        kind: 'unresolved-dependency' as const,
+        subject: 'unattributed',
+        message: 'Missing owner',
+        hint: 'Check the lockfile',
+      }
+      graph.notes.push(unseen)
+      // Make each selected member sparse and exercise both name-only
+      // and version-qualified notes about unrelated installations.
+      const first = graph.components[0]
+      if (!first) throw new Error('Empty fixture graph')
+      const extra = Array.from({ length: graph.components.length * 5 }, (_, i) => ({
+        ...first,
+        name: `extra-${i}`,
+        version: '1.0.0',
+        bomRef: `copy-${i}`,
+        workspace: false,
+      }))
+      graph.components.push(...extra)
+      graph.notes.push({ ...unseen, subject: 'extra-0' }, { ...unseen, subject: 'extra-1@1.0.0' })
+      const select = workspaceSelector(graph, true)
+      for (const name of members.toReversed()) {
+        const batch = select(name)
+        expect(batch.member.name).toBe(name)
+        expect(batch.graph).toEqual(sliceWorkspace(graph, name))
+        expect(batch.graph.notes).toContainEqual(unseen)
+        expect(batch.graph.notes.some((n) => n.subject.startsWith('extra-'))).toBe(false)
+      }
+    },
+  )
+
   it('lists the workspace members as components', async () => {
     const graph = await load(true)
     const workspaces = graph.components.filter((component) => component.workspace)

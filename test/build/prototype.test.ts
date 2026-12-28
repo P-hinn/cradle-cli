@@ -8,6 +8,37 @@ import { validateBom, validateSpdx } from '../support/schema.js'
 import { buildInput, code, lookup, metafile, moduleId, sourceMap } from './support.js'
 
 describe('artifact observations', () => {
+  it('keeps canonical evidence order across permutations of a large module list', async () => {
+    const base = await buildInput({ metadata: [] })
+    const sources = Array.from(
+      { length: 257 },
+      (_, i) => `../node_modules/debug/node_modules/ms/lib/${(i * 67) % 257}.js`,
+    )
+    const read = (files: string[]) =>
+      lookup(
+        analyzeBuild({
+          ...base,
+          artifacts: [
+            { path: 'app.js', content: 'a'.repeat(files.length) },
+            {
+              path: 'app.js.map',
+              content: JSON.stringify(
+                sourceMap({
+                  sources: files,
+                  mappings: `AAAA${',CCAA'.repeat(files.length - 1)}`,
+                }),
+              ),
+            },
+          ],
+        }),
+      ).evidence
+    const observations = read(sources)
+    expect(observations.filter((e) => e.signal === 'mapped')).toHaveLength(sources.length)
+    const keys = observations.map((e) => JSON.stringify(e))
+    expect(keys).toEqual(keys.toSorted())
+    expect(read(sources.toReversed())).toEqual(observations)
+  })
+
   it('traces a split output to an exact nested version, without treating listed names as hits', async () => {
     const result = analyzeBuild(await buildInput())
     expect(lookup(result)).toMatchObject({
@@ -179,6 +210,16 @@ describe('source map decoding', () => {
         '/tmp',
       ),
     ).toEqual([{ positions: 1, module: 'node_modules/debug/index.js' }])
+  })
+  it('applies section offsets only on the first line and enforces section boundaries', () => {
+    const first = { offset: { line: 0, column: 1 }, map: sourceMap({ mappings: 'AAAA;AAAA' }) }
+    const second = { offset: { line: 1, column: 1 }, map: sourceMap({ mappings: 'ACAA' }) }
+    const sections = [first, second]
+    const decode = (parts: typeof sections) =>
+      mappedSources({ version: 3, sections: parts }, 'ab\ncd', 'dist', '/tmp')
+    expect(decode(sections).map((s) => s.positions)).toEqual([2, 0, 0, 1])
+    expect(() => decode([...sections].reverse())).toThrow(/offset/i)
+    expect(() => decode([first, { ...second, offset: { line: 1, column: 0 } }])).toThrow(/section/i)
   })
   it.each([
     'AA',

@@ -1,5 +1,6 @@
 import { findManifestLine } from '../cli/github.js'
 import type { LicenseReport } from '../core/sbom/policy.js'
+import { formatEpss } from '../core/vulns/gate.js'
 import type { Finding, ResolveNote, Severity } from '../types/index.js'
 
 /**
@@ -161,7 +162,7 @@ export function buildSarif(findings: readonly Finding[], options: SarifOptions):
     notifications.push({
       level: entry.decision === 'blocked' ? 'error' : 'warning',
       message: {
-        text: `License policy · ${entry.name} ${entry.version} · ${entry.licenses.join(', ')} · ${entry.reasons.join(', ')}`,
+        text: `License policy · ${entry.name} ${entry.version} · ${entry.licenses.join(', ')}${entry.partial ? ' (no common declaration)' : ''} · ${entry.reasons.join(', ')}`,
       },
     })
   }
@@ -320,7 +321,7 @@ function exploitSentence(finding: Finding): string {
     )
   }
   if (exploit.epss !== undefined) {
-    parts.push(` EPSS ${(exploit.epss * 100).toFixed(1)}%.`)
+    parts.push(` EPSS ${formatEpss(exploit.epss, 'score')}.`)
   }
   return parts.join('')
 }

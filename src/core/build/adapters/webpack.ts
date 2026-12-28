@@ -1,13 +1,12 @@
-import type { BuildAdapter } from '../types.js'
-import { collector, invalid, list, record } from './common.js'
+import type { ArtifactRecord, BuildAdapter } from '../types.js'
+import { collector, invalid, possibleCode, record, size } from './common.js'
 
 type Stats = Record<string, unknown>
+// Webpack stats retain queries and fragments. The compiler strips both
+// when emitting to disk, including on related source map assets.
+const emittedName = (name: string) => name.split(/[?#]/, 1)[0] ?? ''
 const id = (value: unknown) =>
-  typeof value === 'number' || typeof value === 'string' ? String(value) : undefined
-const ids = (array: unknown) =>
-  list(array)
-    .map(id)
-    .filter((entry): entry is string => entry !== undefined)
+  size(value) || (typeof value === 'string' && value.trim()) ? String(value) : undefined
 
 function moduleId(row: Stats) {
   const name = [row.nameForCondition, row.name, row.identifier].find(
@@ -27,60 +26,176 @@ export const webpack: BuildAdapter = {
   matches: statsLike,
   read(data, context) {
     if (!statsLike(data) || !record(data)) invalid(context.origin, 'expected webpack stats')
-    const { result, add, issue, output, external } = collector('webpack', context, true)
+    const { result, add, issue, damaged, entries, paths, output, external, assetSource, finish } =
+      collector('webpack', context, true)
+    function ids(value: unknown) {
+      const keys: string[] = []
+      for (const item of entries(value, 'chunk IDs')) {
+        const key = id(item)
+        if (key === undefined) damaged('chunk IDs')
+        else keys.push(key)
+      }
+      return keys
+    }
+    let reported = false
+    function filters(row: Stats, group = false) {
+      for (const key of ['filteredModules', 'filteredAssets', 'filteredChildren']) {
+        const count = row[key]
+        if (count === undefined || count === 0) continue
+        if (!size(count)) {
+          damaged(key)
+          continue
+        }
+        // Group filters are common in regular stats. Explain them when
+        // the caller actually asked to close the inventory.
+        result.canClose = false
+        if (group)
+          result.incompleteReason =
+            'Webpack groups hide some modules. Export unfiltered module and chunk statistics.'
+        else if (!reported) {
+          issue('filtered-stats', 'Webpack omitted modules or assets.')
+          reported = true
+        }
+      }
+    }
+
+    // Plugins can emit scripts and styles outside the module graph. Asset
+    // names can be repeated or attached in a different child compilation.
+    const codeOutputs = new Map<string, boolean>()
     const compiled = [data]
     for (const stats of compiled) {
-      for (const child of list(stats.children)) if (record(child)) compiled.push(child)
-      if (list(stats.errors).length || Number(stats.errorsCount) > 0)
+      for (const child of entries(stats.children, 'child compilations')) {
+        if (!record(child) || (!statsLike(child) && !Array.isArray(child.assets)))
+          damaged('child compilations')
+        else compiled.push(child)
+      }
+      if (stats.errorsCount !== undefined && !size(stats.errorsCount)) damaged('errorsCount')
+      if (
+        entries(stats.errors, 'errors').length ||
+        (size(stats.errorsCount) && stats.errorsCount > 0)
+      )
         issue('build-errors', 'The compilation reported errors.')
-      if (Number(stats.filteredModules) > 0 || Number(stats.filteredAssets) > 0)
-        issue('filtered-stats', 'Webpack omitted modules or assets.')
+      filters(stats)
       const files = new Map<string, Set<string>>()
-      const bound = new Map<string, string | undefined>()
+      const bound = new Map<string, ArtifactRecord | undefined>()
       function connect(chunkId: string, path: string) {
         const paths = files.get(chunkId) ?? new Set<string>()
         paths.add(path)
         files.set(chunkId, paths)
+        const file = bound.get(path)
+        if (file && codeOutputs.has(file.path)) codeOutputs.set(file.path, true)
       }
-      function register(path: string, bytes?: unknown) {
-        if (!bound.has(path)) bound.set(path, output(path, bytes))
+      function register(path: string, bytes?: unknown, source?: unknown) {
+        const file = bound.has(path) && bytes === undefined ? bound.get(path) : output(path, bytes)
+        bound.set(path, file)
+        if (file && possibleCode(file, source) && !codeOutputs.has(file.path))
+          codeOutputs.set(file.path, false)
+        return file
       }
-      const assets = [...list(stats.assets)]
+      const assets = [...entries(stats.assets, 'assets')]
       for (const asset of assets) {
-        if (!record(asset)) continue
-        for (const child of list(asset.children)) assets.push(child)
-        if (typeof asset.name !== 'string' || asset.name.endsWith('.map')) continue
-        register(asset.name, asset.size)
-        for (const chunk of ids(asset.chunks)) connect(chunk, asset.name)
+        if (!record(asset)) {
+          damaged('assets')
+          continue
+        }
+        filters(asset)
+        // Group labels are not file names, even when they look like paths.
+        if (asset.children !== undefined || asset.filteredChildren !== undefined) {
+          for (const child of entries(asset.children, 'asset children')) assets.push(child)
+          continue
+        }
+        const path = typeof asset.name === 'string' ? emittedName(asset.name) : ''
+        if (!path.trim()) {
+          damaged('asset name')
+          continue
+        }
+        if (path.endsWith('.map')) continue
+        const source = record(asset.info) ? asset.info.sourceFilename : undefined
+        const file = register(path, asset.size, source)
+        if (source !== undefined) assetSource(file, source)
+        for (const chunk of ids(asset.chunks)) connect(chunk, path)
       }
-      const pending: { row: unknown; parents: string[] }[] = list(stats.modules).map((row) => ({
+      const pending: { row: unknown; parents: string[]; concatenated?: boolean }[] = entries(
+        stats.modules,
+        'modules',
+      ).map((row) => ({
         row,
         parents: [],
       }))
-      for (const chunk of list(stats.chunks)) {
+      const declared = new Map<string, string>()
+      const inconsistent = new Set<string>()
+      for (const chunk of entries(stats.chunks, 'chunks')) {
         if (!record(chunk)) invalid(context.origin, 'invalid webpack chunk')
+        filters(chunk)
         const key = id(chunk.id)
         if (key === undefined) {
           issue('missing-chunk', 'Chunk without an ID.')
           continue
         }
-        for (const path of list(chunk.files)) {
-          if (typeof path !== 'string' || path.endsWith('.map')) continue
-          register(path)
+        const listed = new Set<string>()
+        for (const name of paths(chunk.files, 'chunk files')) {
+          const path = emittedName(name)
+          if (path.endsWith('.map')) continue
+          const file = register(path)
           connect(key, path)
+          listed.add(file?.path ?? path)
         }
-        for (const row of list(chunk.modules)) pending.push({ row, parents: [key] })
+        if (listed.size) {
+          const signature = JSON.stringify([...listed].sort())
+          if (declared.has(key) && declared.get(key) !== signature && !inconsistent.has(key)) {
+            inconsistent.add(key)
+            issue('duplicate-chunk', `Conflicting file lists for webpack chunk ${key}.`)
+          }
+          declared.set(key, signature)
+        }
+        for (const row of entries(chunk.modules, 'chunk modules'))
+          pending.push({ row, parents: [key] })
       }
-      for (const { row, parents } of pending) {
-        if (!record(row)) continue
+      // A chunk may emit JavaScript, extracted CSS and other assets. A
+      // module's chunk ID alone cannot locate it in any particular file.
+      const associations = new Map<
+        string,
+        { artifact: string } | { candidateArtifacts: string[] }
+      >()
+      for (const [key, paths] of files) {
+        if (inconsistent.has(key)) continue
+        const local = new Set<string>()
+        for (const path of paths) {
+          const file = bound.get(path)
+          if (!file) {
+            local.clear()
+            break
+          }
+          local.add(file.path)
+        }
+        const candidates = [...local].sort()
+        if (candidates.length > 1) associations.set(key, { candidateArtifacts: candidates })
+        else if (candidates[0]) associations.set(key, { artifact: candidates[0] })
+      }
+      for (const { row, parents, concatenated } of pending) {
+        if (!record(row)) {
+          damaged('modules')
+          continue
+        }
+        filters(row, true)
         const own = ids(row.chunks)
         const chunks = own.length ? own : parents
-        const nested = [...list(row.modules), ...list(row.children)]
-        for (const child of nested) pending.push({ row: child, parents: chunks })
-        if (Number(row.filteredModules) > 0 || Number(row.filteredChildren) > 0)
-          result.canClose = false
+        const nested = entries(row.modules, 'nested modules')
+        // Only a member of a concatenated module can inherit generated code.
+        // A direct chunk entry or a stats group is another view of the same record.
+        for (const child of nested)
+          pending.push({ row: child, parents: chunks, concatenated: true })
+        if (row.children !== undefined || row.filteredChildren !== undefined) {
+          for (const child of entries(row.children, 'module children'))
+            pending.push({ row: child, parents: chunks })
+          continue
+        }
+        if (row.moduleType === 'runtime') continue
         const module = moduleId(row)
-        if (!module || row.moduleType === 'runtime') continue
+        if (!module) {
+          if (!nested.length) damaged('module identity')
+          continue
+        }
         const spec = /^external(?:\s+[\w-]+)*\s+["']([^"']+)["']/.exec(module)?.[1]
         if (spec) {
           external(spec)
@@ -116,51 +231,48 @@ export const webpack: BuildAdapter = {
           continue
         }
         for (const chunk of chunks) {
-          const paths = files.get(chunk)
-          if (!paths?.size) {
-            issue('missing-chunk', `Module references an unknown chunk ${chunk}.`)
+          const association = associations.get(chunk)
+          if (!association) {
+            const missing = !files.has(chunk)
+            if (missing) issue('missing-chunk', `Module references an unknown chunk ${chunk}.`)
             add({
               module,
               signal: 'unbound',
               reliability: 'weak',
-              detail: 'No asset is associated with this chunk.',
+              detail: missing
+                ? 'No asset is associated with this chunk.'
+                : `Unverified or inconsistent files for webpack chunk ${chunk}.`,
             })
             continue
           }
-          for (const path of paths) {
-            const artifact = bound.get(path)
-            if (!artifact) {
-              add({
-                module,
-                signal: 'unbound',
-                reliability: 'weak',
-                detail: `Unverified chunk output ${path}.`,
-              })
-              continue
-            }
-            if (row.codeGenerated === false && !parents.length) {
-              add({
-                module,
-                artifact,
-                signal: 'input',
-                reliability: 'weak',
-                detail: 'The module record has no generated code.',
-              })
-              continue
-            }
+          if (row.codeGenerated === false && !concatenated) {
             add({
               module,
-              artifact,
-              signal: 'rendered',
-              reliability: 'moderate',
-              detail: `Member of webpack chunk ${chunk}${parents.length && !own.length ? ' via a parent' : ''}. The module size is not an output size.`,
+              ...association,
+              signal: 'input',
+              reliability: 'weak',
+              detail: 'The module record has no generated code.',
             })
+            continue
           }
+          add({
+            module,
+            ...association,
+            signal: 'rendered',
+            reliability: 'moderate',
+            detail: `Member of webpack chunk ${chunk}${parents.length && !own.length ? ' via a parent' : ''}. The module size is not an output size.`,
+          })
         }
       }
     }
+    for (const [path, attached] of codeOutputs)
+      if (!attached) issue('opaque-output', `Webpack asset ${path} has no associated chunk.`)
+    if (result.assetSources)
+      result.assetSources = result.assetSources.filter(
+        ({ file }) => codeOutputs.get(file.path) === false,
+      )
     // webpack repeats the same modules in chunk and compilation statistics.
     result.modules = [...new Map(result.modules.map((m) => [JSON.stringify(m), m])).values()]
-    return result
+    return finish()
   },
 }

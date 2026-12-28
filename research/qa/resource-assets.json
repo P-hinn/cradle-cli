@@ -1,0 +1,1780 @@
+{
+  "started": "2026-12-28T06:19:46.415Z",
+  "node": "v26.15.1",
+  "platform": "darwin",
+  "arch": "arm64",
+  "engine": "b5b5ae0342f9f38895d84dbd005de0d6e3e82109e1ad7f55a04cfa1b70c15fbf",
+  "rollup": "5.2.1",
+  "webpack": "5.114.4",
+  "inputs": {
+    "resource-assets.mjs": "a8b8ea9f84372c9cea8fafec370438c676033b53adc9c08a225ca9f4d76075a4",
+    "fixture.mjs": "300329eec5e42d7bffe93419423ee35ab1030be3c04f61d3639acdb17dcb05a3",
+    "package-lock.json": "71b838410c2fa8feabbf1f9c93a37f846fac7861f4d9c79fc28ffd952407dd30"
+  },
+  "cases": [
+    {
+      "bundler": "rollup",
+      "type": "js",
+      "output": "worker",
+      "mode": "package",
+      "present": true,
+      "sha256": "3a97c2d946bc3cc507bad2cfdfe034943c74a8dba1683e58273ca5918dd9f956",
+      "plain": {
+        "state": "UNKNOWN",
+        "closed": false,
+        "issues": [
+          "opaque-output",
+          "open-inventory"
+        ]
+      },
+      "matched": {
+        "state": "ARTIFACT_CONFIRMED",
+        "closed": false,
+        "issues": [
+          "opaque-output",
+          "open-inventory"
+        ]
+      }
+    },
+    {
+      "bundler": "rollup",
+      "type": "js",
+      "output": "worker",
+      "mode": "anonymous",
+      "present": true,
+      "sha256": "3a97c2d946bc3cc507bad2cfdfe034943c74a8dba1683e58273ca5918dd9f956",
+      "plain": {
+        "state": "UNKNOWN",
+        "closed": false,
+        "issues": [
+          "opaque-output",
+          "open-inventory"
+        ]
+      },
+      "matched": {
+        "state": "UNKNOWN",
+        "closed": false,
+        "issues": [
+          "opaque-output",
+          "open-inventory"
+        ]
+      }
+    },
+    {
+      "bundler": "rollup",
+      "type": "js",
+      "output": "worker",
+      "mode": "app",
+      "present": false,
+      "sha256": "41df5efd7f9203d985e46a0600da366b797775a9466638d7537d3ffc945584ac",
+      "plain": {
+        "state": "UNKNOWN",
+        "closed": false,
+        "issues": [
+          "opaque-output",
+          "open-inventory"
+        ]
+      },
+      "matched": {
+        "state": "UNKNOWN",
+        "closed": false,
+        "issues": [
+          "opaque-output",
+          "open-inventory"
+        ]
+      }
+    },
+    {
+      "bundler": "rollup",
+      "type": "js",
+      "output": "worker",
+      "mode": "wrong",
+      "present": false,
+      "sha256": "41df5efd7f9203d985e46a0600da366b797775a9466638d7537d3ffc945584ac",
+      "plain": {
+        "state": "UNKNOWN",
+        "closed": false,
+        "issues": [
+          "opaque-output",
+          "open-inventory"
+        ]
+      },
+      "matched": {
+        "state": "UNKNOWN",
+        "closed": false,
+        "issues": [
+          "opaque-output",
+          "asset-source-mismatch",
+          "open-inventory"
+        ]
+      }
+    },
+    {
+      "bundler": "rollup",
+      "type": "js",
+      "output": "worker",
+      "mode": "stale",
+      "present": true,
+      "sha256": "3a97c2d946bc3cc507bad2cfdfe034943c74a8dba1683e58273ca5918dd9f956",
+      "plain": {
+        "state": "UNKNOWN",
+        "closed": false,
+        "issues": [
+          "opaque-output",
+          "open-inventory"
+        ]
+      },
+      "matched": {
+        "state": "UNKNOWN",
+        "closed": false,
+        "issues": [
+          "opaque-output",
+          "asset-source-mismatch",
+          "open-inventory"
+        ]
+      }
+    },
+    {
+      "bundler": "rollup",
+      "type": "js",
+      "output": "worker",
+      "mode": "placeholder",
+      "present": false,
+      "sha256": "b0662aeff4cca7e5bbfcdebb9aa127149431d2c1b4f7c9776fe0f37fd615da3d",
+      "plain": {
+        "state": "UNKNOWN",
+        "closed": false,
+        "issues": [
+          "opaque-output",
+          "open-inventory"
+        ]
+      },
+      "matched": {
+        "state": "UNKNOWN",
+        "closed": false,
+        "issues": [
+          "opaque-output",
+          "asset-source-no-code",
+          "open-inventory"
+        ]
+      }
+    },
+    {
+      "bundler": "rollup",
+      "type": "js",
+      "output": "worker.bin",
+      "mode": "package",
+      "present": true,
+      "sha256": "3a97c2d946bc3cc507bad2cfdfe034943c74a8dba1683e58273ca5918dd9f956",
+      "plain": {
+        "state": "UNKNOWN",
+        "closed": false,
+        "issues": [
+          "opaque-output",
+          "open-inventory"
+        ]
+      },
+      "matched": {
+        "state": "ARTIFACT_CONFIRMED",
+        "closed": false,
+        "issues": [
+          "opaque-output",
+          "open-inventory"
+        ]
+      }
+    },
+    {
+      "bundler": "rollup",
+      "type": "js",
+      "output": "worker.bin",
+      "mode": "anonymous",
+      "present": true,
+      "sha256": "3a97c2d946bc3cc507bad2cfdfe034943c74a8dba1683e58273ca5918dd9f956",
+      "plain": {
+        "state": "UNKNOWN",
+        "closed": false,
+        "issues": [
+          "opaque-output",
+          "open-inventory"
+        ]
+      },
+      "matched": {
+        "state": "UNKNOWN",
+        "closed": false,
+        "issues": [
+          "opaque-output",
+          "open-inventory"
+        ]
+      }
+    },
+    {
+      "bundler": "rollup",
+      "type": "js",
+      "output": "worker.bin",
+      "mode": "app",
+      "present": false,
+      "sha256": "41df5efd7f9203d985e46a0600da366b797775a9466638d7537d3ffc945584ac",
+      "plain": {
+        "state": "UNKNOWN",
+        "closed": false,
+        "issues": [
+          "opaque-output",
+          "open-inventory"
+        ]
+      },
+      "matched": {
+        "state": "UNKNOWN",
+        "closed": false,
+        "issues": [
+          "opaque-output",
+          "open-inventory"
+        ]
+      }
+    },
+    {
+      "bundler": "rollup",
+      "type": "js",
+      "output": "worker.bin",
+      "mode": "wrong",
+      "present": false,
+      "sha256": "41df5efd7f9203d985e46a0600da366b797775a9466638d7537d3ffc945584ac",
+      "plain": {
+        "state": "UNKNOWN",
+        "closed": false,
+        "issues": [
+          "opaque-output",
+          "open-inventory"
+        ]
+      },
+      "matched": {
+        "state": "UNKNOWN",
+        "closed": false,
+        "issues": [
+          "opaque-output",
+          "asset-source-mismatch",
+          "open-inventory"
+        ]
+      }
+    },
+    {
+      "bundler": "rollup",
+      "type": "js",
+      "output": "worker.bin",
+      "mode": "stale",
+      "present": true,
+      "sha256": "3a97c2d946bc3cc507bad2cfdfe034943c74a8dba1683e58273ca5918dd9f956",
+      "plain": {
+        "state": "UNKNOWN",
+        "closed": false,
+        "issues": [
+          "opaque-output",
+          "open-inventory"
+        ]
+      },
+      "matched": {
+        "state": "UNKNOWN",
+        "closed": false,
+        "issues": [
+          "opaque-output",
+          "asset-source-mismatch",
+          "open-inventory"
+        ]
+      }
+    },
+    {
+      "bundler": "rollup",
+      "type": "js",
+      "output": "worker.bin",
+      "mode": "placeholder",
+      "present": false,
+      "sha256": "b0662aeff4cca7e5bbfcdebb9aa127149431d2c1b4f7c9776fe0f37fd615da3d",
+      "plain": {
+        "state": "UNKNOWN",
+        "closed": false,
+        "issues": [
+          "opaque-output",
+          "open-inventory"
+        ]
+      },
+      "matched": {
+        "state": "UNKNOWN",
+        "closed": false,
+        "issues": [
+          "opaque-output",
+          "asset-source-no-code",
+          "open-inventory"
+        ]
+      }
+    },
+    {
+      "bundler": "rollup",
+      "type": "css",
+      "output": "theme",
+      "mode": "package",
+      "present": true,
+      "sha256": "469d4899684b0f16296da268e7f97f9f35225a650ea7f35eb4b650b9bda584a6",
+      "plain": {
+        "state": "UNKNOWN",
+        "closed": false,
+        "issues": [
+          "opaque-output",
+          "open-inventory"
+        ]
+      },
+      "matched": {
+        "state": "ARTIFACT_CONFIRMED",
+        "closed": false,
+        "issues": [
+          "opaque-output",
+          "open-inventory"
+        ]
+      }
+    },
+    {
+      "bundler": "rollup",
+      "type": "css",
+      "output": "theme",
+      "mode": "anonymous",
+      "present": true,
+      "sha256": "469d4899684b0f16296da268e7f97f9f35225a650ea7f35eb4b650b9bda584a6",
+      "plain": {
+        "state": "UNKNOWN",
+        "closed": false,
+        "issues": [
+          "opaque-output",
+          "open-inventory"
+        ]
+      },
+      "matched": {
+        "state": "UNKNOWN",
+        "closed": false,
+        "issues": [
+          "opaque-output",
+          "open-inventory"
+        ]
+      }
+    },
+    {
+      "bundler": "rollup",
+      "type": "css",
+      "output": "theme",
+      "mode": "app",
+      "present": false,
+      "sha256": "19e8757a9dc3514771b9cef456301985868b85511ecb977f008e9c8486f866e4",
+      "plain": {
+        "state": "UNKNOWN",
+        "closed": false,
+        "issues": [
+          "opaque-output",
+          "open-inventory"
+        ]
+      },
+      "matched": {
+        "state": "UNKNOWN",
+        "closed": false,
+        "issues": [
+          "opaque-output",
+          "open-inventory"
+        ]
+      }
+    },
+    {
+      "bundler": "rollup",
+      "type": "css",
+      "output": "theme",
+      "mode": "wrong",
+      "present": false,
+      "sha256": "19e8757a9dc3514771b9cef456301985868b85511ecb977f008e9c8486f866e4",
+      "plain": {
+        "state": "UNKNOWN",
+        "closed": false,
+        "issues": [
+          "opaque-output",
+          "open-inventory"
+        ]
+      },
+      "matched": {
+        "state": "UNKNOWN",
+        "closed": false,
+        "issues": [
+          "opaque-output",
+          "asset-source-mismatch",
+          "open-inventory"
+        ]
+      }
+    },
+    {
+      "bundler": "rollup",
+      "type": "css",
+      "output": "theme",
+      "mode": "stale",
+      "present": true,
+      "sha256": "469d4899684b0f16296da268e7f97f9f35225a650ea7f35eb4b650b9bda584a6",
+      "plain": {
+        "state": "UNKNOWN",
+        "closed": false,
+        "issues": [
+          "opaque-output",
+          "open-inventory"
+        ]
+      },
+      "matched": {
+        "state": "UNKNOWN",
+        "closed": false,
+        "issues": [
+          "opaque-output",
+          "asset-source-mismatch",
+          "open-inventory"
+        ]
+      }
+    },
+    {
+      "bundler": "rollup",
+      "type": "css",
+      "output": "theme",
+      "mode": "placeholder",
+      "present": false,
+      "sha256": "b0662aeff4cca7e5bbfcdebb9aa127149431d2c1b4f7c9776fe0f37fd615da3d",
+      "plain": {
+        "state": "UNKNOWN",
+        "closed": false,
+        "issues": [
+          "opaque-output",
+          "open-inventory"
+        ]
+      },
+      "matched": {
+        "state": "UNKNOWN",
+        "closed": false,
+        "issues": [
+          "opaque-output",
+          "asset-source-no-code",
+          "open-inventory"
+        ]
+      }
+    },
+    {
+      "bundler": "rollup",
+      "type": "wasm",
+      "output": "codec.wasm",
+      "mode": "package",
+      "present": true,
+      "sha256": "414920d2200df5498c5c6a237d04b82346cbb5ce83de8dbd3ad4520d73bc1f9c",
+      "plain": {
+        "state": "UNKNOWN",
+        "closed": false,
+        "issues": [
+          "opaque-output",
+          "open-inventory"
+        ]
+      },
+      "matched": {
+        "state": "ARTIFACT_CONFIRMED",
+        "closed": false,
+        "issues": [
+          "opaque-output",
+          "open-inventory"
+        ]
+      }
+    },
+    {
+      "bundler": "rollup",
+      "type": "wasm",
+      "output": "codec.wasm",
+      "mode": "anonymous",
+      "present": true,
+      "sha256": "414920d2200df5498c5c6a237d04b82346cbb5ce83de8dbd3ad4520d73bc1f9c",
+      "plain": {
+        "state": "UNKNOWN",
+        "closed": false,
+        "issues": [
+          "opaque-output",
+          "open-inventory"
+        ]
+      },
+      "matched": {
+        "state": "UNKNOWN",
+        "closed": false,
+        "issues": [
+          "opaque-output",
+          "open-inventory"
+        ]
+      }
+    },
+    {
+      "bundler": "rollup",
+      "type": "wasm",
+      "output": "codec.wasm",
+      "mode": "app",
+      "present": false,
+      "sha256": "72b6d70c9dec988e319804f9b79f5f976212e2e6a386a76c433264cb4783bf46",
+      "plain": {
+        "state": "UNKNOWN",
+        "closed": false,
+        "issues": [
+          "opaque-output",
+          "open-inventory"
+        ]
+      },
+      "matched": {
+        "state": "UNKNOWN",
+        "closed": false,
+        "issues": [
+          "opaque-output",
+          "open-inventory"
+        ]
+      }
+    },
+    {
+      "bundler": "rollup",
+      "type": "wasm",
+      "output": "codec.wasm",
+      "mode": "wrong",
+      "present": false,
+      "sha256": "72b6d70c9dec988e319804f9b79f5f976212e2e6a386a76c433264cb4783bf46",
+      "plain": {
+        "state": "UNKNOWN",
+        "closed": false,
+        "issues": [
+          "opaque-output",
+          "open-inventory"
+        ]
+      },
+      "matched": {
+        "state": "UNKNOWN",
+        "closed": false,
+        "issues": [
+          "opaque-output",
+          "asset-source-mismatch",
+          "open-inventory"
+        ]
+      }
+    },
+    {
+      "bundler": "rollup",
+      "type": "wasm",
+      "output": "codec.wasm",
+      "mode": "stale",
+      "present": true,
+      "sha256": "414920d2200df5498c5c6a237d04b82346cbb5ce83de8dbd3ad4520d73bc1f9c",
+      "plain": {
+        "state": "UNKNOWN",
+        "closed": false,
+        "issues": [
+          "opaque-output",
+          "open-inventory"
+        ]
+      },
+      "matched": {
+        "state": "UNKNOWN",
+        "closed": false,
+        "issues": [
+          "opaque-output",
+          "asset-source-mismatch",
+          "open-inventory"
+        ]
+      }
+    },
+    {
+      "bundler": "rollup",
+      "type": "wasm",
+      "output": "codec.wasm",
+      "mode": "placeholder",
+      "present": false,
+      "sha256": "93a44bbb96c751218e4c00d479e4c14358122a389acca16205b1e4d0dc5f9476",
+      "plain": {
+        "state": "UNKNOWN",
+        "closed": false,
+        "issues": [
+          "opaque-output",
+          "open-inventory"
+        ]
+      },
+      "matched": {
+        "state": "UNKNOWN",
+        "closed": false,
+        "issues": [
+          "opaque-output",
+          "asset-source-no-code",
+          "open-inventory"
+        ]
+      }
+    },
+    {
+      "bundler": "rollup",
+      "type": "wasm",
+      "output": "codec.bin",
+      "mode": "package",
+      "present": true,
+      "sha256": "414920d2200df5498c5c6a237d04b82346cbb5ce83de8dbd3ad4520d73bc1f9c",
+      "plain": {
+        "state": "UNKNOWN",
+        "closed": false,
+        "issues": [
+          "opaque-output",
+          "open-inventory"
+        ]
+      },
+      "matched": {
+        "state": "ARTIFACT_CONFIRMED",
+        "closed": false,
+        "issues": [
+          "opaque-output",
+          "open-inventory"
+        ]
+      }
+    },
+    {
+      "bundler": "rollup",
+      "type": "wasm",
+      "output": "codec.bin",
+      "mode": "anonymous",
+      "present": true,
+      "sha256": "414920d2200df5498c5c6a237d04b82346cbb5ce83de8dbd3ad4520d73bc1f9c",
+      "plain": {
+        "state": "UNKNOWN",
+        "closed": false,
+        "issues": [
+          "opaque-output",
+          "open-inventory"
+        ]
+      },
+      "matched": {
+        "state": "UNKNOWN",
+        "closed": false,
+        "issues": [
+          "opaque-output",
+          "open-inventory"
+        ]
+      }
+    },
+    {
+      "bundler": "rollup",
+      "type": "wasm",
+      "output": "codec.bin",
+      "mode": "app",
+      "present": false,
+      "sha256": "72b6d70c9dec988e319804f9b79f5f976212e2e6a386a76c433264cb4783bf46",
+      "plain": {
+        "state": "UNKNOWN",
+        "closed": false,
+        "issues": [
+          "opaque-output",
+          "open-inventory"
+        ]
+      },
+      "matched": {
+        "state": "UNKNOWN",
+        "closed": false,
+        "issues": [
+          "opaque-output",
+          "open-inventory"
+        ]
+      }
+    },
+    {
+      "bundler": "rollup",
+      "type": "wasm",
+      "output": "codec.bin",
+      "mode": "wrong",
+      "present": false,
+      "sha256": "72b6d70c9dec988e319804f9b79f5f976212e2e6a386a76c433264cb4783bf46",
+      "plain": {
+        "state": "UNKNOWN",
+        "closed": false,
+        "issues": [
+          "opaque-output",
+          "open-inventory"
+        ]
+      },
+      "matched": {
+        "state": "UNKNOWN",
+        "closed": false,
+        "issues": [
+          "opaque-output",
+          "asset-source-mismatch",
+          "open-inventory"
+        ]
+      }
+    },
+    {
+      "bundler": "rollup",
+      "type": "wasm",
+      "output": "codec.bin",
+      "mode": "stale",
+      "present": true,
+      "sha256": "414920d2200df5498c5c6a237d04b82346cbb5ce83de8dbd3ad4520d73bc1f9c",
+      "plain": {
+        "state": "UNKNOWN",
+        "closed": false,
+        "issues": [
+          "opaque-output",
+          "open-inventory"
+        ]
+      },
+      "matched": {
+        "state": "UNKNOWN",
+        "closed": false,
+        "issues": [
+          "opaque-output",
+          "asset-source-mismatch",
+          "open-inventory"
+        ]
+      }
+    },
+    {
+      "bundler": "rollup",
+      "type": "wasm",
+      "output": "codec.bin",
+      "mode": "placeholder",
+      "present": false,
+      "sha256": "93a44bbb96c751218e4c00d479e4c14358122a389acca16205b1e4d0dc5f9476",
+      "plain": {
+        "state": "UNKNOWN",
+        "closed": false,
+        "issues": [
+          "opaque-output",
+          "open-inventory"
+        ]
+      },
+      "matched": {
+        "state": "UNKNOWN",
+        "closed": false,
+        "issues": [
+          "opaque-output",
+          "asset-source-no-code",
+          "open-inventory"
+        ]
+      }
+    },
+    {
+      "bundler": "rollup",
+      "type": "wasm",
+      "output": "codec",
+      "mode": "package",
+      "present": true,
+      "sha256": "414920d2200df5498c5c6a237d04b82346cbb5ce83de8dbd3ad4520d73bc1f9c",
+      "plain": {
+        "state": "UNKNOWN",
+        "closed": false,
+        "issues": [
+          "opaque-output",
+          "open-inventory"
+        ]
+      },
+      "matched": {
+        "state": "ARTIFACT_CONFIRMED",
+        "closed": false,
+        "issues": [
+          "opaque-output",
+          "open-inventory"
+        ]
+      }
+    },
+    {
+      "bundler": "rollup",
+      "type": "wasm",
+      "output": "codec",
+      "mode": "anonymous",
+      "present": true,
+      "sha256": "414920d2200df5498c5c6a237d04b82346cbb5ce83de8dbd3ad4520d73bc1f9c",
+      "plain": {
+        "state": "UNKNOWN",
+        "closed": false,
+        "issues": [
+          "opaque-output",
+          "open-inventory"
+        ]
+      },
+      "matched": {
+        "state": "UNKNOWN",
+        "closed": false,
+        "issues": [
+          "opaque-output",
+          "open-inventory"
+        ]
+      }
+    },
+    {
+      "bundler": "rollup",
+      "type": "wasm",
+      "output": "codec",
+      "mode": "app",
+      "present": false,
+      "sha256": "72b6d70c9dec988e319804f9b79f5f976212e2e6a386a76c433264cb4783bf46",
+      "plain": {
+        "state": "UNKNOWN",
+        "closed": false,
+        "issues": [
+          "opaque-output",
+          "open-inventory"
+        ]
+      },
+      "matched": {
+        "state": "UNKNOWN",
+        "closed": false,
+        "issues": [
+          "opaque-output",
+          "open-inventory"
+        ]
+      }
+    },
+    {
+      "bundler": "rollup",
+      "type": "wasm",
+      "output": "codec",
+      "mode": "wrong",
+      "present": false,
+      "sha256": "72b6d70c9dec988e319804f9b79f5f976212e2e6a386a76c433264cb4783bf46",
+      "plain": {
+        "state": "UNKNOWN",
+        "closed": false,
+        "issues": [
+          "opaque-output",
+          "open-inventory"
+        ]
+      },
+      "matched": {
+        "state": "UNKNOWN",
+        "closed": false,
+        "issues": [
+          "opaque-output",
+          "asset-source-mismatch",
+          "open-inventory"
+        ]
+      }
+    },
+    {
+      "bundler": "rollup",
+      "type": "wasm",
+      "output": "codec",
+      "mode": "stale",
+      "present": true,
+      "sha256": "414920d2200df5498c5c6a237d04b82346cbb5ce83de8dbd3ad4520d73bc1f9c",
+      "plain": {
+        "state": "UNKNOWN",
+        "closed": false,
+        "issues": [
+          "opaque-output",
+          "open-inventory"
+        ]
+      },
+      "matched": {
+        "state": "UNKNOWN",
+        "closed": false,
+        "issues": [
+          "opaque-output",
+          "asset-source-mismatch",
+          "open-inventory"
+        ]
+      }
+    },
+    {
+      "bundler": "rollup",
+      "type": "wasm",
+      "output": "codec",
+      "mode": "placeholder",
+      "present": false,
+      "sha256": "93a44bbb96c751218e4c00d479e4c14358122a389acca16205b1e4d0dc5f9476",
+      "plain": {
+        "state": "UNKNOWN",
+        "closed": false,
+        "issues": [
+          "opaque-output",
+          "open-inventory"
+        ]
+      },
+      "matched": {
+        "state": "UNKNOWN",
+        "closed": false,
+        "issues": [
+          "opaque-output",
+          "asset-source-no-code",
+          "open-inventory"
+        ]
+      }
+    },
+    {
+      "bundler": "webpack",
+      "type": "js",
+      "output": "worker",
+      "mode": "package",
+      "present": true,
+      "sha256": "3a97c2d946bc3cc507bad2cfdfe034943c74a8dba1683e58273ca5918dd9f956",
+      "plain": {
+        "state": "UNKNOWN",
+        "closed": false,
+        "issues": [
+          "opaque-output",
+          "open-inventory"
+        ]
+      },
+      "matched": {
+        "state": "ARTIFACT_CONFIRMED",
+        "closed": false,
+        "issues": [
+          "opaque-output",
+          "open-inventory"
+        ]
+      }
+    },
+    {
+      "bundler": "webpack",
+      "type": "js",
+      "output": "worker",
+      "mode": "anonymous",
+      "present": true,
+      "sha256": "3a97c2d946bc3cc507bad2cfdfe034943c74a8dba1683e58273ca5918dd9f956",
+      "plain": {
+        "state": "UNKNOWN",
+        "closed": false,
+        "issues": [
+          "opaque-output",
+          "open-inventory"
+        ]
+      },
+      "matched": {
+        "state": "UNKNOWN",
+        "closed": false,
+        "issues": [
+          "opaque-output",
+          "open-inventory"
+        ]
+      }
+    },
+    {
+      "bundler": "webpack",
+      "type": "js",
+      "output": "worker",
+      "mode": "app",
+      "present": false,
+      "sha256": "41df5efd7f9203d985e46a0600da366b797775a9466638d7537d3ffc945584ac",
+      "plain": {
+        "state": "UNKNOWN",
+        "closed": false,
+        "issues": [
+          "opaque-output",
+          "open-inventory"
+        ]
+      },
+      "matched": {
+        "state": "UNKNOWN",
+        "closed": false,
+        "issues": [
+          "opaque-output",
+          "open-inventory"
+        ]
+      }
+    },
+    {
+      "bundler": "webpack",
+      "type": "js",
+      "output": "worker",
+      "mode": "wrong",
+      "present": false,
+      "sha256": "41df5efd7f9203d985e46a0600da366b797775a9466638d7537d3ffc945584ac",
+      "plain": {
+        "state": "UNKNOWN",
+        "closed": false,
+        "issues": [
+          "opaque-output",
+          "open-inventory"
+        ]
+      },
+      "matched": {
+        "state": "UNKNOWN",
+        "closed": false,
+        "issues": [
+          "opaque-output",
+          "asset-source-mismatch",
+          "open-inventory"
+        ]
+      }
+    },
+    {
+      "bundler": "webpack",
+      "type": "js",
+      "output": "worker",
+      "mode": "stale",
+      "present": true,
+      "sha256": "3a97c2d946bc3cc507bad2cfdfe034943c74a8dba1683e58273ca5918dd9f956",
+      "plain": {
+        "state": "UNKNOWN",
+        "closed": false,
+        "issues": [
+          "opaque-output",
+          "open-inventory"
+        ]
+      },
+      "matched": {
+        "state": "UNKNOWN",
+        "closed": false,
+        "issues": [
+          "opaque-output",
+          "asset-source-mismatch",
+          "open-inventory"
+        ]
+      }
+    },
+    {
+      "bundler": "webpack",
+      "type": "js",
+      "output": "worker",
+      "mode": "placeholder",
+      "present": false,
+      "sha256": "b0662aeff4cca7e5bbfcdebb9aa127149431d2c1b4f7c9776fe0f37fd615da3d",
+      "plain": {
+        "state": "UNKNOWN",
+        "closed": false,
+        "issues": [
+          "opaque-output",
+          "open-inventory"
+        ]
+      },
+      "matched": {
+        "state": "UNKNOWN",
+        "closed": false,
+        "issues": [
+          "opaque-output",
+          "asset-source-no-code",
+          "open-inventory"
+        ]
+      }
+    },
+    {
+      "bundler": "webpack",
+      "type": "js",
+      "output": "worker.bin",
+      "mode": "package",
+      "present": true,
+      "sha256": "3a97c2d946bc3cc507bad2cfdfe034943c74a8dba1683e58273ca5918dd9f956",
+      "plain": {
+        "state": "UNKNOWN",
+        "closed": false,
+        "issues": [
+          "opaque-output",
+          "open-inventory"
+        ]
+      },
+      "matched": {
+        "state": "ARTIFACT_CONFIRMED",
+        "closed": false,
+        "issues": [
+          "opaque-output",
+          "open-inventory"
+        ]
+      }
+    },
+    {
+      "bundler": "webpack",
+      "type": "js",
+      "output": "worker.bin",
+      "mode": "anonymous",
+      "present": true,
+      "sha256": "3a97c2d946bc3cc507bad2cfdfe034943c74a8dba1683e58273ca5918dd9f956",
+      "plain": {
+        "state": "UNKNOWN",
+        "closed": false,
+        "issues": [
+          "opaque-output",
+          "open-inventory"
+        ]
+      },
+      "matched": {
+        "state": "UNKNOWN",
+        "closed": false,
+        "issues": [
+          "opaque-output",
+          "open-inventory"
+        ]
+      }
+    },
+    {
+      "bundler": "webpack",
+      "type": "js",
+      "output": "worker.bin",
+      "mode": "app",
+      "present": false,
+      "sha256": "41df5efd7f9203d985e46a0600da366b797775a9466638d7537d3ffc945584ac",
+      "plain": {
+        "state": "UNKNOWN",
+        "closed": false,
+        "issues": [
+          "opaque-output",
+          "open-inventory"
+        ]
+      },
+      "matched": {
+        "state": "UNKNOWN",
+        "closed": false,
+        "issues": [
+          "opaque-output",
+          "open-inventory"
+        ]
+      }
+    },
+    {
+      "bundler": "webpack",
+      "type": "js",
+      "output": "worker.bin",
+      "mode": "wrong",
+      "present": false,
+      "sha256": "41df5efd7f9203d985e46a0600da366b797775a9466638d7537d3ffc945584ac",
+      "plain": {
+        "state": "UNKNOWN",
+        "closed": false,
+        "issues": [
+          "opaque-output",
+          "open-inventory"
+        ]
+      },
+      "matched": {
+        "state": "UNKNOWN",
+        "closed": false,
+        "issues": [
+          "opaque-output",
+          "asset-source-mismatch",
+          "open-inventory"
+        ]
+      }
+    },
+    {
+      "bundler": "webpack",
+      "type": "js",
+      "output": "worker.bin",
+      "mode": "stale",
+      "present": true,
+      "sha256": "3a97c2d946bc3cc507bad2cfdfe034943c74a8dba1683e58273ca5918dd9f956",
+      "plain": {
+        "state": "UNKNOWN",
+        "closed": false,
+        "issues": [
+          "opaque-output",
+          "open-inventory"
+        ]
+      },
+      "matched": {
+        "state": "UNKNOWN",
+        "closed": false,
+        "issues": [
+          "opaque-output",
+          "asset-source-mismatch",
+          "open-inventory"
+        ]
+      }
+    },
+    {
+      "bundler": "webpack",
+      "type": "js",
+      "output": "worker.bin",
+      "mode": "placeholder",
+      "present": false,
+      "sha256": "b0662aeff4cca7e5bbfcdebb9aa127149431d2c1b4f7c9776fe0f37fd615da3d",
+      "plain": {
+        "state": "UNKNOWN",
+        "closed": false,
+        "issues": [
+          "opaque-output",
+          "open-inventory"
+        ]
+      },
+      "matched": {
+        "state": "UNKNOWN",
+        "closed": false,
+        "issues": [
+          "opaque-output",
+          "asset-source-no-code",
+          "open-inventory"
+        ]
+      }
+    },
+    {
+      "bundler": "webpack",
+      "type": "css",
+      "output": "theme",
+      "mode": "package",
+      "present": true,
+      "sha256": "469d4899684b0f16296da268e7f97f9f35225a650ea7f35eb4b650b9bda584a6",
+      "plain": {
+        "state": "UNKNOWN",
+        "closed": false,
+        "issues": [
+          "opaque-output",
+          "open-inventory"
+        ]
+      },
+      "matched": {
+        "state": "ARTIFACT_CONFIRMED",
+        "closed": false,
+        "issues": [
+          "opaque-output",
+          "open-inventory"
+        ]
+      }
+    },
+    {
+      "bundler": "webpack",
+      "type": "css",
+      "output": "theme",
+      "mode": "anonymous",
+      "present": true,
+      "sha256": "469d4899684b0f16296da268e7f97f9f35225a650ea7f35eb4b650b9bda584a6",
+      "plain": {
+        "state": "UNKNOWN",
+        "closed": false,
+        "issues": [
+          "opaque-output",
+          "open-inventory"
+        ]
+      },
+      "matched": {
+        "state": "UNKNOWN",
+        "closed": false,
+        "issues": [
+          "opaque-output",
+          "open-inventory"
+        ]
+      }
+    },
+    {
+      "bundler": "webpack",
+      "type": "css",
+      "output": "theme",
+      "mode": "app",
+      "present": false,
+      "sha256": "19e8757a9dc3514771b9cef456301985868b85511ecb977f008e9c8486f866e4",
+      "plain": {
+        "state": "UNKNOWN",
+        "closed": false,
+        "issues": [
+          "opaque-output",
+          "open-inventory"
+        ]
+      },
+      "matched": {
+        "state": "UNKNOWN",
+        "closed": false,
+        "issues": [
+          "opaque-output",
+          "open-inventory"
+        ]
+      }
+    },
+    {
+      "bundler": "webpack",
+      "type": "css",
+      "output": "theme",
+      "mode": "wrong",
+      "present": false,
+      "sha256": "19e8757a9dc3514771b9cef456301985868b85511ecb977f008e9c8486f866e4",
+      "plain": {
+        "state": "UNKNOWN",
+        "closed": false,
+        "issues": [
+          "opaque-output",
+          "open-inventory"
+        ]
+      },
+      "matched": {
+        "state": "UNKNOWN",
+        "closed": false,
+        "issues": [
+          "opaque-output",
+          "asset-source-mismatch",
+          "open-inventory"
+        ]
+      }
+    },
+    {
+      "bundler": "webpack",
+      "type": "css",
+      "output": "theme",
+      "mode": "stale",
+      "present": true,
+      "sha256": "469d4899684b0f16296da268e7f97f9f35225a650ea7f35eb4b650b9bda584a6",
+      "plain": {
+        "state": "UNKNOWN",
+        "closed": false,
+        "issues": [
+          "opaque-output",
+          "open-inventory"
+        ]
+      },
+      "matched": {
+        "state": "UNKNOWN",
+        "closed": false,
+        "issues": [
+          "opaque-output",
+          "asset-source-mismatch",
+          "open-inventory"
+        ]
+      }
+    },
+    {
+      "bundler": "webpack",
+      "type": "css",
+      "output": "theme",
+      "mode": "placeholder",
+      "present": false,
+      "sha256": "b0662aeff4cca7e5bbfcdebb9aa127149431d2c1b4f7c9776fe0f37fd615da3d",
+      "plain": {
+        "state": "UNKNOWN",
+        "closed": false,
+        "issues": [
+          "opaque-output",
+          "open-inventory"
+        ]
+      },
+      "matched": {
+        "state": "UNKNOWN",
+        "closed": false,
+        "issues": [
+          "opaque-output",
+          "asset-source-no-code",
+          "open-inventory"
+        ]
+      }
+    },
+    {
+      "bundler": "webpack",
+      "type": "wasm",
+      "output": "codec.wasm",
+      "mode": "package",
+      "present": true,
+      "sha256": "414920d2200df5498c5c6a237d04b82346cbb5ce83de8dbd3ad4520d73bc1f9c",
+      "plain": {
+        "state": "UNKNOWN",
+        "closed": false,
+        "issues": [
+          "opaque-output",
+          "open-inventory"
+        ]
+      },
+      "matched": {
+        "state": "ARTIFACT_CONFIRMED",
+        "closed": false,
+        "issues": [
+          "opaque-output",
+          "open-inventory"
+        ]
+      }
+    },
+    {
+      "bundler": "webpack",
+      "type": "wasm",
+      "output": "codec.wasm",
+      "mode": "anonymous",
+      "present": true,
+      "sha256": "414920d2200df5498c5c6a237d04b82346cbb5ce83de8dbd3ad4520d73bc1f9c",
+      "plain": {
+        "state": "UNKNOWN",
+        "closed": false,
+        "issues": [
+          "opaque-output",
+          "open-inventory"
+        ]
+      },
+      "matched": {
+        "state": "UNKNOWN",
+        "closed": false,
+        "issues": [
+          "opaque-output",
+          "open-inventory"
+        ]
+      }
+    },
+    {
+      "bundler": "webpack",
+      "type": "wasm",
+      "output": "codec.wasm",
+      "mode": "app",
+      "present": false,
+      "sha256": "72b6d70c9dec988e319804f9b79f5f976212e2e6a386a76c433264cb4783bf46",
+      "plain": {
+        "state": "UNKNOWN",
+        "closed": false,
+        "issues": [
+          "opaque-output",
+          "open-inventory"
+        ]
+      },
+      "matched": {
+        "state": "UNKNOWN",
+        "closed": false,
+        "issues": [
+          "opaque-output",
+          "open-inventory"
+        ]
+      }
+    },
+    {
+      "bundler": "webpack",
+      "type": "wasm",
+      "output": "codec.wasm",
+      "mode": "wrong",
+      "present": false,
+      "sha256": "72b6d70c9dec988e319804f9b79f5f976212e2e6a386a76c433264cb4783bf46",
+      "plain": {
+        "state": "UNKNOWN",
+        "closed": false,
+        "issues": [
+          "opaque-output",
+          "open-inventory"
+        ]
+      },
+      "matched": {
+        "state": "UNKNOWN",
+        "closed": false,
+        "issues": [
+          "opaque-output",
+          "asset-source-mismatch",
+          "open-inventory"
+        ]
+      }
+    },
+    {
+      "bundler": "webpack",
+      "type": "wasm",
+      "output": "codec.wasm",
+      "mode": "stale",
+      "present": true,
+      "sha256": "414920d2200df5498c5c6a237d04b82346cbb5ce83de8dbd3ad4520d73bc1f9c",
+      "plain": {
+        "state": "UNKNOWN",
+        "closed": false,
+        "issues": [
+          "opaque-output",
+          "open-inventory"
+        ]
+      },
+      "matched": {
+        "state": "UNKNOWN",
+        "closed": false,
+        "issues": [
+          "opaque-output",
+          "asset-source-mismatch",
+          "open-inventory"
+        ]
+      }
+    },
+    {
+      "bundler": "webpack",
+      "type": "wasm",
+      "output": "codec.wasm",
+      "mode": "placeholder",
+      "present": false,
+      "sha256": "93a44bbb96c751218e4c00d479e4c14358122a389acca16205b1e4d0dc5f9476",
+      "plain": {
+        "state": "UNKNOWN",
+        "closed": false,
+        "issues": [
+          "opaque-output",
+          "open-inventory"
+        ]
+      },
+      "matched": {
+        "state": "UNKNOWN",
+        "closed": false,
+        "issues": [
+          "opaque-output",
+          "asset-source-no-code",
+          "open-inventory"
+        ]
+      }
+    },
+    {
+      "bundler": "webpack",
+      "type": "wasm",
+      "output": "codec.bin",
+      "mode": "package",
+      "present": true,
+      "sha256": "414920d2200df5498c5c6a237d04b82346cbb5ce83de8dbd3ad4520d73bc1f9c",
+      "plain": {
+        "state": "UNKNOWN",
+        "closed": false,
+        "issues": [
+          "opaque-output",
+          "open-inventory"
+        ]
+      },
+      "matched": {
+        "state": "ARTIFACT_CONFIRMED",
+        "closed": false,
+        "issues": [
+          "opaque-output",
+          "open-inventory"
+        ]
+      }
+    },
+    {
+      "bundler": "webpack",
+      "type": "wasm",
+      "output": "codec.bin",
+      "mode": "anonymous",
+      "present": true,
+      "sha256": "414920d2200df5498c5c6a237d04b82346cbb5ce83de8dbd3ad4520d73bc1f9c",
+      "plain": {
+        "state": "UNKNOWN",
+        "closed": false,
+        "issues": [
+          "opaque-output",
+          "open-inventory"
+        ]
+      },
+      "matched": {
+        "state": "UNKNOWN",
+        "closed": false,
+        "issues": [
+          "opaque-output",
+          "open-inventory"
+        ]
+      }
+    },
+    {
+      "bundler": "webpack",
+      "type": "wasm",
+      "output": "codec.bin",
+      "mode": "app",
+      "present": false,
+      "sha256": "72b6d70c9dec988e319804f9b79f5f976212e2e6a386a76c433264cb4783bf46",
+      "plain": {
+        "state": "UNKNOWN",
+        "closed": false,
+        "issues": [
+          "opaque-output",
+          "open-inventory"
+        ]
+      },
+      "matched": {
+        "state": "UNKNOWN",
+        "closed": false,
+        "issues": [
+          "opaque-output",
+          "open-inventory"
+        ]
+      }
+    },
+    {
+      "bundler": "webpack",
+      "type": "wasm",
+      "output": "codec.bin",
+      "mode": "wrong",
+      "present": false,
+      "sha256": "72b6d70c9dec988e319804f9b79f5f976212e2e6a386a76c433264cb4783bf46",
+      "plain": {
+        "state": "UNKNOWN",
+        "closed": false,
+        "issues": [
+          "opaque-output",
+          "open-inventory"
+        ]
+      },
+      "matched": {
+        "state": "UNKNOWN",
+        "closed": false,
+        "issues": [
+          "opaque-output",
+          "asset-source-mismatch",
+          "open-inventory"
+        ]
+      }
+    },
+    {
+      "bundler": "webpack",
+      "type": "wasm",
+      "output": "codec.bin",
+      "mode": "stale",
+      "present": true,
+      "sha256": "414920d2200df5498c5c6a237d04b82346cbb5ce83de8dbd3ad4520d73bc1f9c",
+      "plain": {
+        "state": "UNKNOWN",
+        "closed": false,
+        "issues": [
+          "opaque-output",
+          "open-inventory"
+        ]
+      },
+      "matched": {
+        "state": "UNKNOWN",
+        "closed": false,
+        "issues": [
+          "opaque-output",
+          "asset-source-mismatch",
+          "open-inventory"
+        ]
+      }
+    },
+    {
+      "bundler": "webpack",
+      "type": "wasm",
+      "output": "codec.bin",
+      "mode": "placeholder",
+      "present": false,
+      "sha256": "93a44bbb96c751218e4c00d479e4c14358122a389acca16205b1e4d0dc5f9476",
+      "plain": {
+        "state": "UNKNOWN",
+        "closed": false,
+        "issues": [
+          "opaque-output",
+          "open-inventory"
+        ]
+      },
+      "matched": {
+        "state": "UNKNOWN",
+        "closed": false,
+        "issues": [
+          "opaque-output",
+          "asset-source-no-code",
+          "open-inventory"
+        ]
+      }
+    },
+    {
+      "bundler": "webpack",
+      "type": "wasm",
+      "output": "codec",
+      "mode": "package",
+      "present": true,
+      "sha256": "414920d2200df5498c5c6a237d04b82346cbb5ce83de8dbd3ad4520d73bc1f9c",
+      "plain": {
+        "state": "UNKNOWN",
+        "closed": false,
+        "issues": [
+          "opaque-output",
+          "open-inventory"
+        ]
+      },
+      "matched": {
+        "state": "ARTIFACT_CONFIRMED",
+        "closed": false,
+        "issues": [
+          "opaque-output",
+          "open-inventory"
+        ]
+      }
+    },
+    {
+      "bundler": "webpack",
+      "type": "wasm",
+      "output": "codec",
+      "mode": "anonymous",
+      "present": true,
+      "sha256": "414920d2200df5498c5c6a237d04b82346cbb5ce83de8dbd3ad4520d73bc1f9c",
+      "plain": {
+        "state": "UNKNOWN",
+        "closed": false,
+        "issues": [
+          "opaque-output",
+          "open-inventory"
+        ]
+      },
+      "matched": {
+        "state": "UNKNOWN",
+        "closed": false,
+        "issues": [
+          "opaque-output",
+          "open-inventory"
+        ]
+      }
+    },
+    {
+      "bundler": "webpack",
+      "type": "wasm",
+      "output": "codec",
+      "mode": "app",
+      "present": false,
+      "sha256": "72b6d70c9dec988e319804f9b79f5f976212e2e6a386a76c433264cb4783bf46",
+      "plain": {
+        "state": "UNKNOWN",
+        "closed": false,
+        "issues": [
+          "opaque-output",
+          "open-inventory"
+        ]
+      },
+      "matched": {
+        "state": "UNKNOWN",
+        "closed": false,
+        "issues": [
+          "opaque-output",
+          "open-inventory"
+        ]
+      }
+    },
+    {
+      "bundler": "webpack",
+      "type": "wasm",
+      "output": "codec",
+      "mode": "wrong",
+      "present": false,
+      "sha256": "72b6d70c9dec988e319804f9b79f5f976212e2e6a386a76c433264cb4783bf46",
+      "plain": {
+        "state": "UNKNOWN",
+        "closed": false,
+        "issues": [
+          "opaque-output",
+          "open-inventory"
+        ]
+      },
+      "matched": {
+        "state": "UNKNOWN",
+        "closed": false,
+        "issues": [
+          "opaque-output",
+          "asset-source-mismatch",
+          "open-inventory"
+        ]
+      }
+    },
+    {
+      "bundler": "webpack",
+      "type": "wasm",
+      "output": "codec",
+      "mode": "stale",
+      "present": true,
+      "sha256": "414920d2200df5498c5c6a237d04b82346cbb5ce83de8dbd3ad4520d73bc1f9c",
+      "plain": {
+        "state": "UNKNOWN",
+        "closed": false,
+        "issues": [
+          "opaque-output",
+          "open-inventory"
+        ]
+      },
+      "matched": {
+        "state": "UNKNOWN",
+        "closed": false,
+        "issues": [
+          "opaque-output",
+          "asset-source-mismatch",
+          "open-inventory"
+        ]
+      }
+    },
+    {
+      "bundler": "webpack",
+      "type": "wasm",
+      "output": "codec",
+      "mode": "placeholder",
+      "present": false,
+      "sha256": "93a44bbb96c751218e4c00d479e4c14358122a389acca16205b1e4d0dc5f9476",
+      "plain": {
+        "state": "UNKNOWN",
+        "closed": false,
+        "issues": [
+          "opaque-output",
+          "open-inventory"
+        ]
+      },
+      "matched": {
+        "state": "UNKNOWN",
+        "closed": false,
+        "issues": [
+          "opaque-output",
+          "asset-source-no-code",
+          "open-inventory"
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,51 @@
+{
+  "started": "2026-12-28T07:04:05.860Z",
+  "node": "v26.15.1",
+  "platform": "darwin",
+  "arch": "arm64",
+  "script": "9a9639b57456ceedb532060c596ebd6004537ca6115f87a267873d15bd36e1a4",
+  "before": {
+    "bundle": {
+      "index.js": "8d5f67f28ab5e15ede700e91f3ea34d0a2647741267c6411723134a08b586960",
+      "sarif-ZqmRVAD4.js": "d4d45a10887d9e21c7c373b2460b0b9fc7700ca626d449562041a210489c784b"
+    },
+    "exit": 1,
+    "summary": {
+      "seed": 3737844653,
+      "pairs": 10000,
+      "reordered": 2000,
+      "components": 189508,
+      "changes": 12862,
+      "optional": {
+        "documents": 256,
+        "pairs": 8192,
+        "different": 8016,
+        "changed": 17984,
+        "errors": 8016
+      }
+    }
+  },
+  "after": {
+    "source": "393016f44ad42306be85d79d53abecc71d484a6c533c6e33052dbe98e795e15c",
+    "bundle": {
+      "index.js": "55e3a3ea8e74ff1f8fd304725aaef23637cf4602de9fe4657bec6793f191f74c",
+      "sarif-DcyhlvTn.js": "9c1234d9ec5815a5a28a2dbd7f037495815adbb33fdcbf5d6f6123f187006010"
+    },
+    "exit": 0,
+    "summary": {
+      "seed": 3737844653,
+      "pairs": 10000,
+      "reordered": 2000,
+      "components": 189508,
+      "changes": 12862,
+      "optional": {
+        "documents": 256,
+        "pairs": 8192,
+        "different": 8016,
+        "changed": 17984,
+        "errors": 0
+      }
+    }
+  },
+  "finished": "2026-12-28T07:04:06.935Z"
+}

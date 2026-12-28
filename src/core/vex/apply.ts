@@ -5,6 +5,8 @@ import type {
   VexStatement,
   VexStatus,
 } from '../../types/index.js'
+import { isoTimestamp } from '../validation.js'
+import { canonicalProductId, productId } from './scope.js'
 
 /** Statuses that take a finding out of the active count. */
 const SUPPRESSING: readonly VexStatus[] = ['not_affected', 'fixed']
@@ -41,12 +43,15 @@ export function applyVex(
     return { active: [...findings], suppressed: [], unmatched: [] }
   }
 
+  if (!findings.length) return { active: [], suppressed: [], unmatched: [...document.statements] }
+
+  const index = indexStatements(document.statements)
   const used = new Set<VexStatement>()
   const active: Finding[] = []
   const suppressed: Finding[] = []
 
   for (const finding of findings) {
-    const statement = document.statements.find((candidate) => matches(candidate, finding))
+    const statement = firstMatch(index, finding, document.statements)
     if (statement === undefined) {
       active.push(finding)
       continue
@@ -80,8 +85,12 @@ function toSuppression(statement: VexStatement, now: Date): Suppression {
 
   const expires = statement['cradle:expires']
   if (expires !== undefined) {
-    const at = Date.parse(expires)
-    if (!Number.isNaN(at)) {
+    const at = isoTimestamp(expires)
+    if (Number.isNaN(at)) {
+      // Direct API callers can bypass parseDocument. An invalid date must
+      // never turn a temporary suppression into a permanent one.
+      suppression.expired = true
+    } else {
       suppression.expires = expires
       // Whole days, rounded up, so "expires today" reads as 0 rather than -1.
       suppression.expiresInDays = Math.ceil((at - now.getTime()) / DAY)
@@ -92,41 +101,51 @@ function toSuppression(statement: VexStatement, now: Date): Suppression {
   return suppression
 }
 
-/**
- * Does this statement speak about this finding?
- *
- * The vulnerability may be named by any of its identifiers: people write down
- * the CVE they read about, while OSV keys npm advisories by GHSA.
- */
-function matches(statement: VexStatement, finding: Finding): boolean {
-  const names = new Set([finding.id, ...finding.aliases].map((name) => name.toUpperCase()))
-  if (!names.has(statement.vulnerability.name.toUpperCase())) return false
+type StatementIndex = Map<string, Map<string | null, number>>
 
-  // No products at all means the statement speaks about everything it names.
-  // OpenVEX allows products to cascade from the document; we have none there, so
-  // the sensible reading is "every occurrence of this vulnerability".
-  const products = statement.products ?? []
-  if (products.length === 0) return true
-
-  for (const product of products) {
-    if (purlMatches(product['@id'], finding.component.purl)) return true
-    for (const subcomponent of product.subcomponents ?? []) {
-      if (purlMatches(subcomponent['@id'], finding.component.purl)) return true
+/** Store the first statement for each identifier and product. Null represents
+ * an explicit empty product list or an omitted list, applying to all products. */
+function indexStatements(statements: readonly VexStatement[]): StatementIndex {
+  const index: StatementIndex = new Map()
+  for (const [position, statement] of statements.entries()) {
+    const name = statement.vulnerability.name.toUpperCase()
+    let scopes = index.get(name)
+    if (!scopes) {
+      scopes = new Map()
+      index.set(name, scopes)
+    }
+    const products = statement.products ?? []
+    if (!products.length && !scopes.has(null)) scopes.set(null, position)
+    for (const product of products) {
+      const id = productId(product)
+      if (!scopes.has(id)) scopes.set(id, position)
+      for (const child of product.subcomponents ?? []) {
+        const childId = productId(child)
+        if (!scopes.has(childId)) scopes.set(childId, position)
+      }
     }
   }
-  return false
+  return index
 }
 
-/**
- * Compare a purl from the VEX file against a component's purl.
- *
- * An exact match is the normal case. A versionless purl (`pkg:npm/lodash`) also
- * matches, because that is how people write these by hand and refusing it would
- * be pedantry rather than safety.
- */
-function purlMatches(candidate: string, componentPurl: string): boolean {
-  if (candidate === componentPurl) return true
-  return !candidate.includes('@') && componentPurl.startsWith(`${candidate}@`)
+/** Preserve document order across aliases, literal purls and versionless purls.
+ * A later, more specific entry must not silently overrule the first decision. */
+function firstMatch(index: StatementIndex, finding: Finding, statements: readonly VexStatement[]) {
+  const purl = canonicalProductId(finding.component.purl)
+  const version = purl.indexOf('@')
+  const unversioned = version < 0 ? purl : purl.slice(0, version)
+  let first = statements.length
+  for (const name of [finding.id, ...finding.aliases]) {
+    const scopes = index.get(name.toUpperCase())
+    if (!scopes) continue
+    first = Math.min(
+      first,
+      scopes.get(purl) ?? first,
+      scopes.get(unversioned) ?? first,
+      scopes.get(null) ?? first,
+    )
+  }
+  return statements[first]
 }
 
 /** Statements whose expiry is within `days`, so the report can warn ahead of time. */
@@ -141,11 +160,11 @@ export function expiringSoon(
   for (const statement of document.statements) {
     const expires = statement['cradle:expires']
     if (expires === undefined) continue
-    const at = Date.parse(expires)
-    if (Number.isNaN(at)) continue
+    const at = isoTimestamp(expires)
+    if (!Number.isFinite(at) || at <= now.getTime()) continue
 
     const inDays = Math.ceil((at - now.getTime()) / DAY)
-    if (inDays >= 0 && inDays <= days) soon.push({ statement, inDays })
+    if (inDays <= days) soon.push({ statement, inDays })
   }
   return soon.sort((a, b) => a.inDays - b.inDays)
 }

@@ -1,0 +1,104 @@
+{
+  "started": "2026-12-28T05:32:03.446Z",
+  "finished": "2026-12-28T05:32:15.277Z",
+  "node": "v26.15.1",
+  "arch": "arm64",
+  "platform": "darwin",
+  "source": {
+    "engine": "6e44650660df982d476ea4f17ea5595279a290dbb698b1df937cf1ce35ed80f2",
+    "implementation": "ba50a9d8b604d27e0e845360f88bb4f65965369d75661b439e84f0bbf38ede7a",
+    "procedure": "283f397caac85edfccfd974d5266d1cb468a45cf138bdef9ceae30e0ec8523c1",
+    "design": "487e47eac53dbd4881edcfec5778ca3dbd5ca95d1d790e04d5a204fea1c2ccc2"
+  },
+  "inputs": {
+    "recheck.mjs": "dd2d3f50b958d11302e74e925e8bd50835e3af0d25e845fbfb07f9dd16d4612c",
+    "qa.mjs": "236324fe8bcadd71240de822999571643a8824d6fdd7ef465495dbcc54601967",
+    "package-lock.json": "71b838410c2fa8feabbf1f9c93a37f846fac7861f4d9c79fc28ffd952407dd30"
+  },
+  "runs": [
+    {
+      "name": "webpack-multifile",
+      "size": 8,
+      "reference": "ade7a0076f6ab2bd45d3fef08d77229feebf5b7f872624289a0727bc352e910a",
+      "observed": "ade7a0076f6ab2bd45d3fef08d77229feebf5b7f872624289a0727bc352e910a",
+      "changedRows": []
+    },
+    {
+      "name": "output-loss",
+      "size": 16,
+      "reference": "32adf9d60ca1065681ff8cd213e92ba73b558fbdba9999bf8c11d3d5d58bcc2d",
+      "observed": "9d999cde9bf8764a2af6bc1b496e3bf76c947178acfec145ea2dae5bf217f229",
+      "changedRows": [
+        0,
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "name": "esbuild-css",
+      "size": 28,
+      "reference": "4ea370e5fc24c6be1c18c0ec9ea026ae251b395c04a130d6acde12d26717e9e5",
+      "observed": "4ea370e5fc24c6be1c18c0ec9ea026ae251b395c04a130d6acde12d26717e9e5",
+      "changedRows": []
+    },
+    {
+      "name": "notices",
+      "size": 64,
+      "reference": "ef0a99a7fe08ef658c1b1582140474b5967feb1062fd7837473ad81be309000d",
+      "observed": "b7c596498536f379717a56b5a2ac7ade209c0227f1952c77234e1cd446bab31b",
+      "changedRows": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ]
+    },
+    {
+      "name": "inline-notices",
+      "size": 144,
+      "reference": "98d5a67766fbd04d15ef4c05afef2b19d8fb2f123880a435d90f7f0250802585",
+      "observed": "98d5a67766fbd04d15ef4c05afef2b19d8fb2f123880a435d90f7f0250802585",
+      "changedRows": []
+    },
+    {
+      "name": "comment-positions",
+      "size": 2343,
+      "reference": "653109b6ef244e984c809fe08f8ab87bc86dfe3ed74eb7eb35a6f97546c9c2aa",
+      "observed": "653109b6ef244e984c809fe08f8ab87bc86dfe3ed74eb7eb35a6f97546c9c2aa",
+      "changedRows": []
+    },
+    {
+      "name": "map-links",
+      "size": 4216,
+      "reference": "6a2f7b3c3cc569abb7b1ca151748aeef6148f562ef54a04655df925bbfae9f94",
+      "observed": "6a2f7b3c3cc569abb7b1ca151748aeef6148f562ef54a04655df925bbfae9f94",
+      "changedRows": []
+    },
+    {
+      "name": "emitted-assets",
+      "size": 24,
+      "reference": "915cb954febd9686501918ab81620570e5a9f83dc500d5d5cd294a25b279ede8",
+      "observed": "915cb954febd9686501918ab81620570e5a9f83dc500d5d5cd294a25b279ede8",
+      "changedRows": []
+    },
+    {
+      "name": "named-assets",
+      "size": 32,
+      "reference": "e715d96e6aa2004631f4372459e5d1d0df1fb4055e27839b9e48f28417d3987d",
+      "observed": "e715d96e6aa2004631f4372459e5d1d0df1fb4055e27839b9e48f28417d3987d",
+      "changedRows": []
+    },
+    {
+      "name": "output-paths",
+      "size": 72,
+      "reference": "26214f5f20d3ee19e83a8cf951f7e552fe7afb82027a8fc23ae194a32e79299c",
+      "observed": "26214f5f20d3ee19e83a8cf951f7e552fe7afb82027a8fc23ae194a32e79299c",
+      "changedRows": []
+    }
+  ]
+}

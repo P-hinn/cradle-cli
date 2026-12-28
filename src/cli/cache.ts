@@ -1,9 +1,11 @@
 import { createHash } from 'node:crypto'
 import { existsSync } from 'node:fs'
-import { mkdir, readFile, writeFile } from 'node:fs/promises'
+import { lstat, mkdir } from 'node:fs/promises'
 import { homedir, tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
-import type { VulnCache } from '../core/vulns/cache.js'
+import { readTextFile } from '../core/utf8.js'
+import { NULL_CACHE, type VulnCache } from '../core/vulns/cache.js'
+import { checkLocalDirectory, writeText } from './output.js'
 
 /**
  * Where advisory details are cached between runs.
@@ -27,12 +29,31 @@ export function cacheDirFor(projectDir: string): string {
   return home === '' ? join(tmpdir(), 'cradle-cache') : join(home, '.cache', 'cradle')
 }
 
+/** A project-supplied link must not redirect an implicit cache directory.
+ * Explicit cache roots can be mounted separately in CI. */
+export async function projectCache(projectDir: string): Promise<VulnCache> {
+  const root = cacheDirFor(projectDir)
+  if (
+    !process.env.CRADLE_CACHE_DIR &&
+    root === join(projectDir, 'node_modules', '.cache', 'cradle')
+  ) {
+    try {
+      await checkLocalDirectory(projectDir, root)
+    } catch {
+      return NULL_CACHE
+    }
+  }
+  return new FileCache(root)
+}
+
 export class FileCache implements VulnCache {
   constructor(private readonly root: string) {}
 
   async get(key: string): Promise<string | undefined> {
     try {
-      return await readFile(this.pathFor(key), 'utf8')
+      const path = this.pathFor(key)
+      if (!(await lstat(dirname(path))).isDirectory() || !(await lstat(path)).isFile()) return
+      return await readTextFile(path)
     } catch {
       // A missing or unreadable entry is a cache miss, never a failure.
       return undefined
@@ -43,7 +64,8 @@ export class FileCache implements VulnCache {
     const path = this.pathFor(key)
     try {
       await mkdir(dirname(path), { recursive: true })
-      await writeFile(path, value, 'utf8')
+      if (!(await lstat(dirname(path))).isDirectory()) return
+      await writeText(path, value)
     } catch {
       // A cache we cannot write to must not break the scan — a read-only
       // filesystem is a perfectly normal CI setup.

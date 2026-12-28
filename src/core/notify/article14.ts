@@ -1,4 +1,5 @@
 import type { CradleConfig, Finding } from '../../types/index.js'
+import { inlineCode, markdownCell } from '../text.js'
 
 /**
  * Article 14 reporting templates.
@@ -67,6 +68,8 @@ interface StageDefinition {
 
 export interface NotifyInput {
   finding: Finding
+  /** Distinct component versions matching the unqualified request. */
+  matchingProducts?: string[]
   config: CradleConfig
   /** Project name and version, where config does not name the product. */
   project: { name: string; version: string }
@@ -100,8 +103,8 @@ const STAGES: readonly StageDefinition[] = [
         heading: 'Indication of an actively exploited vulnerability',
         note: 'The early warning is deliberately minimal: an indication, not an analysis.',
         fill: (input) =>
-          `The vulnerability tracked as \`${input.finding.id}\`${aliasList(input.finding)} affects ` +
-          `\`${input.finding.component.name}\` ${input.finding.component.version}, a component of ` +
+          `The vulnerability tracked as ${inlineCode(input.finding.id)}${aliasList(input.finding)} affects ` +
+          `${inlineCode(input.finding.component.name)} ${markdownCell(input.finding.component.version)}, a component of ` +
           `this product.\n\n` +
           `${PLACEHOLDER('confirm that this vulnerability is being actively exploited, and on what basis')}`,
       },
@@ -133,10 +136,10 @@ const STAGES: readonly StageDefinition[] = [
         heading: 'Corrective or mitigating measures taken',
         fill: (input) =>
           input.finding.fixedIn === undefined
-            ? `The advisory names no fixed version for \`${input.finding.component.name}\`.\n\n` +
+            ? `The advisory names no fixed version for ${inlineCode(input.finding.component.name)}.\n\n` +
               PLACEHOLDER('describe the corrective or mitigating measures you have taken')
-            : `A fixed version of \`${input.finding.component.name}\` is available: **${input.finding.fixedIn}**. ` +
-              `The affected version in this product is ${input.finding.component.version}.\n\n` +
+            : `A fixed version of ${inlineCode(input.finding.component.name)} is available: **${markdownCell(input.finding.fixedIn)}**. ` +
+              `The affected version in this product is ${markdownCell(input.finding.component.version)}.\n\n` +
               PLACEHOLDER('state whether the update has been applied and released, and when'),
       },
       {
@@ -179,7 +182,7 @@ const STAGES: readonly StageDefinition[] = [
             ? PLACEHOLDER(
                 'describe the security update or corrective measure, its version, and when it was made available',
               )
-            : `The upstream fix is \`${input.finding.component.name}\` **${input.finding.fixedIn}**.\n\n` +
+            : `The upstream fix is ${inlineCode(input.finding.component.name)} **${markdownCell(input.finding.fixedIn)}**.\n\n` +
               PLACEHOLDER(
                 'state the version of **your** product that carries the fix, and the date it was made available to users',
               ),
@@ -205,12 +208,12 @@ function manufacturer(input: NotifyInput): string {
   lines.push(
     input.config.productName === undefined
       ? PLACEHOLDER('name of the manufacturer')
-      : `Manufacturer: ${input.config.productName}`,
+      : `Manufacturer: ${markdownCell(input.config.productName)}`,
   )
   lines.push(
     input.config.contactEmail === undefined
       ? PLACEHOLDER('contact point for this report')
-      : `Contact: ${input.config.contactEmail}`,
+      : `Contact: ${markdownCell(input.config.contactEmail)}`,
   )
   return lines.join('\n\n')
 }
@@ -218,12 +221,12 @@ function manufacturer(input: NotifyInput): string {
 function product(input: NotifyInput): string {
   const name = input.config.productName ?? input.project.name
   return (
-    `Product: **${name}**, version ${input.project.version}.\n\n` +
-    `The affected component is \`${input.finding.component.name}\` ` +
-    `${input.finding.component.version}, reached as \`${input.finding.path.join(' › ')}\` ` +
+    `Product: **${markdownCell(name)}**, version ${markdownCell(input.project.version)}.\n\n` +
+    `The affected component is ${inlineCode(input.finding.component.name)} ` +
+    `${markdownCell(input.finding.component.version)}, reached as ${inlineCode(input.finding.path.join(' › '))} ` +
     `${
       input.source === undefined
-        ? `(resolved from the ${input.packageManager} lockfile).`
+        ? `(resolved from the ${markdownCell(input.packageManager)} lockfile).`
         : '(read from the supplied software bill of materials, not resolved from a lockfile).'
     }`
   )
@@ -232,20 +235,24 @@ function product(input: NotifyInput): string {
 function vulnerabilityDetail(input: NotifyInput): string {
   const { finding } = input
   const lines = [
-    `Advisory: \`${finding.id}\`${aliasList(finding)}`,
+    `Advisory: ${inlineCode(finding.id)}${aliasList(finding)}`,
     '',
-    finding.summary === '' ? PLACEHOLDER('description of the vulnerability') : finding.summary,
+    finding.summary === ''
+      ? PLACEHOLDER('description of the vulnerability')
+      : markdownCell(finding.summary),
     '',
-    `Severity as recorded by cradle: **${finding.severity}**` +
+    `Severity as recorded by cradle: **${markdownCell(finding.severity)}**` +
       (finding.cvss === undefined
-        ? ' (as rated by the advisory database; no scoreable CVSS vector was published).'
-        : `, from CVSS v${finding.cvss.version} base score ${finding.cvss.score} \`${finding.cvss.vector}\`.`),
+        ? finding.severitySource === 'database'
+          ? ' (as rated by the advisory database).'
+          : ' (no rating available).'
+        : `, from CVSS v${markdownCell(finding.cvss.version)} base score ${finding.cvss.score} ${inlineCode(finding.cvss.vector)}.`),
     '',
     // The distinction the whole report rests on.
     'A CVSS base score rates the vulnerability in the abstract. It says nothing about ' +
       'exploitability in this product, which is what Article 14 is about.',
     '',
-    `Source: ${finding.osvUrl}`,
+    `Source: ${markdownCell(finding.osvUrl)}`,
     '',
     PLACEHOLDER('describe the nature of the exploit as it affects this product'),
   ]
@@ -253,5 +260,7 @@ function vulnerabilityDetail(input: NotifyInput): string {
 }
 
 function aliasList(finding: Finding): string {
-  return finding.aliases.length === 0 ? '' : ` (also ${finding.aliases.join(', ')})`
+  return finding.aliases.length === 0
+    ? ''
+    : ` (also ${finding.aliases.map(markdownCell).join(', ')})`
 }

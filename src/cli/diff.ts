@@ -1,8 +1,8 @@
 import { resolve } from 'node:path'
-import { parseArgs } from 'node:util'
 import { CradleError } from '../core/errors.js'
 import { CHANGE_KINDS, diffFailures, diffSboms } from '../core/sbom/diff.js'
 import { diffTable } from '../report/diff.js'
+import { parseCommand } from './arguments.js'
 import { readGraphFromSbom } from './pipeline.js'
 import { reviewOptions, reviewOutput } from './review.js'
 
@@ -23,13 +23,9 @@ change was found. Exit 2 means the comparison could not run.
 `
 
 export async function runDiff(argv: string[], stdout: NodeJS.WritableStream): Promise<number> {
-  const { positionals, values } = parseArgs({
-    args: argv,
-    allowPositionals: true,
-    options: {
-      ...reviewOptions,
-      'fail-on': { type: 'string', default: 'never' },
-    },
+  const { positionals, values } = parseCommand(argv, {
+    ...reviewOptions,
+    'fail-on': { type: 'string', default: 'never' },
   })
   if (values.help) {
     stdout.write(HELP)

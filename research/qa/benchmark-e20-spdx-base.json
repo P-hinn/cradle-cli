@@ -1,0 +1,106 @@
+{
+  "started": "2026-12-28T09:26:38.894Z",
+  "suite": "spdx",
+  "finished": "2026-12-28T09:26:43.363Z",
+  "node": "v26.15.1",
+  "platform": "darwin",
+  "arch": "arm64",
+  "cpu": "Apple M4 Pro",
+  "script": "346a1a5f9c7d6b384f8b31044409a9bda3f764d10f30fbe691bdfe8e5e60d0de",
+  "bundles": {
+    "cli/index.js": "3d7edf5c99fb9eb637a1d519334b6895d5f6986395b8727d4962095e299cb9bb",
+    "index.js": "319eabd299529c67d06e7854b3239701072d311f0e4e4d87f663d02152d2c948",
+    "sarif-D85jGizN.js": "eb4f37ff0593614b01a03af31bfe2acb2e10c3beb8f1773d61a418fb2b6cba78"
+  },
+  "runs": 5,
+  "largeFileBytes": 33554432,
+  "results": [
+    {
+      "id": "spdx-unique",
+      "size": 4000,
+      "msMedian": 4.505333,
+      "rssMiBMedian": 89.84375,
+      "sha256": "263bf8fbf2e1996cbce09ff714b0d4eda111a30e1fee1efd3a846a97ee2ba0e0",
+      "samples": [
+        {
+          "ms": 4.390125000000005,
+          "maxRssKiB": 92000
+        },
+        {
+          "ms": 4.505333,
+          "maxRssKiB": 92448
+        },
+        {
+          "ms": 4.6718329999999995,
+          "maxRssKiB": 92624
+        },
+        {
+          "ms": 4.920541,
+          "maxRssKiB": 91760
+        },
+        {
+          "ms": 4.358249999999998,
+          "maxRssKiB": 90864
+        }
+      ]
+    },
+    {
+      "id": "spdx-four",
+      "size": 4000,
+      "msMedian": 4.876749999999994,
+      "rssMiBMedian": 92.03125,
+      "sha256": "1c1f1c91b243ebf22ac97a7825ab233234d47d77f7e2f0f857eb33a2b6b7c5ea",
+      "samples": [
+        {
+          "ms": 4.766666999999998,
+          "maxRssKiB": 93680
+        },
+        {
+          "ms": 4.849249999999998,
+          "maxRssKiB": 93488
+        },
+        {
+          "ms": 5.053332999999995,
+          "maxRssKiB": 96464
+        },
+        {
+          "ms": 5.325541999999999,
+          "maxRssKiB": 96224
+        },
+        {
+          "ms": 4.876749999999994,
+          "maxRssKiB": 94240
+        }
+      ]
+    },
+    {
+      "id": "spdx-identical",
+      "size": 4000,
+      "msMedian": 655.94025,
+      "rssMiBMedian": 93.65625,
+      "sha256": "1f8ddf7730e515f59012467a08c1b41c06acd46baf6913fb95ecee62f611b5ae",
+      "samples": [
+        {
+          "ms": 644.90025,
+          "maxRssKiB": 95840
+        },
+        {
+          "ms": 664.9275829999999,
+          "maxRssKiB": 95904
+        },
+        {
+          "ms": 655.94025,
+          "maxRssKiB": 97536
+        },
+        {
+          "ms": 651.512417,
+          "maxRssKiB": 95504
+        },
+        {
+          "ms": 670.222667,
+          "maxRssKiB": 96224
+        }
+      ]
+    }
+  ]
+}

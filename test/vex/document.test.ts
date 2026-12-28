@@ -45,6 +45,42 @@ describe('emptyDocument', () => {
 })
 
 describe('parseDocument', () => {
+  it('accepts equivalent npm prefixes without folding the package name', () => {
+    const product = { '@id': 'pkg:npm/Lib@1', identifiers: { purl: 'PKG://NPM/Lib@1' } }
+    const raw = JSON.stringify({ author: AUTHOR, statements: [statement({ products: [product] })] })
+    expect(parseDocument(raw, 'vex.json').statements[0]?.products).toEqual([product])
+  })
+
+  it.each([
+    { products: null },
+    { products: { length: 0 } },
+    { products: [null] },
+    { products: [{ '@id': ' ' }] },
+    { products: [{ '@id': 'x', subcomponents: 'not an array' }] },
+    { products: [{ '@id': 'x', subcomponents: [{}] }] },
+    { products: [{ identifiers: { purl: false } }] },
+    { products: [{ '@id': 'pkg:npm/a', identifiers: { purl: 'pkg:npm/b' } }] },
+    { products: [{ '@id': 'PKG://npm/Lib', identifiers: { purl: 'pkg:npm/lib' } }] },
+    { 'cradle:expires': 12 },
+    { 'cradle:expires': '2027-02-29' },
+    { 'cradle:expires': '2026-04-31T12:00:00Z' },
+    { vulnerability: { name: ' ' } },
+    { justification: undefined, impact_statement: '   ' },
+  ])('refuses malformed statement fields %j', (fields) => {
+    const raw = JSON.stringify({ author: AUTHOR, statements: [{ ...statement(), ...fields }] })
+    expect(fails(() => parseDocument(raw, 'vex.json')).message).toContain('vex.json statement 1')
+  })
+
+  it('accepts leap days and date-times with an offset across a UTC day boundary', () => {
+    for (const expires of ['2028-02-29', '2028-02-29T23:15:00.123-04:00']) {
+      const raw = JSON.stringify({
+        author: AUTHOR,
+        statements: [statement({ 'cradle:expires': expires })],
+      })
+      expect(parseDocument(raw, 'vex.json').statements[0]?.['cradle:expires']).toBe(expires)
+    }
+  })
+
   it('reads a document we wrote ourselves', () => {
     const original = upsertStatement(
       emptyDocument({ id: 'urn:uuid:x', author: AUTHOR, timestamp: TIMESTAMP }),
@@ -119,6 +155,25 @@ describe('parseDocument', () => {
 
 describe('upsertStatement', () => {
   const base = emptyDocument({ id: 'urn:uuid:x', author: AUTHOR, timestamp: TIMESTAMP })
+
+  it('keeps separate subcomponent decisions and replaces only the matching scope', () => {
+    const scoped = (names: string[], name = 'CVE-1') =>
+      statement({
+        vulnerability: { name },
+        products: [
+          {
+            '@id': 'urn:example:app',
+            subcomponents: names.map((pkg) => ({ '@id': `pkg:npm/${pkg}` })),
+          },
+        ],
+      })
+    const first = upsertStatement(base, scoped(['a', 'b']), TIMESTAMP)
+    const other = upsertStatement(first.document, scoped(['b']), TIMESTAMP)
+    expect(other.replaced).toBe(false)
+    const updated = upsertStatement(other.document, scoped(['b', 'a'], 'cve-1'), TIMESTAMP)
+    expect(updated.replaced).toBe(true)
+    expect(updated.document.statements).toEqual([scoped(['b', 'a'], 'cve-1'), scoped(['b'])])
+  })
 
   it('replaces the statement covering the same vulnerability and products', () => {
     // Re-running suppress is how a justification gets corrected; two

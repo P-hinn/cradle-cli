@@ -1,5 +1,7 @@
 import type { CradleConfig } from '../../types/index.js'
 import { CradleError } from '../errors.js'
+import { parseJson } from '../json.js'
+import { isoTimestamp } from '../validation.js'
 
 const KNOWN_KEYS = ['productName', 'contactEmail', 'supportPeriodEnd', 'placedOnMarket']
 
@@ -15,8 +17,9 @@ const KNOWN_KEYS = ['productName', 'contactEmail', 'supportPeriodEnd', 'placedOn
 export function parseConfig(raw: string, source: string): CradleConfig {
   let parsed: unknown
   try {
-    parsed = JSON.parse(raw)
+    parsed = parseJson(raw, source)
   } catch (cause) {
+    if (cause instanceof CradleError) throw cause
     throw new CradleError(
       `${source} is not valid JSON`,
       'Fix the syntax, or delete the file — cradle runs fine without it.',
@@ -46,12 +49,12 @@ export function parseConfig(raw: string, source: string): CradleConfig {
         `Found ${JSON.stringify(value)}.`,
       )
     }
-    if (value !== '') Object.assign(config, { [key]: value })
+    if (value.trim() !== '') Object.assign(config, { [key]: value })
   }
 
   for (const key of ['supportPeriodEnd', 'placedOnMarket'] as const) {
     const value = config[key]
-    if (value !== undefined && Number.isNaN(Date.parse(value))) {
+    if (value !== undefined && Number.isNaN(isoTimestamp(value))) {
       throw new CradleError(
         `${source}: "${key}" is not a date cradle can read`,
         `Found ${JSON.stringify(value)}. Use an ISO date, for example 2032-06-30.`,

@@ -6,8 +6,11 @@ import { resolveNpm } from '../../src/core/resolve/npm.js'
 import { resolvePnpm } from '../../src/core/resolve/pnpm.js'
 import { resolveYarn } from '../../src/core/resolve/yarn.js'
 import { buildBom } from '../../src/core/sbom/cyclonedx.js'
+import { diffSboms } from '../../src/core/sbom/diff.js'
+import { readSbom } from '../../src/core/sbom/read.js'
+import { buildSpdx } from '../../src/core/sbom/spdx.js'
 import type { DependencyGraph } from '../../src/types/index.js'
-import { validateBom } from '../support/schema.js'
+import { validateBom, validateSpdx } from '../support/schema.js'
 
 /**
  * A corpus entry is a real lockfile at real size. The hand-written fixtures under
@@ -198,19 +201,47 @@ describe.each(CORPUS)('corpus: $directory', (entry) => {
     expect(orphans).toEqual([])
   })
 
-  it('validates against the CycloneDX 1.6 and 1.7 schemas', async () => {
-    const graph = await resolveEntry(entry, true)
-    for (const specVersion of ['1.6', '1.7'] as const) {
-      const bom = buildBom(graph, {
-        specVersion,
+  it.each([
+    [false, false],
+    [false, true],
+    [true, false],
+    [true, true],
+  ] as const)(
+    'round-trips all three schemas (includeDev=%s, includeResolutionNotes=%s)',
+    async (includeDev, includeResolutionNotes) => {
+      const graph = await resolveEntry(entry, includeDev)
+      const meta = {
         timestamp: '2026-09-26T00:00:00.000Z',
         serialNumber: 'urn:uuid:00000000-0000-4000-8000-000000000000',
-      })
-      const { valid, errors } = validateBom(bom, specVersion)
-      expect(errors.slice(0, 5), `${entry.directory} ${specVersion}`).toEqual([])
-      expect(valid).toBe(true)
-    }
-  })
+        ...(includeResolutionNotes && { includeResolutionNotes }),
+      }
+      const labels = (source: DependencyGraph) =>
+        source.notes.map((n) => [n.kind, n.subject]).sort()
+      const reload = (doc: object) => {
+        const result = readSbom(JSON.stringify(doc), {
+          projectDir: graph.projectDir,
+          path: 'bom.json',
+        })
+        // The API keeps its opt-in default, the CLI persists compact notes.
+        // Either input having a note must keep the completeness gate open.
+        expect(labels(result)).toEqual(includeResolutionNotes ? labels(graph) : [])
+        expect(diffSboms(graph, result).kinds).toEqual(graph.notes.length ? ['incomplete'] : [])
+        return result
+      }
+      const spdx = buildSpdx(graph, meta)
+      expect(validateSpdx(spdx).errors.slice(0, 5)).toEqual([])
+      const imported = reload(spdx)
+      for (const specVersion of ['1.6', '1.7'] as const) {
+        const bom = buildBom(graph, { ...meta, specVersion })
+        const { valid, errors } = validateBom(bom, specVersion)
+        expect(errors.slice(0, 5), `${entry.directory} ${specVersion}`).toEqual([])
+        expect(valid).toBe(true)
+        expect(diffSboms(imported, reload(bom)).kinds).toEqual(
+          imported.notes.length ? ['incomplete'] : [],
+        )
+      }
+    },
+  )
 
   it('matches the committed component count', async () => {
     // The tripwire. Every invariant above says the output is self-consistent;

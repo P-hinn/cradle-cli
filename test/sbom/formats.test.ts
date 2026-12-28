@@ -1,14 +1,41 @@
 import { describe, expect, it } from 'vitest'
+import { buildGraph } from '../../src/core/resolve/graph.js'
 import { resolveNpm } from '../../src/core/resolve/npm.js'
 import { buildBom } from '../../src/core/sbom/cyclonedx.js'
+import { exactNpmPurl } from '../../src/core/sbom/purl.js'
+import { readSbom } from '../../src/core/sbom/read.js'
 import { buildSpdx, licenseExpression } from '../../src/core/sbom/spdx.js'
 import { buildCsaf } from '../../src/core/vex/csaf.js'
 import type { DependencyGraph, Finding } from '../../src/types/index.js'
 import { fixture } from '../support/fixtures.js'
-import { validateCsaf, validateSpdx } from '../support/schema.js'
+import { validateBom, validateCsaf, validateSpdx } from '../support/schema.js'
 
 const TIMESTAMP = '2026-09-26T12:00:00.000Z'
 const SERIAL = 'urn:uuid:11111111-2222-4333-8444-555555555555'
+
+it('preserves the root edge when an installed copy has the product name and version', () => {
+  const manifest = { name: 'widget', version: '1.0.0' }
+  const key = 'node_modules/widget'
+  const graph = buildGraph({
+    projectDir: '.',
+    packageManager: 'npm',
+    includeDev: false,
+    manifest,
+    packages: new Map([[key, { ...manifest, key, dependencies: new Map() }]]),
+    rootProd: new Map([['widget', key]]),
+    rootDev: new Map(),
+  })
+  expect(graph.edges.get(graph.root.bomRef)).toEqual(['pkg:npm/widget@1.0.0#node_modules/widget'])
+  const cdx = buildBom(graph, { specVersion: '1.6', timestamp: TIMESTAMP, serialNumber: SERIAL })
+  const spdx = spdxFor(graph)
+  expect(validateBom(cdx, '1.6').errors).toEqual([])
+  expect(validateSpdx(spdx).errors).toEqual([])
+  for (const doc of [cdx, spdx]) {
+    const read = readSbom(JSON.stringify(doc), { projectDir: '.', path: 'sbom.json' })
+    expect(read.components).toMatchObject([{ direct: true, purl: 'pkg:npm/widget@1.0.0' }])
+    expect(read.edges.get(read.root.bomRef)).toEqual([read.components[0]?.bomRef])
+  }
+})
 
 function graphFor(name: string): Promise<DependencyGraph> {
   return resolveNpm({ projectDir: fixture(name), includeDev: true })
@@ -103,6 +130,79 @@ describe('SPDX 2.3 export', () => {
     for (const id of ids) expect(id, id).toMatch(/^SPDXRef-[0-9a-zA-Z.-]+$/)
   })
 
+  it('keeps suffix collisions, sanitised names and the product in one SPDXID namespace', async () => {
+    const graph = await graphFor('npm-basic')
+    const sample = graph.components[0]
+    if (!sample) throw new Error('Empty fixture')
+    graph.root = { name: '@team/tool', version: '1.0.0', licenses: [], bomRef: 'root' }
+    const names = ['@team/tool', 'team_tool', 'team-tool']
+    const versions = ['1.0.0-2', '1.0.0', '1.0.0-2-2', '1.0.0-2', '1.0.0-4']
+    const count = 4096
+    graph.edges = new Map([['root', ['copy:0']]])
+    graph.components = Array.from({ length: count }, (_, i) => {
+      const name = names[i % names.length] ?? 'team-tool'
+      const version = versions[i] ?? '1.0.0'
+      const bomRef = `copy:${i}`
+      graph.edges.set(bomRef, i + 1 === count ? [] : [`copy:${i + 1}`])
+      return {
+        ...sample,
+        bomRef,
+        name,
+        version,
+        direct: i === 0,
+        location: `node_modules/p${i}`,
+        purl: exactNpmPurl(name, version),
+      }
+    })
+    const doc = spdxFor(graph)
+    const ids = doc.packages.map((pkg) => pkg.SPDXID)
+    const base = 'SPDXRef-Package-team-tool-1.0.0'
+    expect(ids.slice(0, 7)).toEqual(
+      ['', '-2', '-3', '-2-2', '-2-3', '-4', '-5'].map((suffix) => base + suffix),
+    )
+    expect(ids.at(-1)).toBe(`${base}-${count - 1}`)
+    expect(new Set(ids).size).toBe(count + 1)
+    const read = readSbom(JSON.stringify(doc), { projectDir: '.', path: 'spdx.json' })
+    expect(read.notes).toEqual([])
+    expect(ids.map((id) => read.edges.get(id))).toEqual([...ids.slice(1).map((id) => [id]), []])
+  })
+
+  it('distinguishes the unnamed fallback from a literal package called unnamed', async () => {
+    const graph = await graphFor('npm-basic')
+    const sample = graph.components[0]
+    if (!sample) throw Error('Empty fixture')
+    graph.root = { name: '_', version: '', licenses: [], bomRef: 'root' }
+    const names = ['unnamed', '~', 'unnamed-2', '___', 'unnamed']
+    graph.components = names.map((name, i) => ({
+      ...sample,
+      bomRef: `copy:${i}`,
+      location: `packages/${i}`,
+      workspace: true,
+      version: '',
+      name,
+      purl: exactNpmPurl(name, ''),
+    }))
+    graph.edges = new Map([['root', graph.components.map((c) => c.bomRef)]])
+    const doc = spdxFor(graph)
+    expect(doc.packages.map((p) => p.SPDXID)).toEqual(
+      ['unnamed', 'unnamed-2', '-2', 'unnamed-2-2', '-3', 'unnamed-3'].map(
+        (s) => `SPDXRef-Package-${s}`,
+      ),
+    )
+    expect(doc.packages.every((p) => !Object.hasOwn(p, 'versionInfo'))).toBe(true)
+    expect(validateSpdx(doc).errors).toEqual([])
+  })
+
+  it('removes only leading and trailing punctuation runs in SPDXIDs', async () => {
+    const graph = await graphFor('npm-basic')
+    const inner = '-'.repeat(2048)
+    graph.root.name = `--_@a${inner}b/--`
+    graph.root.version = ''
+    expect(spdxFor(graph).documentDescribes).toEqual([`SPDXRef-Package-a${inner}b`])
+    graph.root.name = '@/--'
+    expect(spdxFor(graph).documentDescribes).toEqual(['SPDXRef-Package-unnamed'])
+  })
+
   it('points every relationship at a package that exists', async () => {
     const document = spdxFor(await graphFor('npm-workspaces'))
     const known = new Set([...document.packages.map((pkg) => pkg.SPDXID), 'SPDXRef-DOCUMENT'])
@@ -149,6 +249,9 @@ describe('SPDX 2.3 export', () => {
 
     const withOrg = spdxFor(graph, { name: 'Acme GmbH', email: 'security@acme.example' })
     expect(withOrg.creationInfo.creators[0]).toBe('Organization: Acme GmbH (security@acme.example)')
+    expect(spdxFor(graph, { name: 'Acme GmbH' }).creationInfo.creators[0]).toBe(
+      'Organization: Acme GmbH',
+    )
   })
 
   it('spells hash algorithms the SPDX way', async () => {

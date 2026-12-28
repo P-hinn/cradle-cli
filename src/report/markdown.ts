@@ -1,4 +1,6 @@
-import type { GateThresholds } from '../core/vulns/gate.js'
+import { inlineCode } from '../core/text.js'
+import { formatEpss, type GateThresholds } from '../core/vulns/gate.js'
+import { byExploitPriority } from '../core/vulns/priority.js'
 import { severityRank } from '../core/vulns/severity.js'
 import type { BaselineDiff, Finding } from '../types/index.js'
 import { safeUrl } from './escape.js'
@@ -19,7 +21,7 @@ function describeGate(thresholds: GateThresholds, t: Strings): string {
   }
   if (thresholds.kev) parts.push(t.markdown.thresholdKev)
   if (thresholds.epss !== undefined) {
-    parts.push(t.markdown.thresholdEpss(`${(thresholds.epss * 100).toFixed(0)}%`))
+    parts.push(t.markdown.thresholdEpss(formatEpss(thresholds.epss, 'threshold')))
   }
   return t.markdown.thresholdJoin(parts)
 }
@@ -48,6 +50,9 @@ export interface PullRequestCommentInput {
   thresholds: GateThresholds
   licenseBlocked?: boolean
   offline?: boolean
+  /** Rank the visible rows before applying the length limit. */
+  sort?: 'exploit' | 'severity'
+  priorityUnavailable?: readonly string[]
   hasBaseline: boolean
   toolName: string
   toolVersion: string
@@ -92,22 +97,31 @@ export function buildPullRequestComment(input: PullRequestCommentInput): string 
   lines.push(summary.join(' · '), '')
 
   if (diff.added.length > 0) {
+    const priority = input.sort === 'exploit'
+    if (priority && input.priorityUnavailable?.length) {
+      lines.push(
+        `> ${markdownCell(t.findings.exploitUnavailable(input.priorityUnavailable.join(' / ')))}`,
+        '',
+      )
+    }
+    const header = priority ? ` ${t.findings.exploited} |` : ''
     lines.push(
-      `| ${t.markdown.severity} | ${t.markdown.advisory} | ${t.markdown.package} | ${t.markdown.fixedIn} |`,
-      '| --- | --- | --- | --- |',
+      `| ${t.markdown.severity} | ${t.markdown.advisory} | ${t.markdown.package} | ${t.markdown.fixedIn} |${header}`,
+      priority ? '| --- | --- | --- | --- | --- |' : '| --- | --- | --- | --- |',
     )
 
-    const sorted = [...diff.added].sort(
-      (a, b) => severityRank(a.severity) - severityRank(b.severity),
+    const sorted = diff.added.toSorted(
+      priority ? byExploitPriority : (a, b) => severityRank(a.severity) - severityRank(b.severity),
     )
     for (const finding of sorted.slice(0, MAX_ROWS)) {
+      const signal = priority ? ` ${priorityCell(finding, t)} |` : ''
       const fix = finding.fixedIn === undefined ? t.markdown.noFixYet : inlineCode(finding.fixedIn)
       const route = finding.component.direct
         ? ''
         : `<br><sub>${markdownCell(finding.path.join(' › '))}</sub>`
       lines.push(
         `| ${t.severity[finding.severity]} | ${advisoryLink(finding)} | ` +
-          `${inlineCode(finding.component.name)} ${markdownCell(finding.component.version)}${route} | ${fix} |`,
+          `${inlineCode(finding.component.name)} ${markdownCell(finding.component.version)}${route} | ${fix} |${signal}`,
       )
     }
     if (sorted.length > MAX_ROWS) {
@@ -146,6 +160,13 @@ export function buildPullRequestComment(input: PullRequestCommentInput): string 
   return lines.join('\n')
 }
 
+function priorityCell({ exploit }: Finding, t: Strings): string {
+  const values: string[] = []
+  if (exploit?.knownExploited) values.push(t.findings.knownExploited)
+  if (exploit?.epss !== undefined) values.push(`EPSS ${formatEpss(exploit.epss, 'score')}`)
+  return values.join(' · ') || t.findings.noExploitData
+}
+
 function verdict(input: PullRequestCommentInput, t: Strings): string {
   if (input.failing.length > 0) {
     return t.markdown.verdictFailing(input.failing.length, describeGate(input.thresholds, t))
@@ -154,11 +175,6 @@ function verdict(input: PullRequestCommentInput, t: Strings): string {
     return t.markdown.verdictNewBelowThreshold(input.diff.added.length)
   }
   return t.markdown.verdictClean
-}
-
-/** Keep ordinary identifiers compact. Escape markup in free-form supplier values. */
-function inlineCode(value: string): string {
-  return /^[a-z0-9._+/@:-]+$/i.test(value) ? `\`${value}\`` : `<code>${markdownCell(value)}</code>`
 }
 
 function advisoryLink(finding: Finding): string {

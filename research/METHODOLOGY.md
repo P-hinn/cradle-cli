@@ -308,6 +308,18 @@ abweichenden Eingabehashes, `changedAnalyses` die abweichenden
 Ergebnishashes mit Fallkennung und Methode. Die Quellen der Messwerte
 sind in E10 und E13 dokumentiert. Ihre Zeitmessungen gehen nicht in die Tabellen des Hauptversuchs ein.
 
+Für eine Regression nach Änderungen an der Engine gibt es zusätzlich
+`node replication.mjs --regression out`. Der Modus prüft beide neuen
+Messreihen gegen den aktuellen Methoden- und Protokollhash. Datensätze,
+Werkzeugversionen, Sollwerte und Wiederholungszahlen müssen zum Archiv
+passen. Er dokumentiert die beiden Methodenstände getrennt und prüft
+zusätzlich die Dateien der nachträglich ausgelagerten npm-Pfadauflösung
+und Lockfile-Erkennung per SHA-256 zum Vergleichszeitpunkt. Geänderte
+Entscheidungen oder instabile Wiederholungen führen zu Exitcode 1.
+Abweichende Eingabe- und Analysehashes stehen im separaten Bericht
+`regression-*.json`. Ein solcher Lauf mit bekannten Daten liefert keine
+neue unabhängige Validierung. Die Originaldaten bleiben unverändert.
+
 [traces.mjs](lab/traces.mjs) erzeugt ausgewählte Fälle nochmals, prüft
 die Klassifikation mit dem gebauten CLI und schreibt Einzelbelege ohne
 Quellinhalt. [scale.mjs](lab/scale.mjs) ist ein nachgelagerter Versuch mit
@@ -376,3 +388,82 @@ jeweils einen minifizierten Einstieg mit Map erzeugen.
 der konkurrierenden Module und die Dateidifferenzen.
 Eine verletzte Vorbedingung muss den Versuch anhalten. Die Zuordnungen
 selbst werden als Beobachtung gespeichert, auch wenn sie falsch sind.
+
+## Nachprüfung der Re-Export-Regel
+
+Der nachträgliche [Paarvergleich](lab/reexports.mjs) verwendet dasselbe
+Nutzwert-Orakel und dieselben Zählregeln wie D+. Ein positiver
+Build-Beitrag zählt weiterhin als Vorhersage. Eine Bestätigung erfordert
+stärkere Belege. Je Fall werden die Analyse ohne und mit der zusätzlichen
+Prüfung sowie die Wiederholung der Prüfung auf festen Eingaben verglichen.
+Das Programm prüft zusätzlich die Ausgabe der regulären D+-Messung in
+einem getrennten Prozess. Unterschiede in den Entscheidungen werden
+mit Fallkennung und Sollwerten protokolliert.
+
+Die Regel entstand nach der Auswertung des ursprünglichen
+Validierungssatzes. Die Wiederverwendung dieser Fälle dient der
+Fehleranalyse. Das weitere Kontrollprojekt und ein absichtlich
+unvollständiger eingebetteter Quelltext prüfen den Mechanismus und
+seine Grenzen. Die [Ergebnisse](QA_PRUEFUNG.md) werden getrennt von
+den ursprünglichen Messungen geführt.
+
+## Gegenprobe mit Paketaliasen
+
+Nach dem Bau von Cradle und der Installation der Laborabhängigkeiten
+erzeugt `node research/lab/alias-matrix.mjs` ein zusätzliches
+Kontrollprojekt in einem temporären Verzeichnis. Vier Lockformate
+werden mit vier Bundlern gekreuzt. Je Build werden sechs Varianten
+der Map-Verfügbarkeit und der lokalen Quelldateien mit denselben
+ausgelieferten JavaScript-Dateien analysiert. Das Marker-Orakel prüft
+die Sollwerte an den Chunks unabhängig von den Pfad- und Versionsangaben
+der Source Maps. Die Auswertung zählt Bestätigungen getrennt von
+reinen Build-Belegen. Die erzeugten SBOMs werden in beiden Formaten
+erneut eingelesen und mit `verify-artifact --require-binding` geprüft.
+
+Die Fallwerte und Prüfsummen stehen nach dem Lauf in
+`research/lab/out/alias-matrix.json`. Die [Nachprüfung](QA_PRUEFUNG.md)
+dokumentiert auch Fälle, bei denen der geplante Eingriff mangels
+eingebettetem Quelltext unmöglich war. Die konstruierten Lockdateien
+bilden keine vollständigen Installationen der vier Paketmanager ab.
+
+## Zusätzliche Stichprobe für Code-Splitting
+
+Der vor dem ersten Lauf erstellte [Prüfplan](QA_CHUNKS.md) beschreibt
+vier zusätzliche Projekte. Neben der bisherigen Build-Auswertung wird
+für jede einzelne JavaScript-Datei geprüft, welche Paketversionen durch
+Marker belegt sind und welche Cradle ihr zurechnet. Die Messdaten werden
+getrennt von den beiden ursprünglichen Datensätzen aufbewahrt.
+
+## Ergänzende Prüfungen zu ausgelieferten Ressourcen
+
+Zwei kontrollierte [Reihen](QA_KONTROLLEN.md) verwenden den vorab
+festgelegten Inhalt der separaten Ausgabedatei als Sollwert. Für
+dieselben Bytes werden die normale Analyse und der Abgleich mit der
+Installation verglichen. Eine richtige benannte Kopie, eine
+ausgetauschte oder fehlende Herkunftsangabe und ein tatsächlich
+fehlender Paketinhalt sind getrennte Fälle. Die beobachteten
+Fehlentscheidungen dienten der Weiterentwicklung. Diese Werte werden
+getrennt von der ursprünglichen, unabhängigen Validierung berichtet.
+
+Für [eingebettete Datenpakete](QA_PAKETBUENDEL.md) werden die
+Auslieferung eines bekannten Textmarkers und die Herkunft einer
+vollständigen Liste getrennt geprüft. Die erste Reihe vergleicht
+die Verfahren an denselben Skripten mit und ohne Maps. Der zweite
+Versuch verändert die Herkunft bei gleichen Listenwerten und vertauscht
+die zugehörigen Metadaten. Beide Reihen dienen der Fehlersuche.
+
+Der [Yarn-Versuch](QA_YARN.md) hält bei identischer Deklaration jeweils
+die Version und den Ordner des anfordernden Pakets auseinander. Hier
+zählen nur Artefaktbestätigungen als positive Vorhersage. Die im
+JavaScript ausgegebenen Testwerte liefern die Sollidentitäten. Die
+Auswahl eines Workspaces und die nachträgliche Veränderung von
+Installationsangaben werden separat ausgewertet. Sie erhöhen die
+Zahl der unabhängig erzeugten Builds nicht.
+
+Der nachträgliche [Versionsversuch](QA_VERSIONEN.md) variiert drei
+installierte Versionen, zwei Quelltexte, die Map-Pfade und die
+Modulbeiträge. Die korrekte Version wird über den Austausch jeweils
+einer Quelldatei und den emittierten Testwert bestimmt. Die so
+erzeugten Kontrollen bewerten ausschließlich Artefaktbestätigungen
+für dieses eine Paket. In der separaten Wiederholung der bekannten
+Studie gilt weiterhin deren umfassendere Definition einer Vorhersage.

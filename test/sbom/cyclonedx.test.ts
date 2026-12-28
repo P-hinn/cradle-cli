@@ -2,6 +2,7 @@ import { beforeAll, describe, expect, it } from 'vitest'
 import { resolveNpm } from '../../src/core/resolve/npm.js'
 import { buildBom } from '../../src/core/sbom/cyclonedx.js'
 import type { CdxBom, CycloneDxSpecVersion, DependencyGraph } from '../../src/types/index.js'
+import { TOOL_NAME, TOOL_VERSION } from '../../src/version.generated.js'
 import { fixture } from '../support/fixtures.js'
 import { validateBom } from '../support/schema.js'
 
@@ -20,6 +21,25 @@ async function bomFor(
 }
 
 describe('buildBom — schema conformance', () => {
+  it('reserves a distinct tool reference when Cradle scans its own release', async () => {
+    const graph = await resolveNpm({ projectDir: process.cwd(), includeDev: false })
+    const bom = buildBom(graph, { ...FIXED, specVersion: '1.6' })
+    const tool = bom.metadata.tools.components[0]
+    expect(tool?.purl).toBe(`pkg:npm/${TOOL_NAME}@${TOOL_VERSION}`)
+    expect(tool?.['bom-ref']).not.toBe(bom.metadata.component['bom-ref'])
+    expect(validateBom(bom, '1.6').errors).toEqual([])
+  })
+  it('omits unusable tarball filenames without dropping the distribution reference', async () => {
+    const { graph } = await bomFor('npm-basic')
+    const component = graph.components[0]
+    if (!component) throw new Error('Empty fixture')
+    for (const filename of ['bad%xx.tgz', '%2Ftmp%2Ffile.tgz', '%00', '%5Cfoo', '']) {
+      component.resolvedUrl = `https://registry.example.org/pkg/-/${filename}`
+      const result = buildBom(graph, { ...FIXED, specVersion: '1.6' }).components[0]
+      expect(result?.properties?.some((p) => p.name === 'bsi:component:filename')).toBe(false)
+      expect(result?.externalReferences?.[0]?.url).toBe(component.resolvedUrl)
+    }
+  })
   // The vendored schemas are the authority here; nothing about validity is
   // asserted by hand.
   it.each([

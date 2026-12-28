@@ -1,22 +1,22 @@
 import { randomUUID } from 'node:crypto'
-import { mkdir, stat, writeFile } from 'node:fs/promises'
+import { existsSync } from 'node:fs'
+import { mkdir } from 'node:fs/promises'
 import { join, resolve } from 'node:path'
-import { parseArgs } from 'node:util'
+import { mapLimited } from '../core/concurrency.js'
 import { CradleError } from '../core/errors.js'
 import { scanSnapshot } from '../core/history.js'
-import { BSI_TR_03183_2, checkBsiProfile } from '../core/readiness/profiles/bsi-tr-03183.js'
-import { workspaceNames } from '../core/resolve/workspace.js'
+import { checkBsiProfile } from '../core/readiness/profiles/bsi-tr-03183.js'
 import { buildBom } from '../core/sbom/cyclonedx.js'
 import { diffSboms } from '../core/sbom/diff.js'
 import { evaluateLicenses } from '../core/sbom/policy.js'
 import { buildSpdx } from '../core/sbom/spdx.js'
+import { zonedTimestamp } from '../core/validation.js'
 import { expiringSoon } from '../core/vex/apply.js'
 import { buildCsaf } from '../core/vex/csaf.js'
 import type { VulnCache } from '../core/vulns/cache.js'
 import { countBySeverity } from '../core/vulns/findings.js'
 import { findingsWithoutFix, recommendUpgrades } from '../core/vulns/recommend.js'
 import { buildReport } from '../report/html.js'
-import { isLanguage, LANGUAGES } from '../report/i18n/index.js'
 import { planTable } from '../report/plan.js'
 import { renderProfileText } from '../report/profile.js'
 import { renderReviewTable } from '../report/table.js'
@@ -31,15 +31,23 @@ import {
   SUPPORTED_SPEC_VERSIONS,
 } from '../types/index.js'
 import { TOOL_NAME, TOOL_VERSION } from '../version.generated.js'
+import { parseCommand } from './arguments.js'
 import { loadAnalysis } from './build-review.js'
-import { recordSnapshot } from './history.js'
+import { readSnapshots, recordSnapshot } from './history.js'
 import { readLicensePolicy } from './licenses.js'
+import { protectInputs, reportDirectory, writeText } from './output.js'
 import { readGraphFromSbom, runPipeline } from './pipeline.js'
 import { makePlan } from './plan.js'
-import { creatorFrom, gatherReadiness, readConfig } from './readiness.js'
-import { workspaceTarget } from './workspace-target.js'
+import {
+  creatorFrom,
+  gatherReadiness,
+  readBaseline,
+  readConfig,
+  repositoryEvidence,
+} from './readiness.js'
+import { parseLanguage, parseProfile } from './review.js'
 
-export const SCAN_HELP = `cradle scan — resolve dependencies, write an SBOM and look up vulnerabilities
+const SCAN_HELP = `cradle scan — resolve dependencies, write an SBOM and look up vulnerabilities
 
 Usage:
   cradle scan [path] [options]
@@ -47,7 +55,7 @@ Usage:
 Options:
   --include-dev            Include development dependencies (default: production only)
   --offline                Skip the vulnerability lookup and mark the output offline
-  --no-cache               Do not read or write the local advisory cache
+  --no-cache               Bypass local advisory, exploit and registry caches
   --from-sbom <file>       Read the dependency graph from CycloneDX or SPDX 2.3 JSON
                            instead of resolving a lockfile
   --license-policy <file>  Include policy results in report.html and licenses.json
@@ -94,33 +102,29 @@ export async function runScan(
   stdout: NodeJS.WritableStream,
   dependencies: ScanDependencies = {},
 ): Promise<number> {
-  const { values, positionals } = parseArgs({
-    args: argv,
-    allowPositionals: true,
-    options: {
-      'include-dev': { type: 'boolean', default: false },
-      offline: { type: 'boolean', default: false },
-      // Declared literally, not as a negation: node's parseArgs has no --no-
-      // prefix support, so `cache: {...}` alone would reject `--no-cache`.
-      'no-cache': { type: 'boolean', default: false },
-      'license-policy': { type: 'string' },
-      'from-sbom': { type: 'string' },
-      plan: { type: 'boolean', default: false },
-      history: { type: 'boolean', default: false },
-      compare: { type: 'string' },
-      'build-analysis': { type: 'string' },
-      'no-priority': { type: 'boolean', default: false },
-      'spec-version': { type: 'string', default: '1.6' },
-      'sbom-format': { type: 'string', default: 'cyclonedx' },
-      'vex-format': { type: 'string', default: 'openvex' },
-      workspace: { type: 'string' },
-      profile: { type: 'string' },
-      lang: { type: 'string', default: 'en' },
-      timestamp: { type: 'string' },
-      'serial-number': { type: 'string' },
-      'output-dir': { type: 'string' },
-      help: { type: 'boolean', short: 'h', default: false },
-    },
+  const { values, positionals } = parseCommand(argv, {
+    'include-dev': { type: 'boolean', default: false },
+    offline: { type: 'boolean', default: false },
+    // Declared literally, not as a negation: node's parseArgs has no --no-
+    // prefix support, so `cache: {...}` alone would reject `--no-cache`.
+    'no-cache': { type: 'boolean', default: false },
+    'license-policy': { type: 'string' },
+    'from-sbom': { type: 'string' },
+    plan: { type: 'boolean', default: false },
+    history: { type: 'boolean', default: false },
+    compare: { type: 'string' },
+    'build-analysis': { type: 'string' },
+    'no-priority': { type: 'boolean', default: false },
+    'spec-version': { type: 'string', default: '1.6' },
+    'sbom-format': { type: 'string', default: 'cyclonedx' },
+    'vex-format': { type: 'string', default: 'openvex' },
+    workspace: { type: 'string' },
+    profile: { type: 'string' },
+    lang: { type: 'string', default: 'en' },
+    timestamp: { type: 'string' },
+    'serial-number': { type: 'string' },
+    'output-dir': { type: 'string' },
+    help: { type: 'boolean', short: 'h', default: false },
   })
 
   if (values.help === true) {
@@ -130,21 +134,8 @@ export async function runScan(
 
   if (positionals.length > 1)
     throw new CradleError('Expected one project directory.', 'Use cradle scan [path] [options].')
-  const lang = values.lang
-  if (!isLanguage(lang)) {
-    throw new CradleError(
-      `Unknown --lang '${lang}'`,
-      `cradle writes its report in: ${LANGUAGES.join(', ')}.`,
-    )
-  }
-
-  const profileName = values.profile
-  if (profileName !== undefined && profileName !== BSI_TR_03183_2.id) {
-    throw new CradleError(
-      `Unknown --profile '${profileName}'`,
-      `The only profile cradle ships is ${BSI_TR_03183_2.id} (BSI TR-03183-2 v${BSI_TR_03183_2.version}).`,
-    )
-  }
+  const lang = parseLanguage(values.lang)
+  const profileName = parseProfile(values.profile)
 
   const sbomFormats = parseFormats(values['sbom-format'], 'sbom-format', ['cyclonedx', 'spdx'])
   if (profileName && !sbomFormats.has('cyclonedx')) {
@@ -166,7 +157,6 @@ export async function runScan(
   const policy = await readLicensePolicy(values['license-policy'])
   const projectDir = resolve(positionals[0] ?? process.cwd())
   const outputOverride = values['output-dir']
-  const outputDir = resolve(projectDir, outputOverride ?? '.cradle')
   const workspace = values.workspace
   if (workspace === 'all' && outputOverride !== undefined) {
     throw new CradleError(
@@ -195,29 +185,24 @@ export async function runScan(
       'Use matching dependency scope and at most one workspace.',
     )
   const build = evidenceFile !== undefined ? await loadAnalysis(resolve(evidenceFile)) : undefined
-  // A conversion must not replace the only copy of a supplier's document.
-  // --compare is different: refreshing a previous local scan is intentional.
-  const protectedInput = values['from-sbom'] ?? evidenceFile
-  if (protectedInput !== undefined) {
-    const input = resolve(protectedInput)
-    const files = ['report.html', 'findings.json']
-    if (sbomFormats.has('cyclonedx')) files.push('sbom.cdx.json')
-    if (sbomFormats.has('spdx')) files.push('sbom.spdx.json')
-    if (vexFormats.has('csaf')) files.push('vex.csaf.json')
-    if (policy) files.push('licenses.json')
-    if (values.plan) files.push('plan.json')
-    if (values.compare !== undefined) files.push('diff.json')
-    const source = await stat(input).catch(() => undefined)
-    if (source)
-      for (const file of files) {
-        const target = await stat(join(outputDir, file)).catch(() => undefined)
-        if (target && source.dev === target.dev && source.ino === target.ino)
-          throw new CradleError(
-            `Scan would overwrite the supplied ${build ? 'build analysis' : 'SBOM'} at ${input}.`,
-            'Use a separate --output-dir to preserve the input document.',
-          )
-      }
+  // The target may be a workspace's own .cradle directory. Check all possible
+  // outputs before writing any of them. --compare intentionally permits refreshing
+  // a previous local report in place.
+  const inputs = {
+    SBOM: values['from-sbom'],
+    'build analysis': evidenceFile,
+    'license policy': values['license-policy'],
   }
+  const files = ['report.html', 'findings.json']
+  if (sbomFormats.has('cyclonedx')) files.push('sbom.cdx.json')
+  if (sbomFormats.has('spdx')) files.push('sbom.spdx.json')
+  if (policy) files.push('licenses.json')
+  if (values.plan) files.push('plan.json')
+  if (values.compare !== undefined) files.push('diff.json')
+  const outputs = (dir: string) => files.map((name) => join(dir, name))
+  const inferredWorkspace = workspace !== undefined && outputOverride === undefined
+  const outputDir = await reportDirectory(projectDir, outputOverride)
+  if (!inferredWorkspace) await protectInputs(inputs, outputs(outputDir))
   // Read the previous scan before writing anything, even when it lives in the same directory.
   const previous =
     values.compare === undefined
@@ -233,19 +218,11 @@ export async function runScan(
 
   // Shared with `check`, so a green gate and a clean report can never disagree
   // about what a finding is.
-  const {
-    graph,
-    findings,
-    suppressed,
-    vex,
-    unmatchedStatements,
-    cacheHits,
-    signals,
-    osvByPackage,
-    priorityUnavailable,
-  } = await runPipeline({
+  const { graph, sourcePath, targets, cacheHits, cache, priorityUnavailable } = await runPipeline({
     projectDir,
     outputDir,
+    workspace,
+    outputOverride,
     includeDev,
     offline,
     useCache: values['no-cache'] !== true,
@@ -264,41 +241,33 @@ export async function runScan(
   const rootConfig = await readConfig(outputDir)
   const creator = creatorFrom(rootConfig)
 
-  // One pipeline run, however many reports come out of it. Slicing the finished
-  // graph rather than resolving each package on its own is what keeps a
-  // per-package report and the repository-wide one from disagreeing about
-  // versions — there is one lockfile, so there is one resolution.
-  const targets =
-    workspace === undefined
-      ? [
-          {
-            graph,
-            outputDir,
-            findings,
-            suppressed,
-            vex,
-            unmatchedStatements,
-          },
-        ]
-      : await Promise.all(
-          namesToScan(graph, workspace).map((name) =>
-            workspaceTarget({
-              repo: graph,
-              name,
-              projectDir,
-              rootOutputDir: outputDir,
-              outputOverride,
-              signals,
-              osvByPackage,
-              offline,
-              now,
-            }),
-          ),
-        )
-
-  for (const target of targets) {
+  // A CSAF document exists only for effective suppressions. Check it
+  // together with all workspace paths now that the decisions are known.
+  await protectInputs(
+    inputs,
+    targets.flatMap((target) => {
+      const paths = inferredWorkspace ? outputs(target.outputDir) : []
+      if (vexFormats.has('csaf') && target.suppressed.length)
+        paths.push(join(target.outputDir, 'vex.csaf.json'))
+      return paths
+    }),
+  )
+  // Read every member's settings before writing the first report. A bad
+  // baseline in the last member must leave earlier members' outputs intact.
+  const shared = await repositoryEvidence(projectDir, graph.source ? undefined : sourcePath)
+  const prepared = await mapLimited(targets, 16, async (target) => ({
+    target,
+    saved: values.history ? await readSnapshots(target.outputDir, 8) : undefined,
+    sources: {
+      ...shared,
+      config: target.outputDir === outputDir ? rootConfig : await readConfig(target.outputDir),
+      baseline: await readBaseline(join(target.outputDir, 'baseline.json')),
+    },
+  }))
+  for (const { target, sources, saved } of prepared) {
     const serialNumber = fixedSerial ?? dependencies.serialNumber?.() ?? `urn:uuid:${randomUUID()}`
     const bom = buildBom(target.graph, {
+      includeResolutionNotes: true,
       specVersion,
       timestamp,
       serialNumber,
@@ -325,19 +294,19 @@ export async function runScan(
     const plan = values.plan
       ? await makePlan(target.graph, target.findings, {
           dependencies,
-          useCache: !values['no-cache'],
+          cache,
           priorityUnavailable,
         })
       : undefined
     if (plan) {
-      await writeFile(join(target.outputDir, 'plan.json'), `${JSON.stringify(plan, null, 2)}\n`)
+      await writeText(join(target.outputDir, 'plan.json'), `${JSON.stringify(plan, null, 2)}\n`)
       stdout.write(
         `  Upgrade plan  ${plan.steps.length} affected package ${plan.steps.length === 1 ? 'version' : 'versions'} (plan.json)\n`,
       )
     }
     const licenses = policy && evaluateLicenses(target.graph, policy)
     if (licenses) {
-      await writeFile(
+      await writeText(
         join(target.outputDir, 'licenses.json'),
         `${JSON.stringify(licenses, null, 2)}\n`,
       )
@@ -347,7 +316,7 @@ export async function runScan(
     }
     const comparison = previous && diffSboms(previous, target.graph)
     if (comparison) {
-      await writeFile(
+      await writeText(
         join(target.outputDir, 'diff.json'),
         `${JSON.stringify(comparison, null, 2)}\n`,
       )
@@ -356,28 +325,24 @@ export async function runScan(
       )
     }
     if (sbomFormats.has('cyclonedx')) {
-      await writeFile(
-        join(target.outputDir, 'sbom.cdx.json'),
-        `${JSON.stringify(bom, null, 2)}\n`,
-        'utf8',
-      )
+      await writeText(join(target.outputDir, 'sbom.cdx.json'), `${JSON.stringify(bom, null, 2)}\n`)
     }
     if (sbomFormats.has('spdx')) {
       // Same graph, same timestamp, same serial number in the namespace: two
       // renderings of one scan rather than two scans.
       const spdx = buildSpdx(target.graph, {
+        includeResolutionNotes: true,
         timestamp,
         serialNumber,
         ...(creator === undefined ? {} : { creator }),
         ...(build ? { build: { analysis: build } } : {}),
       })
-      await writeFile(
+      await writeText(
         join(target.outputDir, 'sbom.spdx.json'),
         `${JSON.stringify(spdx, null, 2)}\n`,
-        'utf8',
       )
     }
-    let csafWritten = false
+    let csafStatus: SummaryInput['csaf'] = 'off'
     if (vexFormats.has('csaf')) {
       // Only suppressed findings. An active finding is not a VEX statement, and
       // a CSAF document that listed everything would be a vulnerability report -
@@ -393,25 +358,21 @@ export async function runScan(
       })
       // Absent rather than empty when nothing has been suppressed: a CSAF
       // document needs at least one vulnerability to be a CSAF document.
+      const path = join(target.outputDir, 'vex.csaf.json')
       if (csaf !== undefined) {
-        await writeFile(
-          join(target.outputDir, 'vex.csaf.json'),
-          `${JSON.stringify(csaf, null, 2)}\n`,
-          'utf8',
-        )
-      }
-      csafWritten = csaf !== undefined
+        await writeText(path, `${JSON.stringify(csaf, null, 2)}\n`)
+        csafStatus = 'written'
+      } else csafStatus = existsSync(path) ? 'stale' : 'empty'
     }
-    await writeFile(
+    await writeText(
       join(target.outputDir, 'findings.json'),
       `${JSON.stringify(findingsDocument, null, 2)}\n`,
-      'utf8',
     )
     // Evaluated after the SBOM is written, so the report describes the state it
     // ships with rather than the one it replaced.
     const readiness = await gatherReadiness({
       sbomFilename: sbomFormats.has('cyclonedx') ? 'sbom.cdx.json' : 'sbom.spdx.json',
-      projectDir,
+      sources,
       outputDir: target.outputDir,
       graph: target.graph,
       findings: target.findings,
@@ -419,9 +380,7 @@ export async function runScan(
       now,
       offline,
       ...(dependencies.fetch === undefined ? {} : { fetch: dependencies.fetch }),
-      ...(dependencies.cache === undefined || values['no-cache']
-        ? {}
-        : { cache: dependencies.cache }),
+      cache,
     })
 
     // Checked against the document that is about to be written, not against the
@@ -431,17 +390,18 @@ export async function runScan(
         ? undefined
         : checkBsiProfile({ bom, config: rootConfig ?? {}, offline })
 
-    const history = values.history
+    const history = saved
       ? await recordSnapshot(
           target.outputDir,
           scanSnapshot(target.graph, findingsDocument, readiness),
+          saved,
         )
       : undefined
     if (history)
       stdout.write(
         `  History      ${history.length} recent ${history.length === 1 ? 'scan' : 'scans'} in report.html\n`,
       )
-    await writeFile(
+    await writeText(
       join(target.outputDir, 'report.html'),
       buildReport({
         ...(build ? { build } : {}),
@@ -464,7 +424,6 @@ export async function runScan(
         lang,
         priorityUnavailable,
       }),
-      'utf8',
     )
 
     stdout.write(
@@ -482,27 +441,13 @@ export async function runScan(
         outputDir: target.outputDir,
         projectDir,
         sbomFormats: [...sbomFormats].sort(),
-        csaf: vexFormats.has('csaf') ? (csafWritten ? 'written' : 'empty') : 'off',
+        csaf: csafStatus,
       }),
     )
     if (plan) stdout.write(renderReviewTable(planTable(plan, lang), 'text'))
     if (profile !== undefined) stdout.write(renderProfileText(profile))
   }
   return 0
-}
-
-/** Which packages `--workspace` selected, with a usable error when it selected none. */
-function namesToScan(graph: DependencyGraph, workspace: string): string[] {
-  if (workspace !== 'all') return [workspace]
-
-  const names = workspaceNames(graph)
-  if (names.length === 0) {
-    throw new CradleError(
-      `${graph.root.name} has no workspace packages`,
-      'Run cradle without --workspace to scan the whole project.',
-    )
-  }
-  return names
 }
 
 /**
@@ -515,18 +460,14 @@ function namesToScan(graph: DependencyGraph, workspace: string): string[] {
  */
 export function parseTimestamp(value: string | undefined): string | undefined {
   if (value === undefined) return undefined
-  const parsed = new Date(value)
-  if (
-    !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2})$/i.test(value) ||
-    Number.isNaN(parsed.getTime()) ||
-    new Date(`${value.slice(0, 10)}T00:00:00Z`).toISOString().slice(0, 10) !== value.slice(0, 10)
-  ) {
+  const parsed = zonedTimestamp(value)
+  if (Number.isNaN(parsed)) {
     throw new CradleError(
       `--timestamp '${value}' is not a valid ISO 8601 timestamp`,
       'Pass something like 2026-09-26T12:00:00Z. Omit it to stamp the current time.',
     )
   }
-  return parsed.toISOString()
+  return new Date(parsed).toISOString()
 }
 
 /**
@@ -595,7 +536,7 @@ interface SummaryInput {
   projectDir: string
   sbomFormats: string[]
   /** Whether a CSAF file was asked for, and whether there was anything to put in it. */
-  csaf: 'off' | 'written' | 'empty'
+  csaf: 'off' | 'written' | 'empty' | 'stale'
 }
 
 function summarize(input: SummaryInput): string {
@@ -645,6 +586,11 @@ function summarize(input: SummaryInput): string {
   if (input.csaf === 'empty') {
     lines.push('  CSAF         nothing suppressed, so no document was written')
   }
+  if (input.csaf === 'stale') {
+    lines.push(
+      '  CSAF         nothing suppressed. Existing vex.csaf.json is from a previous run or another source. Exclude it from this report.',
+    )
+  }
   if (graph.workspaces.length > 0) {
     lines.push(`  Workspaces   ${graph.workspaces.length}: ${graph.workspaces.join(', ')}`)
   }
@@ -672,9 +618,11 @@ function summarize(input: SummaryInput): string {
     if (unfixed.length > 0) {
       const label = unfixed.length === 1 ? 'finding has' : 'findings have'
       lines.push(
-        `  ${unfixed.length} ${label} no fix available. Those need a decision, not an upgrade —`,
+        `  ${unfixed.length} ${label} no consistent upgrade candidate in the advisory data.`,
       )
-      lines.push('  `cradle suppress` will record one with an auditable justification.')
+      lines.push(
+        '  Review exposure and mitigations. Use `cradle suppress` only for justified exceptions.',
+      )
       lines.push('')
     }
   }

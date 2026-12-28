@@ -9,6 +9,38 @@ const project = fixture('npm-vulnerable')
 
 describe('reliable gate decisions', () => {
   it.each([
+    [
+      'EPSS',
+      'api.first.org',
+      ['--fail-on-epss', '0.2'],
+      { total: 3, offset: 0, data: [{ cve: 'CVE-2021-44906', epss: '0.03' }] },
+    ],
+    [
+      'KEV',
+      'www.cisa.gov',
+      ['--fail-on-kev'],
+      { count: 2, vulnerabilities: [{ cveID: 'CVE-2021-44906' }] },
+    ],
+  ] as const)(
+    'rejects a truncated %s feed even after HTTP success',
+    async (label, host, gate, partial) => {
+      const server = fakeOsv()
+      const original = server.fetch
+      server.fetch = async (input, init) =>
+        new URL(String(input)).hostname === host ? Response.json(partial) : original(input, init)
+      const result = await cli(
+        ['check', project, '--fail-on', 'never', ...gate, '--format', 'json'],
+        server,
+      )
+      expect(result.code).toBe(2)
+      expect(result.err).toContain(label)
+      expect(result.out).toBe('')
+      const report = await cli(['check', project, '--fail-on', 'never', '--format', 'json'], server)
+      expect(report.code).toBe(0)
+      expect(JSON.parse(report.out).priorityUnavailable.join(' ')).toContain(label)
+    },
+  )
+  it.each([
     { args: ['--fail-on-kev'], failure: { kevDown: true }, source: 'KEV' },
     { args: ['--fail-on-epss', '0.2'], failure: { epssDown: true }, source: 'EPSS' },
   ])(
@@ -89,6 +121,28 @@ describe('reliable gate decisions', () => {
     expect((await cli([...args, '--offline', '--sbom-format', 'spdx'])).code).toBe(0)
     expect(await readFile(file, 'utf8')).toBe(data)
   })
+  it('anchors transitive SARIF findings to the shrinkwrap that supplied the dependency', async () => {
+    const dir = await scratch()
+    const manifest = { name: 'application', dependencies: { parent: '1.0.0' } }
+    await writeFile(join(dir, 'package.json'), JSON.stringify(manifest))
+    const packages = {
+      '': manifest,
+      'node_modules/parent': { version: '1.0.0', dependencies: { minimist: '1.2.0' } },
+      'node_modules/minimist': { version: '1.2.0' },
+    }
+    await writeFile(
+      join(dir, 'npm-shrinkwrap.json'),
+      JSON.stringify({ lockfileVersion: 3, packages }),
+    )
+    await writeFile(join(dir, 'package-lock.json'), 'invalid and ignored')
+    const result = await cli(['check', dir, '--format', 'sarif'])
+    expect(result.code, result.err).toBe(1)
+    const [run] = JSON.parse(result.out).runs
+    expect(run.results[0].locations[0].physicalLocation.artifactLocation.uri).toBe(
+      'npm-shrinkwrap.json',
+    )
+  })
+
   it('anchors SARIF to the supplied document and flags missing packages in plan and SARIF', async () => {
     const dir = await scratch()
     const file = join(dir, 'supplier release.json')
@@ -174,5 +228,98 @@ describe('reliable gate decisions', () => {
     expect((await cli(args)).code).toBe(2)
     expect((await cli([...args, '--output-dir', 'saved'])).code).toBe(0)
     expect(await readFile(join(dir, 'saved', 'findings.json'), 'utf8')).toContain('"kind": "sbom"')
+  })
+})
+
+describe('one triage order across check outputs', () => {
+  const known = 'GHSA-p6mc-m468-83gw'
+  const args = ['check', project, '--sort', 'exploit']
+  it.each(['text', 'json', 'github', 'markdown', 'sarif'])(
+    'puts the listed CVE first in %s without changing failure membership',
+    async (format) => {
+      const result = await cli([...args, '--format', format])
+      const baseline = await cli(['check', project, '--format', format])
+      expect(result.code).toBe(1)
+      expect(result.code).toBe(baseline.code)
+      const ids = (out: string) => [...new Set(out.match(/GHSA-[a-z0-9-]+/g) ?? [])]
+      expect(ids(result.out)).toEqual(expect.arrayContaining(ids(baseline.out)))
+      expect(ids(result.out)[0]).toBe(known)
+      expect(ids(baseline.out)[0]).not.toBe(known)
+      if (format === 'json') {
+        const json = JSON.parse(result.out)
+        expect(json.diff.added[0].id).toBe(known)
+        expect(json.failures[0].finding.id).toBe(known)
+        expect(
+          json.failures.map((entry: { finding: { id: string } }) => entry.finding.id).sort(),
+        ).toEqual(
+          JSON.parse(baseline.out)
+            .failures.map((entry: { finding: { id: string } }) => entry.finding.id)
+            .sort(),
+        )
+      }
+    },
+  )
+
+  it('shows the priority evidence in the saved PR comment in German', async () => {
+    const file = join(await scratch(), 'message.md')
+    const result = await cli([...args, '--lang', 'de', '--format', 'json', '--comment-file', file])
+    expect(result.code).toBe(1)
+    const body = await readFile(file, 'utf8')
+    expect(body).toContain('Ausnutzung')
+    expect(body).toContain('in CISA KEV')
+    expect(body).toContain('EPSS 4.581%')
+    expect(body).toContain('keine Daten')
+    expect(body).toBe((await cli([...args, '--lang', 'de', '--format', 'markdown'])).out)
+  })
+
+  it.each(['text', 'github', 'markdown'])(
+    'reports missing priority data in %s even with the priority gate off',
+    async (format) => {
+      const result = await cli(
+        [...args, '--format', format, '--fail-on', 'never'],
+        fakeOsv({ epssDown: true, kevDown: true }),
+      )
+      expect(result.code).toBe(0)
+      expect(result.out).toContain('api.first.org')
+      expect(result.out).toContain('cisa.gov')
+      expect(result.out).not.toContain('most likely exploited first')
+      expect(result.out).not.toContain('EPSS 0%')
+    },
+  )
+
+  it('preserves the severity order and labels it when exploit data are disabled', async () => {
+    const result = await cli([...args, '--no-priority'])
+    expect(result.out).not.toContain('most likely exploited first')
+    expect(result.out).toContain('severity')
+    expect(result.out).not.toContain('could not reach')
+  })
+})
+
+describe('CLI option validation before reads, writes or network requests', () => {
+  it.each(['check', 'scan', 'licenses'])(
+    'offers help for %s and rejects spare positional arguments',
+    async (name) => {
+      const help = await cli([name, '-h'])
+      expect(help).toMatchObject({ code: 0, calls: [] })
+      expect(help.out).toContain('Usage:')
+      const paths = await cli([name, 'absent', 'also-absent'])
+      expect(paths).toMatchObject({ code: 2, calls: [] })
+      expect(paths.err).toContain('project directory')
+    },
+  )
+  it.each([
+    ['check', '--sort', 'source'],
+    ['check', '--lang', 'other'],
+    ['scan', '--lang', 'fr'],
+    ['check', '--profile', 'other'],
+    ['scan', '--profile', 'other'],
+    ['scan', '--workspace', 'all', '--compare', 'file.json'],
+    ['scan', '--build-analysis', 'analysis.json', '--from-sbom', 'bom.json'],
+    ['scan', '--build-analysis', 'analysis.json', '--workspace', 'all'],
+    ['check', '--baseline', '--comment-file', 'file.md'],
+  ])('stops %s %s %s on a bad option', async (name, ...args) => {
+    const result = await cli([name, 'absent', ...args])
+    expect(result).toMatchObject({ code: 2, calls: [] })
+    expect(result.err).toMatch(/Unknown|Cannot|requires/)
   })
 })

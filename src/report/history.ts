@@ -1,9 +1,14 @@
 import type { HistoryPoint } from '../core/history.js'
+import { releaseLabel } from '../core/text.js'
 import { escapeHtml } from './escape.js'
 import type { Language } from './i18n/index.js'
 import { type ReviewTable, renderReviewTable } from './table.js'
 
-export function historyTable(points: HistoryPoint[], lang: Language = 'en'): ReviewTable {
+export function historyTable(
+  points: HistoryPoint[],
+  lang: Language = 'en',
+  filtered = false,
+): ReviewTable {
   const de = lang === 'de'
   return {
     title: de ? 'Scanverlauf' : 'Scan history',
@@ -46,7 +51,7 @@ export function historyTable(points: HistoryPoint[], lang: Language = 'en'): Rev
       const delta = p.activeDelta
       return [
         new Date(p.timestamp).toISOString().slice(0, 16).replace('T', ' '),
-        `${p.project.name}@${p.project.version}`,
+        releaseLabel(p.project),
         de ? (p.scope === 'all' ? 'Alle' : 'Produktion') : p.scope,
         p.source === 'sbom' ? 'SBOM' : 'Lockfile',
         String(p.components),
@@ -85,11 +90,13 @@ export function historyTable(points: HistoryPoint[], lang: Language = 'en'): Rev
     ],
     notes: points.length
       ? []
-      : [
-          de
-            ? 'Mit scan --history den ersten Eintrag speichern.'
-            : 'Run scan --history to save the first entry.',
-        ],
+      : filtered
+        ? [de ? 'Keine Scans entsprechen den Filtern.' : 'No scans match these filters.']
+        : [
+            de
+              ? 'Mit scan --history den ersten Eintrag speichern.'
+              : 'Run scan --history to save the first entry.',
+          ],
   }
 }
 

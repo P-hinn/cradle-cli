@@ -1,0 +1,308 @@
+{
+  "started": "2026-12-28T09:26:33.375Z",
+  "finished": "2026-12-28T09:26:38.679Z",
+  "node": "v26.15.1",
+  "platform": "darwin",
+  "arch": "arm64",
+  "cpu": "Apple M4 Pro",
+  "script": "346a1a5f9c7d6b384f8b31044409a9bda3f764d10f30fbe691bdfe8e5e60d0de",
+  "bundles": {
+    "cli/index.js": "17447ed6b673e76c965935267498b99e3ce5667dd7b45e4227ff416f5440d42d",
+    "index.js": "0fbabfbe0ced0557bac20e89e47b7c0b235b246c78b4812cdccd3c1cacb64e83",
+    "sarif-CkZiqkrB.js": "9ffa2ff39df1a23bb027b09cc5bbf904ea3d5d122961f241d8268fcfb178ea95"
+  },
+  "runs": 5,
+  "largeFileBytes": 33554432,
+  "results": [
+    {
+      "id": "maps",
+      "size": 1500,
+      "msMedian": 24.6995,
+      "rssMiBMedian": 90.390625,
+      "sha256": "e0149b029ea59af0af072a85c0eb5913288b2108785ca3b62e3eaafe15b95389",
+      "samples": [
+        {
+          "ms": 25.871750000000006,
+          "maxRssKiB": 92800
+        },
+        {
+          "ms": 24.354750000000003,
+          "maxRssKiB": 92560
+        },
+        {
+          "ms": 24.6995,
+          "maxRssKiB": 92560
+        },
+        {
+          "ms": 23.816542000000005,
+          "maxRssKiB": 92032
+        },
+        {
+          "ms": 24.998334000000007,
+          "maxRssKiB": 92896
+        }
+      ]
+    },
+    {
+      "id": "segments",
+      "size": 350000,
+      "msMedian": 17.190666,
+      "rssMiBMedian": 90.53125,
+      "sha256": "691c0247748f859fd55b2508d1745989d8eafc5f09278dbefc6ae6dc5f877c9c",
+      "samples": [
+        {
+          "ms": 17.046542000000002,
+          "maxRssKiB": 92704
+        },
+        {
+          "ms": 17.832375,
+          "maxRssKiB": 92976
+        },
+        {
+          "ms": 21.237792,
+          "maxRssKiB": 92864
+        },
+        {
+          "ms": 17.190666,
+          "maxRssKiB": 92128
+        },
+        {
+          "ms": 17.073292000000002,
+          "maxRssKiB": 92400
+        }
+      ]
+    },
+    {
+      "id": "modules",
+      "size": 16384,
+      "msMedian": 49.775042,
+      "rssMiBMedian": 103.53125,
+      "sha256": "a0445c5daca190d2c8e3d4a93c148ba5a4a560dfeeb54108deb8a3ad9d86dd68",
+      "samples": [
+        {
+          "ms": 50.414584,
+          "maxRssKiB": 105008
+        },
+        {
+          "ms": 49.775042,
+          "maxRssKiB": 105856
+        },
+        {
+          "ms": 50.37137500000001,
+          "maxRssKiB": 106016
+        },
+        {
+          "ms": 48.782666,
+          "maxRssKiB": 106080
+        },
+        {
+          "ms": 49.206416999999995,
+          "maxRssKiB": 106288
+        }
+      ]
+    },
+    {
+      "id": "graph",
+      "size": 3000,
+      "msMedian": 1.9862919999999988,
+      "rssMiBMedian": 85.453125,
+      "sha256": "9af21932c918d4838955bdaeae81a3d17e3bfefc21695ac35c0604c87e246603",
+      "samples": [
+        {
+          "ms": 1.8215420000000009,
+          "maxRssKiB": 87632
+        },
+        {
+          "ms": 2.387332999999998,
+          "maxRssKiB": 87504
+        },
+        {
+          "ms": 1.9862919999999988,
+          "maxRssKiB": 87520
+        },
+        {
+          "ms": 2.018208999999999,
+          "maxRssKiB": 87200
+        },
+        {
+          "ms": 1.865040999999998,
+          "maxRssKiB": 86912
+        }
+      ]
+    },
+    {
+      "id": "vex",
+      "size": 1600,
+      "msMedian": 2.635832999999998,
+      "rssMiBMedian": 76.984375,
+      "sha256": "acec9275de274011f1637cc73c7507ad9cbb67314878b5647050635337b38509",
+      "samples": [
+        {
+          "ms": 2.778334000000001,
+          "maxRssKiB": 78832
+        },
+        {
+          "ms": 3.0115830000000017,
+          "maxRssKiB": 79216
+        },
+        {
+          "ms": 2.6032089999999997,
+          "maxRssKiB": 78944
+        },
+        {
+          "ms": 2.579540999999999,
+          "maxRssKiB": 78576
+        },
+        {
+          "ms": 2.635832999999998,
+          "maxRssKiB": 78688
+        }
+      ]
+    },
+    {
+      "id": "production",
+      "size": 6000,
+      "msMedian": 16.858041999999998,
+      "rssMiBMedian": 96.046875,
+      "sha256": "925a809d9e62d15216ae3d18458aa9a3203faac1fbc6fa4972778222c1dd9fb0",
+      "samples": [
+        {
+          "ms": 19.647375000000004,
+          "maxRssKiB": 98272
+        },
+        {
+          "ms": 16.858041999999998,
+          "maxRssKiB": 98704
+        },
+        {
+          "ms": 16.656458,
+          "maxRssKiB": 98352
+        },
+        {
+          "ms": 17.575292000000005,
+          "maxRssKiB": 97744
+        },
+        {
+          "ms": 16.492584,
+          "maxRssKiB": 98528
+        }
+      ]
+    },
+    {
+      "id": "tiny/analyze-build",
+      "size": 2000,
+      "msMedian": 99.154417,
+      "rssMiBMedian": 91.6875,
+      "sha256": "362088e1311cc398a946e847aa6f91194ee270356f3bf12a16969577fdd521c0",
+      "samples": [
+        {
+          "ms": 99.154417,
+          "maxRssKiB": 92720
+        },
+        {
+          "ms": 106.62995900000001,
+          "maxRssKiB": 93920
+        },
+        {
+          "ms": 92.762541,
+          "maxRssKiB": 93888
+        },
+        {
+          "ms": 100.002792,
+          "maxRssKiB": 93904
+        },
+        {
+          "ms": 88.415666,
+          "maxRssKiB": 93280
+        }
+      ]
+    },
+    {
+      "id": "tiny/verify-artifact",
+      "size": 2000,
+      "msMedian": 81.024625,
+      "rssMiBMedian": 84,
+      "sha256": "8b0fd127eb5b7a45ba582031aded300538b8c735b3552866ccf685dea427cf7b",
+      "samples": [
+        {
+          "ms": 75.0695,
+          "maxRssKiB": 86016
+        },
+        {
+          "ms": 91.459833,
+          "maxRssKiB": 86672
+        },
+        {
+          "ms": 81.024625,
+          "maxRssKiB": 85712
+        },
+        {
+          "ms": 89.900375,
+          "maxRssKiB": 86192
+        },
+        {
+          "ms": 71.088083,
+          "maxRssKiB": 85552
+        }
+      ]
+    },
+    {
+      "id": "large/analyze-build",
+      "size": 6,
+      "msMedian": 112.53179200000001,
+      "rssMiBMedian": 78.5625,
+      "sha256": "cda4cea8c1b048e3fe09d2404b593b5d4d7987add8ea0331551286e08d5782e8",
+      "samples": [
+        {
+          "ms": 112.53179200000001,
+          "maxRssKiB": 80464
+        },
+        {
+          "ms": 113.986792,
+          "maxRssKiB": 80448
+        },
+        {
+          "ms": 135.20133299999998,
+          "maxRssKiB": 80528
+        },
+        {
+          "ms": 108.746083,
+          "maxRssKiB": 80192
+        },
+        {
+          "ms": 108.257583,
+          "maxRssKiB": 79248
+        }
+      ]
+    },
+    {
+      "id": "large/verify-artifact",
+      "size": 6,
+      "msMedian": 103.02775,
+      "rssMiBMedian": 77.171875,
+      "sha256": "7117c89220a9a0b3d5cd57f654cde2b163dd70209417882644cfa8766618b830",
+      "samples": [
+        {
+          "ms": 104.495292,
+          "maxRssKiB": 77920
+        },
+        {
+          "ms": 105.270708,
+          "maxRssKiB": 77984
+        },
+        {
+          "ms": 102.931417,
+          "maxRssKiB": 79568
+        },
+        {
+          "ms": 103.02775,
+          "maxRssKiB": 79024
+        },
+        {
+          "ms": 102.528916,
+          "maxRssKiB": 79200
+        }
+      ]
+    }
+  ]
+}

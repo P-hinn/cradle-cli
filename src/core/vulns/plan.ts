@@ -1,8 +1,10 @@
 import semver from 'semver'
 import type { DependencyGraph, Finding, ResolveNote, Severity } from '../../types/index.js'
-import { publishedTargets } from '../readiness/registry.js'
+import { publishedTargets, registryCandidate } from '../readiness/registry.js'
 import type { RootManifest } from '../resolve/graph.js'
+import { productIdentity } from '../resolve/product.js'
 import { type ChangeKind, versionChange } from '../sbom/diff.js'
+import { upgradeCandidate } from './affected.js'
 import { lowestFix } from './findings.js'
 import { type OsvClientOptions, packageKey, queryOsv } from './osv.js'
 import { severityRank } from './severity.js'
@@ -41,20 +43,18 @@ export interface UpgradePlan {
   priorityUnavailable: readonly string[]
 }
 
-function candidate(group: Finding[]): string | null {
+function candidate(group: Finding[]) {
   let target: string | null = null
+  const withoutFix: string[] = []
   for (const finding of group) {
-    const fix = finding.fixedIn
-    if (
-      !fix ||
-      !semver.valid(fix) ||
-      !semver.valid(finding.component.version) ||
-      !semver.gt(fix, finding.component.version)
-    )
+    const fix = upgradeCandidate(finding.component.version, finding.fixedIn)
+    if (!fix) {
+      withoutFix.push(finding.id)
       continue
+    }
     if (!target || semver.gt(fix, target)) target = fix
   }
-  return target
+  return { target, withoutFix: distinct(withoutFix) }
 }
 
 /** Generate only literal, exact registry installs. Skip aliases, local packages,
@@ -76,7 +76,11 @@ function installCommand(
     return null
   const prod = manifest.dependencies?.[name]
   const dev = manifest.devDependencies?.[name]
-  if ((prod && dev) || manifest.optionalDependencies?.[name] || manifest.peerDependencies?.[name])
+  if (
+    (prod !== undefined && dev !== undefined) ||
+    manifest.optionalDependencies?.[name] !== undefined ||
+    manifest.peerDependencies?.[name] !== undefined
+  )
     return null
   const range = prod ?? dev
   if (typeof range !== 'string' || !range.trim() || !semver.satisfies(from, range)) return null
@@ -118,12 +122,30 @@ export async function planUpgrades(
   }
   const steps: UpgradeStep[] = []
   const direct = new Set(graph.edges.get(graph.root.bomRef) ?? [])
-  const local = new Set(graph.components.filter((c) => c.workspace).map((c) => c.name))
+  // An alias can share a semver range with a healthy installation under
+  // the published name. An install by that name would change the wrong edge.
+  const manual = new Set<string>()
+  for (const component of graph.components) {
+    if (component.workspace) manual.add(component.name)
+    if (!registryCandidate(component) || component.requests?.some((r) => r.name !== component.name))
+      manual.add(packageKey(component.name, component.version))
+  }
+  for (const note of graph.notes)
+    if (
+      [
+        'aliased-dependency',
+        'git-dependency',
+        'local-dependency',
+        'patched-dependency',
+        'bundled-dependency',
+      ].includes(note.kind)
+    )
+      manual.add(note.subject)
   for (const group of grouped.values()) {
     const first = group[0]
     if (!first) continue
     const { name, version: from } = first.component
-    const target = candidate(group)
+    const { target, withoutFix } = candidate(group)
     let severity: Severity = 'unknown'
     let epss: number | null = null
     for (const f of group) {
@@ -137,7 +159,7 @@ export async function planUpgrades(
       change: target ? versionChange(from, target) : null,
       direct: group.some((f) => direct.has(f.component.bomRef)),
       advisories: distinct(group.map((f) => f.id)),
-      withoutFix: distinct(group.filter((f) => !f.fixedIn).map((f) => f.id)),
+      withoutFix,
       checkedTargets: [],
       targetAdvisories: [],
       parents: distinct(group.flatMap((f) => f.dependents).filter((p) => p !== graph.root.name)),
@@ -186,7 +208,8 @@ export async function planUpgrades(
     else if (graph.source) step.action = 'review-supplier'
     else if (!step.direct) step.action = 'review-parent'
     else {
-      if (!local.has(step.name)) step.command = installCommand(graph, options.manifest, step)
+      if (!manual.has(step.name) && !manual.has(packageKey(step.name, step.from)))
+        step.command = installCommand(graph, options.manifest, step)
       step.action = step.command ? 'upgrade' : 'review-manifest'
       if (step.command) toConfirm.push({ name: step.name, version: step.target })
     }
@@ -209,7 +232,7 @@ export async function planUpgrades(
   )
   return {
     schemaVersion: 1,
-    project: { name: graph.root.name, version: graph.root.version },
+    project: productIdentity(graph.root),
     packageManager: graph.packageManager,
     steps,
     notes: graph.notes,

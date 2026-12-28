@@ -20,6 +20,146 @@ const chunk = {
   modules: { [moduleId]: { renderedLength: 12, originalLength: 22 } },
   imports: ['debug'],
 }
+describe('output attribution boundaries', () => {
+  it.each([
+    { declared: false, sizes: [2000, 0] },
+    { declared: true, sizes: [2, 2] },
+  ])('refuses impossible esbuild contributions for %j', async ({ declared, sizes }) => {
+    const result = analyzeBuild(
+      await buildInput({
+        completeMetadata: true,
+        artifacts: [{ path: 'app.js', content: 'abc' }],
+        metadata: [
+          {
+            path: 'meta.json',
+            data: {
+              inputs: {},
+              outputs: {
+                'dist/app.js': {
+                  ...(declared ? { bytes: 3 } : {}),
+                  inputs: {
+                    [moduleId]: { bytesInOutput: sizes[0] },
+                    'src/main.js': { bytesInOutput: sizes[1] },
+                    'node_modules/debug/index.js': { bytesInOutput: 0 },
+                  },
+                },
+              },
+            },
+          },
+        ],
+      }),
+    )
+    expect(result.summary.states.BUILD_INCLUDED).toBe(0)
+    expect(result.summary.excluded).toBe(0)
+    expect(result.completeMetadata).toBe(false)
+    expect(result.issues.map((i) => i.code)).toContain('invalid-contribution')
+    expect(lookup(result).evidence.some((e) => e.signal === 'unbound')).toBe(true)
+  })
+
+  it('does not count the metadata export itself as payload', async () => {
+    const result = analyzeBuild(
+      await buildInput({
+        artifacts: [{ path: 'meta.json', content: '{}' }],
+        metadata: [
+          {
+            path: 'dist/meta.json',
+            data: { fileName: 'meta.json', modules: { [moduleId]: { renderedLength: 2 } } },
+          },
+        ],
+      }),
+    )
+    expect(result.summary.states.BUILD_INCLUDED).toBe(0)
+    expect(result.issues.map((i) => i.code)).toContain('no-payload')
+  })
+
+  it('never selects a hoisted version from a bare external with multiple candidates', async () => {
+    const result = await read({ ...chunk, modules: {}, imports: ['ms'] }, true)
+    expect(result.summary.excluded).toBe(0)
+    expect(result.issues.map((i) => i.code)).toContain('ambiguous-installation')
+    expect(
+      result.components.filter((c) => c.name === 'ms').every((c) => c.delivery === 'unknown'),
+    ).toBe(true)
+  })
+
+  it('keeps competing workspace aliases ambiguous regardless of manifest order', async () => {
+    const manifests = [
+      { path: 'a/package.json', manifest: { dependencies: { compat: 'npm:ms@2.0.0' } } },
+      { path: 'b/package.json', manifest: { dependencies: { compat: 'npm:debug@4.3.7' } } },
+    ]
+    for (const ordered of [manifests, [...manifests].reverse()]) {
+      const result = analyzeBuild(
+        await buildInput({
+          method: 'metadata',
+          completeMetadata: true,
+          metadata: [
+            { path: 'out.json', data: { ...chunk, modules: {}, imports: ['compat/helpers'] } },
+          ],
+          manifests: ordered,
+        }),
+      )
+      expect(result.summary.excluded).toBe(0)
+      expect(result.issues.map((i) => i.code)).toContain('ambiguous-alias')
+      for (const component of result.components.filter((c) => c.location)) {
+        expect(component.evidence.some((e) => e.signal === 'unbound')).toBe(true)
+        expect(component.delivery).toBe('unknown')
+      }
+    }
+  })
+
+  it('reports an alias conflict even when neither target appears in the lockfile', async () => {
+    const manifests = ['left', 'right'].map((name) => ({
+      path: `${name}/package.json`,
+      manifest: { dependencies: { compat: `npm:${name}@1` } },
+    }))
+    const report = analyzeBuild(
+      await buildInput({
+        method: 'metadata',
+        completeMetadata: true,
+        manifests,
+        metadata: [
+          { path: 'chunk.json', data: { ...chunk, modules: {}, imports: ['compat/helpers'] } },
+        ],
+      }),
+    )
+    expect(report.issues).toContainEqual(
+      expect.objectContaining({ code: 'ambiguous-alias', origin: 'chunk.json' }),
+    )
+    expect(report.components.find((c) => c.name === 'compat')).toMatchObject({
+      delivery: 'unknown',
+    })
+    expect(report.summary.excluded).toEqual(0)
+  })
+
+  it('keeps repeated declarations of the same unique alias usable', async () => {
+    const result = analyzeBuild(
+      await buildInput({
+        method: 'metadata',
+        completeMetadata: true,
+        metadata: [
+          { path: 'out.json', data: { ...chunk, modules: {}, imports: ['compat/helpers'] } },
+        ],
+        manifests: ['a', 'b'].map((dir) => ({
+          path: `${dir}/package.json`,
+          manifest: { dependencies: { compat: 'npm:debug@4.3.7' } },
+        })),
+      }),
+    )
+    expect(lookup(result, 'node_modules/debug').state).toBe('EXCLUDED')
+  })
+
+  it('does not treat a relative external file as an npm package', async () => {
+    const result = await read(
+      {
+        inputs: {},
+        outputs: { 'app.js': { inputs: {}, imports: [{ path: './debug', external: true }] } },
+      },
+      true,
+    )
+    expect(lookup(result, 'node_modules/debug').state).toBe('RESOLVED')
+    expect(result.summary.excluded).toBe(0)
+  })
+})
+
 describe('Rollup', () => {
   it.each([{ output: [chunk] }, [chunk], { 'app.js': chunk }, chunk].map((data) => ({ data })))(
     'accepts build and plugin exports',
@@ -73,6 +213,15 @@ describe('Rollup', () => {
 })
 
 describe('webpack stats', () => {
+  it('keeps codeGenerated false when a module is repeated directly in chunk stats', async () => {
+    const module = { name: moduleId, chunks: [7], codeGenerated: false }
+    const result = await read({
+      chunks: [{ id: 7, files: ['app.js'], modules: [module] }],
+      modules: [module],
+    })
+    expect(lookup(result).state).toBe('UNKNOWN')
+    expect(lookup(result).evidence.map((e) => e.signal)).toContain('input')
+  })
   it('inherits numeric and string IDs, groups concatenated children and keeps orphan evidence', async () => {
     const data = {
       children: [

@@ -43,6 +43,28 @@ describe('normalizeLicense', () => {
     ])
   })
 
+  it('prefers a usable license and skips malformed legacy entries without changing the order', () => {
+    const licenses = [
+      null,
+      2,
+      'ISC',
+      {},
+      [],
+      { type: 'MIT' },
+      { type: 17 },
+      { type: 'BSD-2-Clause' },
+    ]
+    expect(normalizeLicense({ license: { type: 'Apache-2.0' }, licenses })).toEqual([
+      { kind: 'id', id: 'Apache-2.0' },
+    ])
+    for (const license of [null, {}, { type: ' ' }, [], true]) {
+      expect(normalizeLicense({ license, licenses })).toEqual([
+        { kind: 'id', id: 'MIT' },
+        { kind: 'id', id: 'BSD-2-Clause' },
+      ])
+    }
+  })
+
   it('returns nothing when no licence is declared, so the gap stays visible', () => {
     expect(normalizeLicense({})).toEqual([])
     expect(normalizeLicense({ license: '   ' })).toEqual([])

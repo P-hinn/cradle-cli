@@ -1,5 +1,6 @@
 import type { LicenseReason, LicenseReport } from '../core/sbom/policy.js'
-import type { Language } from './i18n/index.js'
+import { releaseLabel } from '../core/text.js'
+import { type Language, strings } from './i18n/index.js'
 import type { ReviewTable } from './table.js'
 
 export function licenseTable(
@@ -37,7 +38,7 @@ export function licenseTable(
       ? 'Lizenzinventar'
       : 'License inventory'
   return {
-    title: `${title} · ${report.project.name}@${report.project.version}`,
+    title: `${title} · ${releaseLabel(report.project)}`,
     summary: `${labels.blocked} ${blocked} · ${labels.review} ${review} · ${labels.allowed} ${allowed}`,
     columns: de
       ? ['Paket', 'Version', 'Lizenz', 'Ergebnis', 'Grund']
@@ -47,7 +48,9 @@ export function licenseTable(
       .map((e) => [
         e.name,
         e.version || '—',
-        e.licenses.join(' AND ') || '—',
+        e.partial
+          ? strings(lang).licences.partial(e.licenses.join(', '))
+          : e.licenses.join(' AND ') || '—',
         labels[e.decision],
         e.reasons.map((reason) => reasons[reason]).join(', '),
       ]),

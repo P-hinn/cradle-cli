@@ -1,28 +1,22 @@
-import { existsSync } from 'node:fs'
-import { mkdir, readFile, writeFile } from 'node:fs/promises'
+import { mkdir } from 'node:fs/promises'
 import { basename, isAbsolute, join, relative as pathRelative, resolve } from 'node:path'
-import { parseArgs } from 'node:util'
-import {
-  diffAgainstBaseline,
-  parseBaseline,
-  serializeBaseline,
-  toBaseline,
-} from '../core/baseline/diff.js'
+import { diffAgainstBaseline, serializeBaseline, toBaseline } from '../core/baseline/diff.js'
 import { CradleError } from '../core/errors.js'
-import { BSI_TR_03183_2, checkBsiProfile } from '../core/readiness/profiles/bsi-tr-03183.js'
+import { checkBsiProfile } from '../core/readiness/profiles/bsi-tr-03183.js'
 import { buildBom } from '../core/sbom/cyclonedx.js'
 import { evaluateLicenses } from '../core/sbom/policy.js'
+import { readTextFile } from '../core/utf8.js'
 import {
   describeReasons,
   describeThresholds,
   failingFindings,
+  formatEpss,
   type GateFailure,
   type GateThresholds,
   gateIsOff,
 } from '../core/vulns/gate.js'
 import { byExploitPriority, cvesOf, EPSS_SOURCE, KEV_SOURCE } from '../core/vulns/priority.js'
-import { severityRank } from '../core/vulns/severity.js'
-import { isLanguage, LANGUAGES } from '../report/i18n/index.js'
+import { ordinal } from '../report/i18n/en.js'
 import { licenseTable } from '../report/licenses.js'
 import { buildPullRequestComment } from '../report/markdown.js'
 import {
@@ -41,13 +35,15 @@ import {
   type Severity,
 } from '../types/index.js'
 import { TOOL_NAME, TOOL_VERSION } from '../version.generated.js'
+import { parseCommand } from './arguments.js'
 import { escapeMessage, toAnnotations } from './github.js'
 import { readLicensePolicy } from './licenses.js'
+import { projectFiles, protectInputs, reportDirectory, writeText } from './output.js'
 import { type PipelineOptions, runPipeline } from './pipeline.js'
-import { creatorFrom, readConfig } from './readiness.js'
-import { workspaceTarget } from './workspace-target.js'
+import { creatorFrom, readBaseline, readConfig } from './readiness.js'
+import { parseLanguage, parseProfile } from './review.js'
 
-export const CHECK_HELP = `cradle check — fail CI on findings that are new since the baseline
+const CHECK_HELP = `cradle check — fail CI on findings that are new since the baseline
 
 Usage:
   cradle check [path] [options]
@@ -78,7 +74,8 @@ Options:
                         shipped product's frozen tree, or a supplier's SBOM
   --no-priority         Skip the EPSS and CISA KEV lookup
   --sort <order>        severity (default) or exploit, which puts what CISA
-                        knows is being exploited first, then EPSS, then severity
+                        lists first, then EPSS and severity. Applies before
+                        truncation in Markdown and --comment-file too.
   --workspace <name>    Gate one workspace package instead of the repository.
                         Its baseline lives in that package's own .cradle/
   --lang <en|de>        Language of the markdown comment (default: en)
@@ -107,38 +104,34 @@ export async function runCheck(
   stdout: NodeJS.WritableStream,
   dependencies: CheckDependencies = {},
 ): Promise<number> {
-  const { values, positionals } = parseArgs({
-    args: argv,
-    allowPositionals: true,
-    options: {
-      'fail-on': { type: 'string', default: 'high' },
-      // Additive to --fail-on, not alternatives to it: a finding fails on any
-      // threshold it crosses. `--fail-on never --fail-on-kev` is the gate that
-      // only reacts to active exploitation.
-      'fail-on-kev': { type: 'boolean', default: false },
-      'fail-on-epss': { type: 'string' },
-      // --baseline and --no-baseline are not opposites here: one writes the
-      // baseline, the other ignores it. They are declared as two literal
-      // options because node's parseArgs has no --no- prefix support anyway.
-      baseline: { type: 'boolean', default: false },
-      'no-baseline': { type: 'boolean', default: false },
-      format: { type: 'string', default: 'text' },
-      'include-dev': { type: 'boolean', default: false },
-      'require-complete': { type: 'boolean', default: false },
-      'no-cache': { type: 'boolean', default: false },
-      'license-policy': { type: 'string' },
-      'from-sbom': { type: 'string' },
-      'no-priority': { type: 'boolean', default: false },
-      sort: { type: 'string', default: 'severity' },
-      'comment-file': { type: 'string' },
-      'artifact-name': { type: 'string' },
-      offline: { type: 'boolean', default: false },
-      workspace: { type: 'string' },
-      profile: { type: 'string' },
-      lang: { type: 'string', default: 'en' },
-      'output-dir': { type: 'string' },
-      help: { type: 'boolean', short: 'h', default: false },
-    },
+  const { values, positionals } = parseCommand(argv, {
+    'fail-on': { type: 'string', default: 'high' },
+    // Additive to --fail-on, not alternatives to it: a finding fails on any
+    // threshold it crosses. `--fail-on never --fail-on-kev` is the gate that
+    // only reacts to active exploitation.
+    'fail-on-kev': { type: 'boolean', default: false },
+    'fail-on-epss': { type: 'string' },
+    // --baseline and --no-baseline are not opposites here: one writes the
+    // baseline, the other ignores it. They are declared as two literal
+    // options because node's parseArgs has no --no- prefix support anyway.
+    baseline: { type: 'boolean', default: false },
+    'no-baseline': { type: 'boolean', default: false },
+    format: { type: 'string', default: 'text' },
+    'include-dev': { type: 'boolean', default: false },
+    'require-complete': { type: 'boolean', default: false },
+    'no-cache': { type: 'boolean', default: false },
+    'license-policy': { type: 'string' },
+    'from-sbom': { type: 'string' },
+    'no-priority': { type: 'boolean', default: false },
+    sort: { type: 'string', default: 'severity' },
+    'comment-file': { type: 'string' },
+    'artifact-name': { type: 'string' },
+    offline: { type: 'boolean', default: false },
+    workspace: { type: 'string' },
+    profile: { type: 'string' },
+    lang: { type: 'string', default: 'en' },
+    'output-dir': { type: 'string' },
+    help: { type: 'boolean', short: 'h', default: false },
   })
 
   if (values.help === true) {
@@ -148,28 +141,15 @@ export async function runCheck(
 
   if (positionals.length > 1)
     throw new CradleError('Expected one project directory.', 'Use cradle check [path] [options].')
-  const lang = values.lang
-  if (!isLanguage(lang)) {
-    throw new CradleError(
-      `Unknown --lang '${lang}'`,
-      `cradle writes its output in: ${LANGUAGES.join(', ')}.`,
-    )
-  }
-
-  const profile = values.profile
-  if (profile !== undefined && profile !== BSI_TR_03183_2.id) {
-    throw new CradleError(
-      `Unknown --profile '${profile}'`,
-      `The only profile cradle ships is ${BSI_TR_03183_2.id} (BSI TR-03183-2 v${BSI_TR_03183_2.version}).`,
-    )
-  }
+  const lang = parseLanguage(values.lang)
+  const profile = parseProfile(values.profile)
 
   const sort = values.sort
   if (sort !== 'severity' && sort !== 'exploit') {
     throw new CradleError(
       `Unknown --sort '${sort}'`,
       'Use severity (the default) or exploit. The sort order changes what you look at first; ' +
-        'it never changes the exit code, which stays CVSS-based.',
+        'it never changes the selected failure thresholds.',
     )
   }
 
@@ -226,7 +206,6 @@ export async function runCheck(
   const policy = await readLicensePolicy(values['license-policy'])
   const projectDir = resolve(positionals[0] ?? process.cwd())
   const outputOverride = values['output-dir']
-  const rootOutputDir = resolve(projectDir, outputOverride ?? '.cradle')
   const now = (dependencies.now ?? (() => new Date()))()
 
   // Deliberately one package, never `all`. A gate produces one exit code and, in
@@ -243,9 +222,31 @@ export async function runCheck(
     )
   }
 
+  const rootOutputDir = await reportDirectory(projectDir, outputOverride)
+  const commentFile = values['comment-file']
+  if (commentFile !== undefined) {
+    await protectInputs(
+      {
+        ...projectFiles(projectDir),
+        SBOM: values['from-sbom'],
+        'license policy': values['license-policy'],
+        configuration: join(rootOutputDir, 'config.json'),
+        VEX: join(rootOutputDir, 'vex.json'),
+        baseline: join(rootOutputDir, 'baseline.json'),
+      },
+      [resolve(commentFile)],
+    )
+  }
+  // An imported SBOM always has an explicit workspace output or uses the root.
+  if (values.baseline && values['from-sbom'] !== undefined) {
+    await protectInputs({ SBOM: values['from-sbom'] }, [join(rootOutputDir, 'baseline.json')])
+  }
+
   const repo = await runPipeline({
     projectDir,
     outputDir: rootOutputDir,
+    workspace,
+    outputOverride,
     includeDev: values['include-dev'] === true,
     offline: values.offline === true,
     useCache: values['no-cache'] !== true,
@@ -256,40 +257,31 @@ export async function runCheck(
     ...(dependencies.cache === undefined ? {} : { cache: dependencies.cache }),
   })
 
-  // Sliced from the repository-wide run, never resolved separately: a gate and a
-  // report about the same package must not disagree about a version.
-  const target =
-    workspace === undefined
-      ? {
-          graph: repo.graph,
-          findings: repo.findings,
-          suppressed: repo.suppressed,
-          outputDir: rootOutputDir,
-        }
-      : await workspaceTarget({
-          repo: repo.graph,
-          name: workspace,
-          projectDir,
-          rootOutputDir,
-          outputOverride,
-          osvByPackage: repo.osvByPackage,
-          signals: repo.signals,
-          offline: values.offline === true,
-          now,
-        })
-
+  const target = repo.targets[0]
   const result = { ...repo, ...target }
   if (values['require-complete'] && result.graph.notes.length) {
     const note = result.graph.notes[0]
     throw new CradleError(
       `Incomplete dependency inventory (${result.graph.notes.length} notes). ${note?.subject} · ${note?.kind}`,
-      'Run cradle scan and review the resolution notes.',
+      [note?.requiredBy && note.message, 'Run cradle scan and review the resolution notes.']
+        .filter(Boolean)
+        .join(' '),
     )
   }
   const outputDir = target.outputDir
   const config = await readConfig(rootOutputDir)
   const creator = creatorFrom(config)
   const baselinePath = join(outputDir, 'baseline.json')
+  if (commentFile !== undefined && target.graph.projectDir !== projectDir) {
+    await protectInputs(
+      {
+        ...projectFiles(target.graph.projectDir),
+        baseline: baselinePath,
+        VEX: join(outputDir, 'vex.json'),
+      },
+      [resolve(commentFile)],
+    )
+  }
 
   // `--baseline` accepts what is there today and says nothing about pass or
   // fail; that is the whole point of adopting a backlog.
@@ -302,7 +294,7 @@ export async function runCheck(
       scope: result.graph.includeDev ? 'all' : 'production',
     })
     await mkdir(outputDir, { recursive: true })
-    await writeFile(baselinePath, serializeBaseline(document), 'utf8')
+    await writeText(baselinePath, serializeBaseline(document))
 
     if (format === 'json') {
       stdout.write(serializeBaseline(document))
@@ -333,7 +325,7 @@ export async function runCheck(
           offline: values.offline === true,
         })
 
-  const baseline = values['no-baseline'] === true ? undefined : await loadBaseline(baselinePath)
+  const baseline = values['no-baseline'] === true ? undefined : await readBaseline(baselinePath)
   if (baseline?.project.name && baseline.project.name !== result.graph.root.name) {
     throw new CradleError(
       `Baseline for ${baseline.project.name} does not match ${result.graph.root.name}`,
@@ -348,7 +340,11 @@ export async function runCheck(
     )
   }
   // An offline run has no evidence that accepted findings have disappeared.
-  const diff = diffAgainstBaseline(result.findings, values.offline ? undefined : baseline)
+  // The resolver already orders by severity. Rank once before splitting
+  // into new and accepted findings, so the gate and annotations agree.
+  const findings =
+    sort === 'exploit' ? result.findings.toSorted(byExploitPriority) : result.findings
+  const diff = diffAgainstBaseline(findings, values.offline ? undefined : baseline)
   // Optional enrichment may fail without breaking a scan. An explicitly
   // requested gate, however, must not pass when its data source is down.
   const unavailable = result.priorityUnavailable.filter(
@@ -383,6 +379,8 @@ export async function runCheck(
       componentCount: result.graph.components.length,
       offline: values.offline,
       licenseBlocked,
+      sort,
+      priorityUnavailable: result.priorityUnavailable,
       diff,
       suppressed: result.suppressed.length,
       failing,
@@ -411,8 +409,7 @@ export async function runCheck(
       comment += `\n${renderReviewTable(table, 'markdown')}`
     }
     if (profileReport) comment += `\n${renderProfileMarkdown(profileReport)}\n`
-    if (values['comment-file'] !== undefined)
-      await writeFile(resolve(values['comment-file']), comment, 'utf8')
+    if (commentFile !== undefined) await writeText(resolve(commentFile), comment)
     if (format === 'markdown') {
       stdout.write(comment)
       return exitCode
@@ -451,6 +448,10 @@ export async function runCheck(
         `::warning title=Inventory::${escapeMessage(`${note.subject} · ${note.message}`)}\n`,
       )
     if (values.offline) stdout.write('::warning::Vulnerability check skipped (--offline).\n')
+    if (sort === 'exploit' && result.priorityUnavailable.length)
+      stdout.write(
+        `::warning::Exploit signals incomplete — could not reach ${escapeMessage(result.priorityUnavailable.join(' or '))}.\n`,
+      )
     for (const annotation of toAnnotations(
       failing,
       await manifestOptions(result.graph, projectDir),
@@ -478,17 +479,15 @@ export async function runCheck(
   // the build. Feeding it only the new ones would make a dismissed finding
   // disappear from the dashboard rather than stay dismissed.
   if (format === 'sarif') {
-    const sarif = buildSarif([...result.findings, ...result.suppressed], {
+    const sarif = buildSarif([...findings, ...result.suppressed], {
       toolName: TOOL_NAME,
       toolVersion: TOOL_VERSION,
       ...(await manifestOptions(result.graph, projectDir)),
-      lockfilePath: result.graph.source
-        ? relative(result.graph.source.path, projectDir, true)
-            .replaceAll('\\', '/')
-            .split('/')
-            .map(encodeURIComponent)
-            .join('/')
-        : lockfileFor(result.graph.packageManager),
+      lockfilePath: relative(result.sourcePath, projectDir, true)
+        .replaceAll('\\', '/')
+        .split('/')
+        .map(encodeURIComponent)
+        .join('/'),
       notes: result.graph.notes,
       offline: values.offline === true,
       unavailable: result.priorityUnavailable,
@@ -501,7 +500,6 @@ export async function runCheck(
   stdout.write(
     summarize({
       diff,
-      failing,
       failures,
       thresholds,
       baseline,
@@ -522,13 +520,6 @@ export async function runCheck(
   if (profileReport !== undefined) stdout.write(renderProfileText(profileReport))
 
   return exitCode
-}
-
-/** Where a transitive finding anchors, since it is declared in no manifest. */
-function lockfileFor(manager: string): string {
-  if (manager === 'pnpm') return 'pnpm-lock.yaml'
-  if (manager === 'yarn-classic' || manager === 'yarn-berry') return 'yarn.lock'
-  return 'package-lock.json'
 }
 
 function parseThreshold(value: string | undefined): Severity | 'never' {
@@ -554,17 +545,12 @@ function parseEpss(value: string): number {
   return parsed
 }
 
-async function loadBaseline(path: string): Promise<BaselineDocument | undefined> {
-  if (!existsSync(path)) return undefined
-  return parseBaseline(await readFile(path, 'utf8'), path)
-}
-
 async function manifestOptions(graph: DependencyGraph, projectDir: string) {
   if (graph.source) return {}
   const path = join(graph.projectDir, 'package.json')
   try {
     return {
-      manifest: await readFile(path, 'utf8'),
+      manifest: await readTextFile(path),
       manifestPath: relative(path, projectDir).replaceAll('\\', '/'),
     }
   } catch {
@@ -583,7 +569,6 @@ function relative(path: string, projectDir: string, hideExternal = false): strin
 
 interface SummaryInput {
   diff: BaselineDiff
-  failing: Finding[]
   failures: GateFailure[]
   thresholds: GateThresholds
   baseline: BaselineDocument | undefined
@@ -605,13 +590,6 @@ interface SummaryInput {
  * sources are keyed on CVE. Printing "EPSS 0" there would turn absent data into
  * a claim that exploitation is unlikely.
  */
-/** 1st, 2nd, 3rd, 4th. "91th percentile" is the kind of wrong that gets noticed. */
-function ordinal(value: number): string {
-  const suffix =
-    value % 100 >= 11 && value % 100 <= 13 ? 'th' : (['th', 'st', 'nd', 'rd'][value % 10] ?? 'th')
-  return `${value}${suffix}`
-}
-
 function exploitLine(finding: Finding): string | undefined {
   const exploit = finding.exploit
   if (exploit === undefined) return undefined
@@ -627,7 +605,7 @@ function exploitLine(finding: Finding): string | undefined {
       exploit.epssPercentile === undefined
         ? ''
         : `, ${ordinal(Math.round(exploit.epssPercentile * 100))} percentile`
-    parts.push(`EPSS ${(exploit.epss * 100).toFixed(1)}%${percentile}`)
+    parts.push(`EPSS ${formatEpss(exploit.epss, 'score')}${percentile}`)
   }
   return parts.length === 0 ? undefined : parts.join(' · ')
 }
@@ -638,8 +616,11 @@ function summarize(input: SummaryInput): string {
 
   const lines = ['', `cradle ${TOOL_VERSION} · ${input.project} · ${input.scope}`, '']
 
+  const licenseFailure = '  Failing: license policy violations.'
   if (input.offline) {
-    return [...lines, '  Vulnerability check skipped (--offline).', '', ''].join('\n')
+    lines.push('  Vulnerability check skipped (--offline).')
+    if (input.licenseBlocked) lines.push(licenseFailure)
+    return [...lines, '', ''].join('\n')
   }
   if (input.baseline === undefined) {
     lines.push('  Baseline     none — every finding counts as new')
@@ -655,26 +636,24 @@ function summarize(input: SummaryInput): string {
     `  New          ${diff.added.length}` +
       (gateIsOff(input.thresholds)
         ? ''
-        : `, ${input.failing.length} ${describeThresholds(input.thresholds)}`),
+        : `, ${input.failures.length} ${describeThresholds(input.thresholds)}`),
   )
   lines.push('')
 
   if (diff.added.length > 0) {
-    lines.push(
+    const ranked =
       input.sort === 'exploit'
-        ? '  New since the baseline, most likely exploited first'
-        : '  New since the baseline',
-    )
-    const ordered =
-      input.sort === 'exploit'
-        ? [...diff.added].sort((a, b) =>
-            byExploitPriority(a, b, (finding) => severityRank(finding.severity)),
+        ? diff.added.some(
+            (item) => item.exploit?.knownExploited || item.exploit?.epss !== undefined,
           )
-        : [...diff.added].sort((a, b) => severityRank(a.severity) - severityRank(b.severity))
-
-    for (const finding of ordered) {
+          ? ', most likely exploited first'
+          : ', ordered by severity (no exploit data)'
+        : ''
+    lines.push(`  New since the baseline${ranked}`)
+    const worsened = new Set(diff.worsened)
+    for (const finding of diff.added) {
       const fix = finding.fixedIn === undefined ? 'no fix yet' : `fix in ${finding.fixedIn}`
-      const worse = diff.worsened.includes(finding) ? ', re-rated worse since accepted' : ''
+      const worse = worsened.has(finding) ? ', re-rated worse since accepted' : ''
       lines.push(
         `    ${finding.severity.padEnd(8)} ${finding.id}  ${finding.component.name} ` +
           `${finding.component.version}  (${fix}${worse})`,
@@ -703,6 +682,7 @@ function summarize(input: SummaryInput): string {
     lines.push('')
   }
 
+  if (input.licenseBlocked) lines.push(licenseFailure)
   if (input.failures.length > 0) {
     lines.push(
       `  Failing: ${input.failures.length} new ${input.failures.length === 1 ? 'finding' : 'findings'} ` +
@@ -715,15 +695,13 @@ function summarize(input: SummaryInput): string {
           `${failure.finding.component.version}  — ${describeReasons(failure.reasons)}`,
       )
     }
-  } else if (input.licenseBlocked) {
-    lines.push('  Failing: license policy violations.')
-  } else if (diff.added.length > 0) {
+  } else if (!input.licenseBlocked && diff.added.length > 0) {
     lines.push(
       gateIsOff(input.thresholds)
         ? '  Passing: the gate is off, so nothing fails.'
         : `  Passing: nothing new is ${describeThresholds(input.thresholds)}.`,
     )
-  } else {
+  } else if (!input.licenseBlocked) {
     lines.push('  Passing: nothing new since the baseline.')
   }
   lines.push('')

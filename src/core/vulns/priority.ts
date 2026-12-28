@@ -1,5 +1,8 @@
 import type { Finding } from '../../types/index.js'
+import { parseJson } from '../json.js'
+import { readResponseText } from '../utf8.js'
 import type { VulnCache } from './cache.js'
+import { severityRank } from './severity.js'
 
 /**
  * Two signals about whether anyone is actually exploiting a vulnerability, as
@@ -27,12 +30,13 @@ import type { VulnCache } from './cache.js'
 
 export const EPSS_SOURCE = 'EPSS (api.first.org)'
 export const KEV_SOURCE = 'CISA KEV (cisa.gov)'
-export const EPSS_ENDPOINT = 'https://api.first.org/data/v1/epss'
-export const KEV_ENDPOINT =
+const EPSS_ENDPOINT = 'https://api.first.org/data/v1/epss'
+const KEV_ENDPOINT =
   'https://www.cisa.gov/sites/default/files/feeds/known_exploited_vulnerabilities.json'
 
 /** The most CVEs to ask EPSS about in one request. */
 const EPSS_BATCH = 100
+const CVE_ID = /^CVE-\d{4}-\d+$/
 
 export interface ExploitSignals {
   /** Probability of exploitation in the next 30 days, 0..1. Absent when unknown. */
@@ -110,7 +114,7 @@ export function cvesOf(findings: readonly Finding[]): string[] {
   const cves = new Set<string>()
   for (const finding of findings) {
     for (const id of [finding.id, ...finding.aliases]) {
-      if (/^CVE-\d{4}-\d+$/.test(id)) cves.add(id)
+      if (CVE_ID.test(id)) cves.add(id)
     }
   }
   return [...cves].sort()
@@ -143,6 +147,8 @@ export function withExploitSignals(
   return { ...finding, exploit }
 }
 
+const rankSeverity = (finding: Finding) => severityRank(finding.severity)
+
 /**
  * Order findings for triage: known-exploited first, then by EPSS, then by
  * severity.
@@ -152,7 +158,11 @@ export function withExploitSignals(
  * sorting by severity alone says the opposite. Severity remains the tiebreak, so
  * a list with no exploit data at all sorts exactly as it did before.
  */
-export function byExploitPriority(a: Finding, b: Finding, severityRank: (s: Finding) => number) {
+export function byExploitPriority(
+  a: Finding,
+  b: Finding,
+  rank: (s: Finding) => number = rankSeverity,
+) {
   const known =
     Number(b.exploit?.knownExploited ?? false) - Number(a.exploit?.knownExploited ?? false)
   if (known !== 0) return known
@@ -160,7 +170,7 @@ export function byExploitPriority(a: Finding, b: Finding, severityRank: (s: Find
   const epss = (b.exploit?.epss ?? -1) - (a.exploit?.epss ?? -1)
   if (epss !== 0) return epss
 
-  return severityRank(a) - severityRank(b)
+  return rank(a) - rank(b)
 }
 
 // ---------------------------------------------------------------------------
@@ -168,7 +178,47 @@ export function byExploitPriority(a: Finding, b: Finding, severityRank: (s: Find
 // ---------------------------------------------------------------------------
 
 interface EpssResponse {
+  total?: number
+  status?: string
+  'status-code'?: number
+  offset?: number
   data?: { cve?: string; epss?: string; percentile?: string; date?: string }[]
+}
+
+// The API can return fewer scores than requested. Its advertised number
+// of results must still match the page we received.
+function epssBatch(raw: string, requested: readonly string[]) {
+  const body = safeParse<EpssResponse>(raw)
+  if (
+    !Array.isArray(body?.data) ||
+    (body.total !== undefined && body.total !== body.data.length) ||
+    (body.offset !== undefined && body.offset !== 0) ||
+    (body.status !== undefined && body.status !== 'OK') ||
+    (body['status-code'] !== undefined && body['status-code'] !== 200)
+  )
+    return
+  const remaining = new Set(requested)
+  const scores = new Map<string, ExploitSignals>()
+  for (const entry of body.data) {
+    if (
+      typeof entry?.cve !== 'string' ||
+      !remaining.delete(entry.cve) ||
+      typeof entry.epss !== 'string' ||
+      !entry.epss.trim()
+    )
+      return
+    const epss = Number(entry.epss)
+    if (!Number.isFinite(epss) || epss < 0 || epss > 1) return
+    const signals: ExploitSignals = { epss }
+    if (typeof entry.percentile === 'string' && entry.percentile.trim()) {
+      const percentile = Number(entry.percentile)
+      if (Number.isFinite(percentile) && percentile >= 0 && percentile <= 1)
+        signals.epssPercentile = percentile
+    }
+    if (typeof entry.date === 'string') signals.epssDate = entry.date
+    scores.set(entry.cve, signals)
+  }
+  return scores
 }
 
 async function fetchEpss(
@@ -184,30 +234,15 @@ async function fetchEpss(
     const key = `epss/v1/${options.today}/${batch.join(',')}`
     const cached = await options.cache.get(key)
 
-    let body: EpssResponse | undefined
-    let downloaded: string | undefined
-    if (cached !== undefined) {
-      body = safeParse<EpssResponse>(cached)
-    } else {
+    let scores = cached !== undefined ? epssBatch(cached, batch) : undefined
+    if (!scores) {
       const raw = await get(`${EPSS_ENDPOINT}?cve=${batch.join(',')}`, options)
       if (raw === undefined) return undefined
-      body = safeParse<EpssResponse>(raw)
-      downloaded = raw
+      scores = epssBatch(raw, batch)
+      if (!scores) return undefined
+      await options.cache.set(key, raw)
     }
-    if (!Array.isArray(body?.data)) return undefined
-    for (const entry of body.data) {
-      if (typeof entry?.cve !== 'string' || typeof entry.epss !== 'string' || !entry.epss.trim())
-        return undefined
-      const epss = Number(entry.epss)
-      if (!Number.isFinite(epss) || epss < 0 || epss > 1) return undefined
-      const signals: ExploitSignals = { epss }
-      const percentile = Number(entry.percentile)
-      if (Number.isFinite(percentile) && percentile >= 0 && percentile <= 1)
-        signals.epssPercentile = percentile
-      if (typeof entry.date === 'string') signals.epssDate = entry.date
-      result.set(entry.cve, signals)
-    }
-    if (downloaded !== undefined) await options.cache.set(key, downloaded)
+    for (const [cve, signal] of scores) result.set(cve, signal)
   }
   return result
 }
@@ -217,7 +252,7 @@ async function fetchEpss(
 // ---------------------------------------------------------------------------
 
 interface KevResponse {
-  catalogVersion?: string
+  count?: number
   vulnerabilities?: { cveID?: string; dateAdded?: string }[]
 }
 
@@ -231,7 +266,7 @@ interface KevResponse {
  * the same day costs nothing.
  */
 async function fetchKev(options: PriorityOptions): Promise<Map<string, string> | undefined> {
-  const key = `kev/v1/${options.today}`
+  const key = `kev/v2/${options.today}`
   const cached = await options.cache.get(key)
   if (cached !== undefined) {
     const stored = safeParse<Record<string, string>>(cached)
@@ -240,6 +275,7 @@ async function fetchKev(options: PriorityOptions): Promise<Map<string, string> |
       typeof stored === 'object' &&
       !Array.isArray(stored) &&
       Object.keys(stored).length > 0 &&
+      Object.keys(stored).every((id) => CVE_ID.test(id)) &&
       Object.values(stored).every((date) => typeof date === 'string')
     )
       return new Map(Object.entries(stored))
@@ -250,9 +286,11 @@ async function fetchKev(options: PriorityOptions): Promise<Map<string, string> |
   const body = safeParse<KevResponse>(raw)
   if (!Array.isArray(body?.vulnerabilities) || !body.vulnerabilities.length) return undefined
 
+  if (body.count !== undefined && body.count !== body.vulnerabilities.length) return undefined
   const map = new Map<string, string>()
   for (const entry of body.vulnerabilities) {
-    if (typeof entry?.cveID !== 'string' || !entry.cveID) return undefined
+    if (typeof entry?.cveID !== 'string' || !CVE_ID.test(entry.cveID) || map.has(entry.cveID))
+      return undefined
     map.set(entry.cveID, typeof entry.dateAdded === 'string' ? entry.dateAdded : '')
   }
   await options.cache.set(key, JSON.stringify(Object.fromEntries(map)))
@@ -281,7 +319,7 @@ async function get(url: string, options: PriorityOptions): Promise<string | unde
       },
     })
     if (!response.ok) return undefined
-    return await response.text()
+    return await readResponseText(response)
   } catch {
     return undefined
   }
@@ -289,7 +327,7 @@ async function get(url: string, options: PriorityOptions): Promise<string | unde
 
 function safeParse<T>(raw: string): T | undefined {
   try {
-    return JSON.parse(raw) as T
+    return parseJson(raw) as T
   } catch {
     return undefined
   }

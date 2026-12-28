@@ -39,10 +39,14 @@ export interface BuildEvidence {
   module?: string
   /** Original normalized source identifier when a matching output contribution disambiguated it. */
   sourceModule?: string
-  /** Optional hash of the embedded source, never the source text itself. */
+  /** Hash of an embedded source or a verified file copy, never the source text itself. */
   sourceSha256?: string
-  /** Installation file with identical bytes after comparing all installed candidates. */
+  /** Installation file whose bytes match the source or a named output copy. */
   matchedSource?: string
+  /** How a shipped package selected its JSON data entry. */
+  dataEntry?: 'index' | 'main' | 'exports'
+  /** Verified chunk files, without an assertion for any individual file. */
+  candidateArtifacts?: string[]
   artifact?: string
   bytes?: number
   /** Count of mapped positions, never an estimate of bytes or lines. */
@@ -81,6 +85,11 @@ export interface BuildInputFile {
   path: string
   content: Uint8Array | string
 }
+export interface DetachedSourceMap extends BuildInputFile {
+  /** Original path of a private map relative to the artifact directory.
+   * Its physical path remains project-relative and is recorded as the origin. */
+  artifactPath?: string
+}
 export interface MetadataDocument {
   /** Relative to the project. Module IDs are data, never paths to read. */
   path: string
@@ -99,8 +108,12 @@ export interface BuildInput {
   lockfileSha256?: string
   metadata?: readonly MetadataDocument[]
   /** Additional detached maps, relative to the project directory. */
-  maps?: readonly BuildInputFile[]
+  maps?: readonly DetachedSourceMap[]
   method?: BuildMethod
+  /** Treat mapped ESM forwarding modules as possible generated interop code. */
+  reviewReexports?: boolean
+  /** Require byte or output corroboration for mappings to competing installations. */
+  reviewVersions?: boolean
   /** Explicit assertion by the operator that one metadata file covers this whole build. */
   completeMetadata?: boolean
 }
@@ -111,10 +124,19 @@ export interface BuildAnalysis {
   scope: 'all' | 'production'
   graphSha256: string
   method: BuildMethod
+  /** Present only when reviewing embedded sources for pure ESM re-exports. */
+  reviewReexports?: true
+  /** Present only when reviewing competing installations. */
+  reviewVersions?: true
   directory: string
   completeMetadata: boolean
   artifacts: ArtifactRecord[]
-  inputs: { path: string; provider: BuildEvidence['provider']; sha256?: string }[]
+  inputs: {
+    path: string
+    provider: BuildEvidence['provider']
+    sha256?: string
+    artifactPath?: string
+  }[]
   components: BuildComponent[]
   issues: BuildIssue[]
   summary: {
@@ -129,21 +151,39 @@ export interface BuildAnalysis {
 /** Internal adapter contract. Adapters only report observations, never resolve identities. */
 export interface ModuleObservation extends BuildEvidence {
   module: string
+  /** Deferred until after installation matching and output corroboration. */
+  reexportOnly?: true
   /** External specifiers have package semantics, unlike arbitrary file paths. */
   specifier?: boolean
+  /** Private handoff from the local matcher to the attribution pass. */
+  matchedRef?: string
+  /** Competing byte matches can contradict an inferred path without choosing one. */
+  matchingRefs?: string[]
   sourceConflict?: string
   identity?: { name: string; version: string }
+}
+/** Source names are untrusted hints. Only an installation in the graph
+ * can supply the lookup root for a comparison. */
+export interface AssetSource {
+  provider: Bundler
+  origin: string
+  file: ArtifactRecord
+  source: string | null
 }
 export interface AdapterOutput {
   provider: Bundler
   modules: ModuleObservation[]
+  assetSources?: AssetSource[]
   outputs: string[]
   issues: BuildIssue[]
   /** Only adapters exposing per-module output data may support a closed inventory. */
   canClose: boolean
+  /** Why a legitimate but partial export cannot prove absence. */
+  incompleteReason?: string
 }
 export interface AdapterContext {
   origin: string
+  inspectCopies?: boolean
   /** Find a local output using the build directory, without a basename heuristic. */
   find: (path: string) => ArtifactRecord | undefined
 }

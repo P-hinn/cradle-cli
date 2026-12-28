@@ -51,6 +51,63 @@ function comment(overrides: Partial<PullRequestCommentInput> = {}): string {
 }
 
 describe('buildPullRequestComment', () => {
+  it.each([
+    [
+      'de',
+      [
+        '12 neue Findings ab Schwere hoch, nachweislich ausgenutzt oder EPSS ab 0.125%',
+        '**3** per VEX ausgeschlossen',
+        '2 weitere neue Findings stehen im Bericht.',
+        '1 Finding aus der Baseline ist erledigt.',
+        'Für 2 der neuen Findings gibt es keine Behebung',
+        'als **checks &amp; sbom** an diesem Lauf',
+        '1 neues Finding, keines über der Schwelle',
+      ],
+    ],
+    [
+      'en',
+      [
+        '12 new findings at or above high, known to be exploited or EPSS at or above 0.125%',
+        '**3** ruled out by VEX',
+        '2 further new findings are listed in the report.',
+        '1 baselined finding is gone.',
+        '2 of the new findings have no fix available',
+        'as **checks &amp; sbom**.',
+        '1 new finding, none above the threshold',
+      ],
+    ],
+  ] as const)(
+    'reports all gates, suppressed and resolved findings even when rows are truncated (%s)',
+    (lang, messages) => {
+      const added = Array.from({ length: 12 }, (_, i) => {
+        const item = finding(`lib-${i}`, 'high')
+        if (i >= 10) delete item.fixedIn
+        return item
+      })
+      const text = comment({
+        lang,
+        failing: added,
+        thresholds: { severity: 'high', kev: true, epss: 0.00125 },
+        suppressed: 3,
+        artifactName: 'checks & sbom',
+        diff: diff({
+          added,
+          resolved: [
+            {
+              id: 'GHSA-gone',
+              package: 'old',
+              severity: 'high',
+              acceptedAt: '2026-10-01T10:00:00Z',
+            },
+          ],
+        }),
+      })
+      for (const message of messages.slice(0, -1)) expect(text).toContain(message)
+      const below = comment({ lang, diff: diff({ added: [finding('minor', 'low')] }) })
+      expect(below).toContain(messages.at(-1))
+    },
+  )
+
   it('starts with the marker the action edits by', () => {
     // Without it the action would post a new comment on every push.
     expect(comment().startsWith(COMMENT_MARKER)).toBe(true)
@@ -168,4 +225,18 @@ describe('buildPullRequestComment', () => {
   it('carries the disclaimer', () => {
     expect(comment()).toContain('not legal advice and not a conformity assessment')
   })
+})
+
+it('ranks by KEV and EPSS before truncating a pull request comment', () => {
+  const added = Array.from({ length: 10 }, (_, i) => finding(String(i), 'critical'))
+  added.push(finding('listed', 'low', { exploit: { knownExploited: true } }))
+  added.push(finding('high-epss', 'medium', { exploit: { epss: 0.72 } }))
+  const body = comment({ sort: 'exploit', diff: diff({ added }) })
+  expect(body).toContain('GHSA-listed')
+  expect(body).toContain('EPSS 72.0%')
+  expect(body.indexOf('GHSA-listed')).toBeLessThan(body.indexOf('GHSA-high-epss'))
+  expect(body.indexOf('GHSA-high-epss')).toBeLessThan(body.indexOf('GHSA-0'))
+  expect(body).not.toContain('GHSA-9')
+  expect(added[0]?.id).toBe('GHSA-0')
+  expect(comment({ diff: diff({ added }) })).not.toContain('GHSA-listed')
 })

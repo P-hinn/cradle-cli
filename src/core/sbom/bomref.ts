@@ -1,4 +1,4 @@
-import { npmPurl } from './purl.js'
+import { exactNpmPurl } from './purl.js'
 
 export interface BomRefCandidate {
   /** Install location, unique within a tree. */
@@ -20,7 +20,7 @@ export interface BomRefCandidate {
 export function assignBomRefs(candidates: Iterable<BomRefCandidate>): Map<string, string> {
   const byPurl = new Map<string, string[]>()
   for (const { location, name, version } of candidates) {
-    const purl = npmPurl(name, version)
+    const purl = exactNpmPurl(name, version)
     const locations = byPurl.get(purl)
     if (locations === undefined) byPurl.set(purl, [location])
     else locations.push(location)

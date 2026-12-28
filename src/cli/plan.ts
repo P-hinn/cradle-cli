@@ -1,16 +1,15 @@
 import { resolve } from 'node:path'
-import { parseArgs } from 'node:util'
 import { CradleError } from '../core/errors.js'
 import { readManifest } from '../core/resolve/manifest.js'
-import { NULL_CACHE } from '../core/vulns/cache.js'
+import type { VulnCache } from '../core/vulns/cache.js'
 import { planUpgrades } from '../core/vulns/plan.js'
 import { planTable } from '../report/plan.js'
 import type { DependencyGraph, Finding } from '../types/index.js'
 import { TOOL_NAME, TOOL_VERSION } from '../version.generated.js'
-import { cacheDirFor, FileCache } from './cache.js'
+import { parseCommand } from './arguments.js'
+import { reportDirectory } from './output.js'
 import { type PipelineOptions, runPipeline } from './pipeline.js'
 import { reviewOptions, reviewOutput } from './review.js'
-import { workspaceTarget } from './workspace-target.js'
 
 const HELP = `cradle plan — group active findings and check proposed upgrades against OSV
 
@@ -43,16 +42,14 @@ export async function makePlan(
   findings: Finding[],
   options: {
     dependencies: PlanDependencies
-    useCache: boolean
+    cache: VulnCache
     priorityUnavailable: string[]
   },
 ) {
-  const { dependencies, useCache, priorityUnavailable } = options
+  const { dependencies, cache, priorityUnavailable } = options
   return planUpgrades(graph, findings, {
     fetch: dependencies.fetch ?? globalThis.fetch,
-    cache: useCache
-      ? (dependencies.cache ?? new FileCache(cacheDirFor(graph.projectDir)))
-      : NULL_CACHE,
+    cache,
     userAgent: `${TOOL_NAME}/${TOOL_VERSION}`,
     priorityUnavailable,
     ...(graph.source ? {} : { manifest: await readManifest(graph.projectDir) }),
@@ -64,18 +61,14 @@ export async function runPlan(
   stdout: NodeJS.WritableStream,
   dependencies: PlanDependencies,
 ): Promise<number> {
-  const { values, positionals } = parseArgs({
-    args: argv,
-    allowPositionals: true,
-    options: {
-      ...reviewOptions,
-      'include-dev': { type: 'boolean', default: false },
-      'no-priority': { type: 'boolean', default: false },
-      'no-cache': { type: 'boolean', default: false },
-      'output-dir': { type: 'string' },
-      workspace: { type: 'string' },
-      'from-sbom': { type: 'string' },
-    },
+  const { values, positionals } = parseCommand(argv, {
+    ...reviewOptions,
+    'include-dev': { type: 'boolean', default: false },
+    'no-priority': { type: 'boolean', default: false },
+    'no-cache': { type: 'boolean', default: false },
+    'output-dir': { type: 'string' },
+    workspace: { type: 'string' },
+    'from-sbom': { type: 'string' },
   })
   if (values.help) {
     stdout.write(HELP)
@@ -88,12 +81,14 @@ export async function runPlan(
     )
   const output = reviewOutput(values)
   const projectDir = resolve(positionals[0] ?? process.cwd())
-  const outputDir = resolve(projectDir, values['output-dir'] ?? '.cradle')
+  const outputDir = await reportDirectory(projectDir, values['output-dir'])
   const now = dependencies.now?.() ?? new Date()
   const useCache = !values['no-cache']
   const repo = await runPipeline({
     projectDir,
     outputDir,
+    workspace: values.workspace,
+    outputOverride: values['output-dir'],
     now,
     useCache,
     includeDev: values['include-dev'],
@@ -103,23 +98,10 @@ export async function runPlan(
     ...(dependencies.fetch ? { fetch: dependencies.fetch } : {}),
     ...(dependencies.cache ? { cache: dependencies.cache } : {}),
   })
-  const target =
-    values.workspace === undefined
-      ? repo
-      : await workspaceTarget({
-          repo: repo.graph,
-          name: values.workspace,
-          projectDir,
-          rootOutputDir: outputDir,
-          outputOverride: values['output-dir'],
-          osvByPackage: repo.osvByPackage,
-          signals: repo.signals,
-          offline: false,
-          now,
-        })
+  const target = repo.targets[0]
   const report = await makePlan(target.graph, target.findings, {
     dependencies,
-    useCache,
+    cache: repo.cache,
     priorityUnavailable: repo.priorityUnavailable,
   })
   stdout.write(output.render(report, () => planTable(report, output.lang)))

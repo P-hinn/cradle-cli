@@ -1,4 +1,4 @@
-import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises'
+import { mkdir, mkdtemp, rm, symlink, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, describe, expect, it } from 'vitest'
@@ -87,6 +87,41 @@ describe('readLicensesFromDisk', () => {
     await expect(readLicensesFromDisk(root, [pkg()], hoistedCandidates)).resolves.toEqual(new Map())
   })
 
+  it('does not apply an unidentified hoisted licence to multiple releases', async () => {
+    const root = await scratch()
+    const both = [pkg(), pkg({ key: 'lodash@2.0.0', version: '2.0.0' })]
+    for (const body of [{ name: 'lodash' }, { name: 'lodash', version: 2 }, { version: '1.0.0' }]) {
+      await manifest(join(root, 'node_modules/lodash'), { ...body, license: 'MIT' })
+      expect((await readLicensesFromDisk(root, both, hoistedCandidates)).size).toBe(0)
+    }
+  })
+
+  it('never borrows a licence from the registry or a local symlink to a different copy', async () => {
+    const root = await scratch()
+    const local = pkg({
+      key: 'workspace:packages/lodash',
+      workspace: true,
+      location: 'packages/lodash',
+    })
+    const identity = { name: 'lodash', version: '1.0.0' }
+    const location = join(root, 'packages/lodash')
+    await manifest(location, { ...identity, license: 'MIT' })
+    await mkdir(join(root, 'node_modules'))
+    await symlink(location, join(root, 'node_modules/lodash'), 'junction')
+    const copies = [local, pkg()]
+    const first = await readLicensesFromDisk(root, copies, hoistedCandidates)
+    expect([...first.keys()]).toEqual([local.key])
+    await manifest(join(root, 'node_modules/.pnpm/lodash@1.0.0/node_modules/lodash'), {
+      ...identity,
+      license: 'Apache-2.0',
+    })
+    const second = await readLicensesFromDisk(root, copies, pnpmCandidates)
+    expect(second.get(local.key)).toEqual([{ kind: 'id', id: 'MIT' }])
+    expect(second.get('lodash@1.0.0')).toEqual([{ kind: 'id', id: 'Apache-2.0' }])
+    await manifest(location, identity)
+    expect((await readLicensesFromDisk(root, copies, pnpmCandidates)).has(local.key)).toBe(false)
+  })
+
   it('skips a manifest that is not valid JSON', async () => {
     const root = await scratch()
     await mkdir(join(root, 'node_modules', 'lodash'), { recursive: true })
@@ -94,4 +129,9 @@ describe('readLicensesFromDisk', () => {
 
     await expect(readLicensesFromDisk(root, [pkg()], hoistedCandidates)).resolves.toEqual(new Map())
   })
+})
+
+it('leaves licenses unknown when the checkout disappears before lookup', async () => {
+  const root = join(await scratch(), 'gone')
+  expect(await readLicensesFromDisk(root, [pkg()], hoistedCandidates)).toEqual(new Map())
 })

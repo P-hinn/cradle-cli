@@ -1,16 +1,28 @@
-import { readFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { parse as parseYaml } from 'yaml'
 import type { DependencyGraph, ResolveNote } from '../../types/index.js'
 import { CradleError } from '../errors.js'
-import { buildGraph, type RawPackage } from './graph.js'
-import { pnpmCandidates, readLicensesFromDisk } from './licenses.js'
-import { readManifest, readMemberManifest } from './manifest.js'
+import { readTextFile } from '../utf8.js'
+import {
+  addPackageNote,
+  buildGraph,
+  type RawPackage,
+  type RootManifest,
+  unresolvedDependency,
+} from './graph.js'
+import { pnpmCandidates, withInstalledLicenses } from './licenses.js'
+import {
+  isMapping,
+  projectManifest,
+  type ResolutionFiles,
+  readMembers,
+  validRanges,
+} from './manifest.js'
+import { basePackageKey, expandSnapshots, mergeSnapshots } from './pnpm-contexts.js'
 
 /** One entry under an importer's dependencies block. */
 interface ImporterEntry {
-  specifier?: string
-  version?: string
+  version: string
 }
 
 interface Importer {
@@ -65,13 +77,69 @@ export interface ResolvePnpmOptions {
  * before the key means anything as a package identity.
  */
 export async function resolvePnpm(options: ResolvePnpmOptions): Promise<DependencyGraph> {
+  return resolvePnpmTree(options)
+}
+
+export async function resolvePnpmTree(
+  options: ResolvePnpmOptions,
+  files?: ResolutionFiles,
+): Promise<DependencyGraph> {
   const lockPath = join(options.projectDir, 'pnpm-lock.yaml')
-  const lock = await readLockfile(lockPath)
-  const manifest = await readManifest(options.projectDir)
+  const lock = await readLockfile(lockPath, files?.raw)
+  const manifest = files?.manifest ?? (await projectManifest(options.projectDir))
 
   const notes: ResolveNote[] = []
   const packages = new Map<string, RawPackage>()
-  for (const [rawKey, entry] of Object.entries(lock.packages ?? {})) {
+  // Workspace packages are read first, so that a `link:` dependency has
+  // something to resolve to when the importers are walked below.
+  const workspacesByPath = new Map<string, RawPackage>()
+  const manifests = new Map<string, RootManifest>([['.', manifest]])
+  const members = new Set([manifest.name])
+  const locations = Object.keys(lock.importers ?? {}).filter((key) => key !== '.')
+  const records = Object.entries(lock.packages ?? {})
+  const paths = new Set(locations)
+  for (const [key, entry] of records) {
+    const location = entry.resolution?.directory
+    if (typeof location === 'string' && splitNameVersion(basePackageKey(key))) paths.add(location)
+  }
+  const captured = await readMembers(options.projectDir, paths, files?.member)
+  for (const importerPath of locations) {
+    const member = captured.get(importerPath)
+    if (!member?.name) {
+      notes.push({
+        kind: 'unresolved-dependency',
+        subject: importerPath,
+        message: `No workspace manifest was found in ${importerPath}.`,
+        hint: 'Include the member package.json alongside pnpm-lock.yaml.',
+      })
+      continue
+    }
+    if (members.has(member.name))
+      throw new CradleError(
+        `Duplicate workspace name '${member.name}'.`,
+        'Use distinct names for the project and its workspaces.',
+      )
+    members.add(member.name)
+    manifests.set(importerPath, member)
+    const location = normalizeImporterPath(importerPath)
+    // A published release and a local member can have the same name and
+    // version. Keep separate nodes, as their dependencies may be unrelated.
+    const workspace: RawPackage = {
+      key: `workspace:${location}`,
+      name: member.name,
+      version: member.version?.trim() ?? '',
+      workspace: true,
+      memberManifest: member,
+      location,
+      dependencies: new Map(),
+    }
+    packages.set(workspace.key, workspace)
+    workspacesByPath.set(location, workspace)
+  }
+
+  const snapshotKeys = Object.keys(lock.snapshots ?? {})
+  const described = new Set(snapshotKeys.map(basePackageKey))
+  for (const [rawKey, entry] of records) {
     const key = basePackageKey(rawKey)
     const parsed = splitNameVersion(key)
     if (parsed === undefined) continue
@@ -90,9 +158,8 @@ export async function resolvePnpm(options: ResolvePnpmOptions): Promise<Dependen
     // Emitting the key's tail regardless produced `pkg:npm/left-pad@https://…`,
     // a purl naming a package that cannot exist.
     let version = typeof entry.version === 'string' ? entry.version : parsed.version
-    if (directory !== undefined) {
-      version = (await readVersionFromDirectory(options.projectDir, directory)) ?? version
-    }
+    const local = directory !== undefined ? captured.get(directory) : undefined
+    if (local?.name === parsed.name && local.version) version = local.version
 
     if (!isPlainVersion(version)) {
       notes.push({
@@ -114,10 +181,24 @@ export async function resolvePnpm(options: ResolvePnpmOptions): Promise<Dependen
     }
     if (typeof resolution.integrity === 'string') pkg.integrity = resolution.integrity
     if (typeof resolution.tarball === 'string') pkg.resolvedUrl = resolution.tarball
-    if (directory !== undefined) pkg.location = directory
+    if (directory !== undefined) {
+      const source = normalizeImporterPath(directory)
+      pkg.localDirectory = source
+      if (local?.name === parsed.name && local.version === version) pkg.memberManifest = local
+      // file: installs a copy. A workspace in the source directory is
+      // another installation with its own importer and edges.
+      pkg.location = workspacesByPath.has(source) ? key : source
+    }
+    if (!described.has(key))
+      addPackageNote(pkg, {
+        kind: 'unresolved-dependency',
+        subject: `${pkg.name}@${pkg.version}`,
+        message: `No dependency snapshot for ${key} was found in pnpm-lock.yaml.`,
+        hint: 'The package is resolved, but its outgoing dependencies are unknown. Refresh pnpm-lock.yaml.',
+      })
 
     if (git) {
-      notes.push({
+      addPackageNote(pkg, {
         kind: 'git-dependency',
         subject: `${parsed.name}@${version}`,
         message: `${parsed.name} is installed from git, not from a registry.`,
@@ -126,9 +207,10 @@ export async function resolvePnpm(options: ResolvePnpmOptions): Promise<Dependen
           'a published release. Advisories matched against it may not describe this code.',
       })
     } else if (directory !== undefined) {
-      notes.push({
+      addPackageNote(pkg, {
         kind: 'local-dependency',
         subject: `${parsed.name}@${version}`,
+        locations: [pkg.location ?? key],
         message: `${parsed.name} is installed from a local path, not from a registry.`,
         hint:
           'Its purl names a registry package that may not be the same code, and advisory ' +
@@ -139,47 +221,94 @@ export async function resolvePnpm(options: ResolvePnpmOptions): Promise<Dependen
     packages.set(key, pkg)
   }
 
-  for (const [rawKey, snapshot] of Object.entries(lock.snapshots ?? {})) {
-    const pkg = packages.get(basePackageKey(rawKey))
-    if (pkg === undefined) continue
+  const contexts = expandSnapshots(packages, snapshotKeys)
 
-    for (const [name, version] of Object.entries(snapshot.dependencies ?? {})) {
-      if (version.startsWith('link:')) continue
-      pkg.dependencies.set(name, `${name}@${basePackageKey(version)}`)
+  function dependencyKey(importer: string, name: string, version: string): string | undefined {
+    if (version.startsWith('link:')) {
+      const base = importer === '.' ? '' : importer
+      const path = normalizeImporterPath(posixJoin(base, version.slice('link:'.length)))
+      return workspacesByPath.get(path)?.key
     }
-    for (const [name, version] of Object.entries(snapshot.optionalDependencies ?? {})) {
-      if (version.startsWith('link:')) continue
-      pkg.dependencies.set(name, `${name}@${basePackageKey(version)}`)
-      pkg.optional = (pkg.optional ?? new Set()).add(name)
-    }
+    // An npm: alias already includes the target name in the version field.
+    const raw =
+      packages.has(version) || packages.has(basePackageKey(version))
+        ? version
+        : `${name}@${version}`
+    if (packages.has(raw)) return raw
+    const base = basePackageKey(raw)
+    // A single snapshot is stored on the release itself. Its peer and
+    // patch suffix must still agree with an explicitly requested one.
+    if (described.has(base) && contexts.snapshots.get(base) !== raw) return raw
+    return base
   }
 
-  // Workspace packages are read first, so that a `link:` dependency has
-  // something to resolve to when the importers are walked below.
-  const workspacesByPath = new Map<string, RawPackage>()
-  for (const importerPath of Object.keys(lock.importers ?? {})) {
-    if (importerPath === '.') continue
-    const workspace = await readWorkspacePackage(options.projectDir, importerPath)
-    if (workspace === undefined) {
-      notes.push({
-        kind: 'unresolved-dependency',
-        subject: importerPath,
-        message: `No workspace manifest was found in ${importerPath}.`,
-        hint: 'Include the member package.json alongside pnpm-lock.yaml.',
+  for (const [rawKey, snapshot] of Object.entries(lock.snapshots ?? {})) {
+    const pkg = packages.get(rawKey) ?? packages.get(basePackageKey(rawKey))
+    if (pkg === undefined) continue
+
+    if (hasPatch(rawKey))
+      addPackageNote(pkg, {
+        kind: 'patched-dependency',
+        subject: `${pkg.name}@${pkg.version}`,
+        locations: [pkg.location ?? pkg.key],
+        message: `pnpm applied a local patch to ${pkg.name}@${pkg.version}.`,
+        hint: 'The registry integrity and advisory lookup refer to the unpatched release. Review the installed code and the patch separately.',
       })
-      continue
+    for (const [entries, optional] of [
+      [snapshot.dependencies, false],
+      [snapshot.optionalDependencies, true],
+    ] as const) {
+      for (const [name, version] of Object.entries(entries ?? {})) {
+        if (!optional && Object.hasOwn(snapshot.optionalDependencies ?? {}, name)) continue
+        // A link in a snapshot (e.g. a transitive override) is relative
+        // to the lockfile. Importer links use the member's own directory.
+        const target = dependencyKey('.', name, version)
+        if (!target || !packages.has(target)) {
+          if (!optional)
+            addPackageNote(
+              pkg,
+              unresolvedDependency(
+                name,
+                pkg,
+                false,
+                !target ? 'local-dependency' : 'unresolved-dependency',
+              ),
+            )
+          continue
+        }
+        pkg.dependencies.set(name, target)
+        if (optional) pkg.optional = (pkg.optional ?? new Set()).add(name)
+      }
     }
-    packages.set(workspace.key, workspace)
-    workspacesByPath.set(normalizeImporterPath(importerPath), workspace)
   }
 
   const rootProd = new Map<string, string>()
   const rootDev = new Map<string, string>()
   const rootOptional = new Set<string>()
 
-  for (const [importerPath, importer] of Object.entries(lock.importers ?? {})) {
+  for (const [importerPath, declared] of manifests) {
+    const importer = lock.importers?.[importerPath] ?? {}
     const workspace =
       importerPath === '.' ? undefined : workspacesByPath.get(normalizeImporterPath(importerPath))
+
+    // A stale importer can omit a new dependency entirely. Report the
+    // missing edge even when a sibling happens to have installed that name.
+    for (const [group, dev] of [
+      [declared.dependencies, false],
+      [declared.devDependencies, true],
+    ] as const) {
+      if (dev && !options.includeDev) continue
+      for (const name of Object.keys(group ?? {})) {
+        if (Object.hasOwn(declared.optionalDependencies ?? {}, name)) continue
+        if (
+          Object.hasOwn(importer.dependencies ?? {}, name) ||
+          Object.hasOwn(importer.optionalDependencies ?? {}, name) ||
+          (dev && Object.hasOwn(importer.devDependencies ?? {}, name))
+        )
+          continue
+        notes.push(unresolvedDependency(name, workspace, dev))
+      }
+    }
 
     const collect = (
       entries: Record<string, ImporterEntry> | undefined,
@@ -187,38 +316,37 @@ export async function resolvePnpm(options: ResolvePnpmOptions): Promise<Dependen
       optional: boolean,
     ): void => {
       for (const [name, entry] of Object.entries(entries ?? {})) {
-        if (typeof entry.version !== 'string') continue
-        const key = resolveImporterDependency(
-          importerPath,
-          name,
-          entry.version,
-          workspacesByPath,
-          normalizeImporterPath,
-        )
+        const key = dependencyKey(importerPath, name, entry.version)
         if (key === undefined) {
           // A `link:` pointing outside the workspace set is a local path
           // dependency that pnpm records but never lists under `packages`. It has
           // no registry identity at all, and used to be dropped in silence.
-          notes.push({
-            kind: 'local-dependency',
-            subject: name,
-            message: `${name} is linked from ${entry.version}, outside this workspace.`,
-            hint:
-              'There is no lockfile entry describing it, so it is absent from the SBOM and ' +
-              'from the vulnerability lookup. Vendored code has to be reviewed on its own.',
-          })
+          notes.push(
+            unresolvedDependency(
+              name,
+              workspace,
+              into === rootDev || into === workspace?.devDependencies,
+              'local-dependency',
+            ),
+          )
           continue
         }
-        if (!packages.has(key)) {
-          notes.push({
-            kind: 'unresolved-dependency',
-            subject: name,
-            message: `${name} is declared in ${importerPath === '.' ? 'package.json' : importerPath} but absent from pnpm-lock.yaml.`,
-            hint:
-              'It is missing from the SBOM and from the vulnerability lookup. Run ' +
-              '`pnpm install` to write a complete lockfile.',
-          })
+        const target = packages.get(key)
+        if (!target) {
+          if (!optional)
+            notes.push(
+              unresolvedDependency(
+                name,
+                workspace,
+                into === rootDev || into === workspace?.devDependencies,
+              ),
+            )
           continue
+        }
+        if (target.location && !target.workspace) {
+          const prefix = workspace?.location ? `${workspace.location}/` : ''
+          target.localLinks ??= []
+          target.localLinks.push(`${prefix}node_modules/${name}`)
         }
         into.set(name, key)
         if (!optional) continue
@@ -230,7 +358,7 @@ export async function resolvePnpm(options: ResolvePnpmOptions): Promise<Dependen
     if (workspace === undefined) {
       collect(importer.dependencies, rootProd, false)
       collect(importer.optionalDependencies, rootProd, true)
-      collect(importer.devDependencies, rootDev, false)
+      if (options.includeDev) collect(importer.devDependencies, rootDev, false)
       continue
     }
 
@@ -245,13 +373,12 @@ export async function resolvePnpm(options: ResolvePnpmOptions): Promise<Dependen
       workspace.devDependencies = new Map()
       collect(importer.devDependencies, workspace.devDependencies, false)
     }
-    rootProd.set(workspace.name, workspace.key)
+    rootProd.set(workspace.key, workspace.key)
   }
 
-  const licenses = await readLicensesFromDisk(options.projectDir, packages.values(), pnpmCandidates)
-
-  return buildGraph({
+  const graph = buildGraph({
     packageManager: 'pnpm',
+    expandedSnapshots: contexts.expanded,
     projectDir: options.projectDir,
     manifest,
     packages,
@@ -259,32 +386,25 @@ export async function resolvePnpm(options: ResolvePnpmOptions): Promise<Dependen
     rootDev,
     rootOptional,
     includeDev: options.includeDev,
-    licenses,
     notes,
   })
+  await withInstalledLicenses(graph, packages.values(), (pkg) =>
+    pnpmCandidates(pkg, contexts.snapshots.get(pkg.key)),
+  )
+  return mergeSnapshots(graph, contexts)
 }
 
-/**
- * Turn what an importer asked for into the key of the package it got.
- *
- * Most of the time that is `name@version`. The interesting case is
- * `link:../shared`, which is how pnpm records a `workspace:*` range: a path
- * relative to the importer's own directory, pointing at a sibling workspace.
- * Those have no entry under `packages` — they are the repository's own code —
- * so they resolve through the importer table instead.
- */
-function resolveImporterDependency(
-  importerPath: string,
-  name: string,
-  version: string,
-  workspacesByPath: ReadonlyMap<string, RawPackage>,
-  normalize: (path: string) => string,
-): string | undefined {
-  if (!version.startsWith('link:')) return `${name}@${basePackageKey(version)}`
-
-  const base = importerPath === '.' ? '' : importerPath
-  const target = normalize(posixJoin(base, version.slice('link:'.length)))
-  return workspacesByPath.get(target)?.key
+/** A nested patched peer does not make the enclosing package patched. */
+function hasPatch(snapshot: string): boolean {
+  if (!snapshot.includes('(patch_hash=')) return false
+  let depth = 0
+  for (let i = 0; i < snapshot.length; i++) {
+    if (snapshot[i] === '(') {
+      if (!depth && snapshot.startsWith('(patch_hash=', i)) return true
+      depth++
+    } else if (snapshot[i] === ')') depth--
+  }
+  return false
 }
 
 /**
@@ -312,17 +432,6 @@ function normalizeImporterPath(path: string): string {
 }
 
 /**
- * Strip the peer-resolution context pnpm appends to a key.
- *
- * `debug@4.3.7(supports-color@7.2.0)` and `debug@4.3.7` are the same package
- * installed under different peer sets. For an SBOM they are one component.
- */
-function basePackageKey(key: string): string {
-  const paren = key.indexOf('(')
-  return paren === -1 ? key : key.slice(0, paren)
-}
-
-/**
  * A version cradle is willing to put in a purl. A lockfile key whose tail is a
  * URL or a `file:` specifier is a location, and turning it into
  * `pkg:npm/name@https://…` would claim a registry package that does not exist -
@@ -331,21 +440,6 @@ function basePackageKey(key: string): string {
  */
 function isPlainVersion(version: string): boolean {
   return /^[0-9]/.test(version) && !version.includes('/') && !version.includes(':')
-}
-
-/** A local directory dependency's version lives only in its own package.json. */
-async function readVersionFromDirectory(
-  projectDir: string,
-  directory: string,
-): Promise<string | undefined> {
-  try {
-    const manifest = JSON.parse(
-      await readFile(join(projectDir, directory, 'package.json'), 'utf8'),
-    ) as { version?: unknown }
-    return typeof manifest.version === 'string' ? manifest.version : undefined
-  } catch {
-    return undefined
-  }
 }
 
 /** Split `@scope/name@1.2.3` on the version separator, not on the scope's `@`. */
@@ -358,37 +452,12 @@ function splitNameVersion(key: string): { name: string; version: string } | unde
   return { name, version }
 }
 
-/**
- * A workspace package, read from its own package.json.
- *
- * pnpm's lockfile names workspace importers by path and never by package name,
- * so the only way to list them as components — as the npm resolver does — is to
- * open their manifests.
- */
-async function readWorkspacePackage(
-  projectDir: string,
-  path: string,
-): Promise<RawPackage | undefined> {
-  const manifest = await readMemberManifest(projectDir, path)
-  if (!manifest?.name) return undefined
-
-  const version = manifest.version ?? '0.0.0'
-  const pkg: RawPackage = {
-    key: `${manifest.name}@${version}`,
-    name: manifest.name,
-    version,
-    dependencies: new Map(),
-    workspace: true,
-    location: path,
-  }
-  return pkg
-}
-
-async function readLockfile(path: string): Promise<Lockfile> {
+async function readLockfile(path: string, captured?: string): Promise<Lockfile> {
   let raw: string
   try {
-    raw = await readFile(path, 'utf8')
+    raw = captured ?? (await readTextFile(path))
   } catch (cause) {
+    if (cause instanceof CradleError) throw cause
     throw new CradleError(`Could not read ${path}`, 'Run `pnpm install` and try again.', { cause })
   }
 
@@ -402,7 +471,7 @@ async function readLockfile(path: string): Promise<Lockfile> {
       { cause },
     )
   }
-  if (parsed === null || typeof parsed !== 'object') {
+  if (!isMapping(parsed)) {
     throw new CradleError(`${path} is not a pnpm lockfile`, 'Expected a YAML mapping.')
   }
 
@@ -410,12 +479,46 @@ async function readLockfile(path: string): Promise<Lockfile> {
   const version = String(lock.lockfileVersion ?? '')
   // v9 introduced the packages/snapshots split. Older layouts would parse into
   // an empty tree, which is worse than saying so.
-  if (!version.startsWith('9') && !version.startsWith('10')) {
+  if (!/^(?:9|10)(?:\.\d+){0,2}$/.test(version)) {
     throw new CradleError(
       `${path} has lockfileVersion ${version || '(missing)'}, which cradle cannot read`,
       'Only pnpm lockfile versions 9 and 10 are supported. Run `pnpm install` with pnpm 9 ' +
         'or newer to upgrade the lockfile.',
     )
+  }
+  function invalid(field: string): never {
+    throw new CradleError(
+      `Invalid ${field} in ${path}`,
+      'Check the importer, package and snapshot entries, then refresh pnpm-lock.yaml.',
+    )
+  }
+  for (const field of ['packages', 'snapshots', 'importers'] as const) {
+    if (lock[field] !== undefined && !isMapping(lock[field])) invalid(field)
+  }
+  for (const [key, pkg] of Object.entries(lock.packages ?? {})) {
+    if (!isMapping(pkg) || (pkg.resolution !== undefined && !isMapping(pkg.resolution)))
+      invalid(`package ${key}`)
+  }
+  for (const [key, snapshot] of Object.entries(lock.snapshots ?? {})) {
+    if (
+      !isMapping(snapshot) ||
+      !validRanges(snapshot.dependencies) ||
+      !validRanges(snapshot.optionalDependencies)
+    )
+      invalid(`snapshot ${key}`)
+  }
+  for (const [importerPath, importer] of Object.entries(lock.importers ?? {})) {
+    if (!isMapping(importer)) invalid(`importer ${importerPath}`)
+    for (const field of ['dependencies', 'devDependencies', 'optionalDependencies'] as const) {
+      const entries = importer[field]
+      if (entries === undefined) continue
+      if (!isMapping(entries)) invalid(`${field} in importer ${importerPath}`)
+      for (const [name, entry] of Object.entries(entries)) {
+        if (typeof entry === 'string') entries[name] = { version: entry }
+        else if (!isMapping(entry) || typeof entry.version !== 'string')
+          invalid(`dependency ${name} in importer ${importerPath}`)
+      }
+    }
   }
   return lock
 }

@@ -1,7 +1,5 @@
-import { existsSync } from 'node:fs'
-import { mkdir, readFile, writeFile } from 'node:fs/promises'
+import { mkdir } from 'node:fs/promises'
 import { dirname, join, resolve } from 'node:path'
-import { parseArgs } from 'node:util'
 import { CradleError } from '../core/errors.js'
 import {
   ARTICLE_14,
@@ -10,10 +8,12 @@ import {
   stageDefinition,
 } from '../core/notify/article14.js'
 import { countPlaceholders, renderNotification } from '../core/notify/render.js'
-import type { Finding, FindingsDocument } from '../types/index.js'
+import { parseCommand } from './arguments.js'
+import { projectFiles, protectInputs, reportDirectory, writeText } from './output.js'
 import { readConfig } from './readiness.js'
+import { savedFindings, selectFindings } from './saved-findings.js'
 
-export const NOTIFY_HELP = `cradle notify — draft an Article 14 report for one advisory
+const NOTIFY_HELP = `cradle notify — draft an Article 14 report for one advisory
 
 Usage:
   cradle notify <advisory-id> [path] --stage <stage>
@@ -21,6 +21,7 @@ Usage:
 Options:
   --stage <stage>       early-warning (24h), notification (72h) or final
                         (14 days after a measure is available)
+  --component <purl>    Select a package version when several share an advisory
   --output <file>       Write to this file instead of stdout
   --output-dir <dir>    Where .cradle files live (default: .cradle)
   -h, --help            Show this help
@@ -42,15 +43,12 @@ export async function runNotify(
   stdout: NodeJS.WritableStream,
   dependencies: NotifyDependencies = {},
 ): Promise<number> {
-  const { values, positionals } = parseArgs({
-    args: argv,
-    allowPositionals: true,
-    options: {
-      stage: { type: 'string' },
-      output: { type: 'string' },
-      'output-dir': { type: 'string', default: '.cradle' },
-      help: { type: 'boolean', short: 'h', default: false },
-    },
+  const { values, positionals } = parseCommand(argv, {
+    stage: { type: 'string' },
+    component: { type: 'string' },
+    output: { type: 'string' },
+    'output-dir': { type: 'string' },
+    help: { type: 'boolean', short: 'h', default: false },
   })
 
   if (values.help === true) {
@@ -58,6 +56,11 @@ export async function runNotify(
     return 0
   }
 
+  if (positionals.length > 2)
+    throw new CradleError(
+      'Unexpected argument to notify',
+      'Pass one advisory ID and at most one project path.',
+    )
   const advisoryId = positionals[0]
   if (advisoryId === undefined || advisoryId === '') {
     throw new CradleError(
@@ -76,15 +79,28 @@ export async function runNotify(
   }
 
   const projectDir = resolve(positionals[1] ?? process.cwd())
-  const outputDir = resolve(projectDir, values['output-dir'] ?? '.cradle')
-  const now = (dependencies.now ?? (() => new Date()))()
+  const outputDir = await reportDirectory(projectDir, values['output-dir'])
+  const now = dependencies.now?.() ?? new Date()
 
-  const document = await readFindings(outputDir)
-  const finding = findAdvisory(document, advisoryId)
+  const document = await savedFindings(outputDir, 'notify')
+  const matching = selectFindings(document, advisoryId, values.component)
+  const finding = matching[0]
+  if (!finding) {
+    const all = [...document.findings, ...document.suppressed]
+    const known = [...new Set(all.map((finding) => finding.id))]
+    throw new CradleError(
+      `No finding for '${advisoryId}' in this scan`,
+      known.length === 0
+        ? 'This scan found nothing. If the advisory is real but newer than the scan, re-run `cradle scan`.'
+        : `This scan has: ${known.slice(0, 8).join(', ')}${known.length > 8 ? `, +${known.length - 8} more` : ''}.`,
+    )
+  }
+  const products = [...new Set(matching.map((f) => f.component.purl))]
   const config = (await readConfig(outputDir)) ?? {}
 
   const markdown = renderNotification(stage, {
     finding,
+    ...(products.length > 1 ? { matchingProducts: products } : {}),
     config,
     project: document.project,
     timestamp: now.toISOString(),
@@ -100,8 +116,18 @@ export async function runNotify(
   }
 
   const target = resolve(projectDir, values.output)
+  await protectInputs(
+    {
+      ...projectFiles(projectDir),
+      findings: join(outputDir, 'findings.json'),
+      configuration: join(outputDir, 'config.json'),
+      baseline: join(outputDir, 'baseline.json'),
+      VEX: join(outputDir, 'vex.json'),
+    },
+    [target],
+  )
   await mkdir(dirname(target), { recursive: true })
-  await writeFile(target, markdown, 'utf8')
+  await writeText(target, markdown)
 
   const definition = stageDefinition(stage)
   stdout.write(
@@ -116,56 +142,4 @@ export async function runNotify(
 
 function isStage(value: string | undefined): value is NotifyStage {
   return NOTIFY_STAGES.includes(value as NotifyStage)
-}
-
-/**
- * The advisory has to come from a scan rather than from the network.
- *
- * Under a 24-hour clock, the last thing anybody needs is this command failing
- * because OSV is slow. `findings.json` is already on disk, already carries the
- * route through the tree, and is the same data the report was built from — so a
- * notification cannot disagree with the report it accompanies.
- */
-async function readFindings(outputDir: string): Promise<FindingsDocument> {
-  const path = join(outputDir, 'findings.json')
-  if (!existsSync(path)) {
-    throw new CradleError(
-      `No findings file at ${path}`,
-      'Run `cradle scan` first. notify draws on the scan rather than the network, so that a ' +
-        '24-hour clock never waits on an API.',
-    )
-  }
-  try {
-    return JSON.parse(await readFile(path, 'utf8')) as FindingsDocument
-  } catch (cause) {
-    throw new CradleError(`${path} is not valid JSON`, 'Re-run `cradle scan`.', { cause })
-  }
-}
-
-/**
- * Match on the primary id or any alias, because people write down the CVE they
- * read about while cradle keys npm advisories on the GHSA (SPEC.md §6.3).
- *
- * Suppressed findings are searched too. A VEX statement saying "not affected"
- * and an actively exploited vulnerability are not mutually exclusive: the
- * statement may simply be wrong, and finding out is exactly when this command
- * gets used.
- */
-function findAdvisory(document: FindingsDocument, advisoryId: string): Finding {
-  const wanted = advisoryId.toUpperCase()
-  const all = [...document.findings, ...document.suppressed]
-  const match = all.find(
-    (finding) =>
-      finding.id.toUpperCase() === wanted ||
-      finding.aliases.some((alias) => alias.toUpperCase() === wanted),
-  )
-  if (match !== undefined) return match
-
-  const known = [...new Set(all.map((finding) => finding.id))]
-  throw new CradleError(
-    `No finding for '${advisoryId}' in this scan`,
-    known.length === 0
-      ? 'This scan found nothing. If the advisory is real but newer than the scan, re-run `cradle scan`.'
-      : `This scan has: ${known.slice(0, 8).join(', ')}${known.length > 8 ? `, +${known.length - 8} more` : ''}.`,
-  )
 }

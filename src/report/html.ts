@@ -1,9 +1,12 @@
 import type { BuildAnalysis } from '../core/build/types.js'
 import type { HistoryPoint } from '../core/history.js'
 import type { ProfileFieldResult, ProfileReport } from '../core/readiness/profiles/bsi-tr-03183.js'
+import { reportingGraph } from '../core/resolve/product.js'
 import type { SbomDiff } from '../core/sbom/diff.js'
+import { licenseText } from '../core/sbom/license.js'
 import type { LicenseReport } from '../core/sbom/policy.js'
 import { countBySeverity } from '../core/vulns/findings.js'
+import { formatEpss } from '../core/vulns/gate.js'
 import type { UpgradePlan } from '../core/vulns/plan.js'
 import { recommendUpgrades } from '../core/vulns/recommend.js'
 import { severityRank } from '../core/vulns/severity.js'
@@ -15,7 +18,6 @@ import type {
   ReadinessReport,
   ReadinessStatus,
   ResolvedComponent,
-  ResolvedLicense,
   ResolveNote,
   Severity,
 } from '../types/index.js'
@@ -25,6 +27,7 @@ import { buildSection } from './build.js'
 import { diffTable } from './diff.js'
 import { embedJson, escapeHtml, safeUrl } from './escape.js'
 import { historySection } from './history.js'
+import { ordinal } from './i18n/en.js'
 import { type Language, type Strings, strings } from './i18n/index.js'
 import { licenseTable } from './licenses.js'
 import { planTable } from './plan.js'
@@ -79,8 +82,9 @@ const SEVERITY_GLYPH: Record<Severity, string> = {
  * scripts, no stylesheets from anywhere. The file has to survive being attached
  * to an email and opened from a download folder two years from now.
  */
-export function buildReport(input: ReportInput): string {
-  const { graph } = input
+export function buildReport(source: ReportInput): string {
+  const graph = reportingGraph(source.graph)
+  const input = graph === source.graph ? source : { ...source, graph }
   const t = strings(input.lang)
   const title = t.report.title(graph.root.name, graph.root.version)
 
@@ -283,9 +287,7 @@ ${recommendations
 function licenceBreakdown(components: readonly ResolvedComponent[], t: Strings): string {
   const counts = new Map<string, number>()
   for (const component of components) {
-    const label = component.licenseUnknown
-      ? t.licences.undeclared
-      : licenceLabel(component.licenses, t)
+    const label = licenceLabel(component, t)
     counts.set(label, (counts.get(label) ?? 0) + 1)
   }
   if (counts.size === 0) return ''
@@ -457,7 +459,7 @@ function exploitCell(finding: Finding, t: Strings): string {
     parts.push(
       escapeHtml(
         t.findings.epss(
-          `${(exploit.epss * 100).toFixed(1)}%`,
+          formatEpss(exploit.epss, 'score'),
           exploit.epssPercentile === undefined ? '—' : formatPercentile(exploit.epssPercentile, t),
         ),
       ),
@@ -475,10 +477,7 @@ function exploitCell(finding: Finding, t: Strings): string {
  */
 function formatPercentile(percentile: number, t: Strings): string {
   const value = Math.round(percentile * 100)
-  if (t.htmlLang === 'de') return String(value)
-  const suffix =
-    value % 100 >= 11 && value % 100 <= 13 ? 'th' : (['th', 'st', 'nd', 'rd'][value % 10] ?? 'th')
-  return `${value}${suffix}`
+  return t.htmlLang === 'de' ? String(value) : ordinal(value)
 }
 
 /**
@@ -754,9 +753,7 @@ function componentRow(
   index: number,
   connections: string,
 ): string {
-  const licence = component.licenseUnknown
-    ? t.licences.undeclared
-    : licenceLabel(component.licenses, t)
+  const licence = licenceLabel(component, t)
   const haystack = `${component.name} ${component.version} ${licence}`.toLowerCase()
   // The data attributes stay in English: they are the filter's vocabulary, not
   // the reader's, and translating them would break the behaviour script.
@@ -838,15 +835,11 @@ function severityMark(severity: Severity, t: Strings): string {
   return `<span class="sev sev-${severity}" data-glyph="${escapeHtml(SEVERITY_GLYPH[severity])}">${escapeHtml(t.severity[severity])}</span>`
 }
 
-function licenceLabel(licenses: readonly ResolvedLicense[], t: Strings): string {
-  if (licenses.length === 0) return t.licences.undeclared
-  return licenses
-    .map((license) => {
-      if (license.kind === 'id') return license.id
-      if (license.kind === 'expression') return license.expression
-      return license.name
-    })
-    .join(', ')
+function licenceLabel(component: ResolvedComponent, t: Strings): string {
+  if (component.licenseObservations?.length)
+    return t.licences.partial(component.licenseObservations.join(', '))
+  if (component.licenseUnknown || !component.licenses.length) return t.licences.undeclared
+  return component.licenses.map(licenseText).join(', ')
 }
 
 /** UTC, spelled out. A report read in another timezone must not shift its date. */

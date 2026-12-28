@@ -1,5 +1,7 @@
 import type { ProfileReport } from '../core/readiness/profiles/bsi-tr-03183.js'
 import type { ReadinessStatus } from '../types/index.js'
+import { escapeMessage } from './escape.js'
+import { markdownCell, singleLine } from './table.js'
 
 const MARK: Record<ReadinessStatus, string> = {
   met: 'met',
@@ -35,7 +37,7 @@ export function renderProfileText(report: ProfileReport): string {
       // Only the actionable statuses get their next step here; "met" needs none,
       // and printing all twenty would bury the four that matter.
       if (status !== 'met') {
-        lines.push(`      ${field.detail}`)
+        lines.push(`      ${singleLine(field.detail)}`)
         lines.push(`      -> ${field.nextStep}`)
       }
     }
@@ -50,7 +52,7 @@ export function renderProfileText(report: ProfileReport): string {
 }
 
 /** One line of arithmetic, used by every format so they cannot disagree. */
-export function summaryLine(report: ProfileReport): string {
+function summaryLine(report: ProfileReport): string {
   const { counts } = report
   const parts = [
     `${counts.met} met`,
@@ -78,7 +80,7 @@ export function renderProfileAnnotations(report: ProfileReport): string[] {
     const level = field.status === 'open' && field.requirement === 'required' ? 'warning' : 'notice'
     lines.push(
       `::${level} title=${report.profile.title} ${field.clause}::` +
-        `${field.title}: ${field.detail} ${field.nextStep}`.replace(/\r?\n/g, ' '),
+        escapeMessage(`${field.title}: ${field.detail} ${field.nextStep}`),
     )
   }
   return lines
@@ -91,7 +93,9 @@ export function renderProfileMarkdown(report: ProfileReport): string {
       field.status === 'met' ? 'met' : MARK[field.status],
       field.requirement,
       `${field.title}<br><sub>${field.clause}</sub>`,
-      field.status === 'met' ? field.detail : `${field.detail}<br><sub>${field.nextStep}</sub>`,
+      field.status === 'met'
+        ? markdownCell(field.detail)
+        : `${markdownCell(field.detail)}<br><sub>${markdownCell(field.nextStep)}</sub>`,
     ]
     return `| ${cells.join(' | ')} |`
   })

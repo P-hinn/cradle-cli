@@ -87,3 +87,28 @@ describe('findingsWithoutFix', () => {
     expect(findingsWithoutFix([unfixable, fixable])).toEqual([unfixable])
   })
 })
+
+describe('recommendations from imported findings', () => {
+  it.each([
+    ['1.0.0', '1.0.0'],
+    ['2.0.0', '1.2.0'],
+    ['1.0.0', '1.0.0+build.2'],
+    ['1.0.0', 'next'],
+    ['workspace:lib', '1.2.3'],
+    ['1.0.0', ' 1.0.1 '],
+  ])('does not present %s to %s as an upgrade', (version, fixedIn) => {
+    const row = finding({ name: 'lib', version, severity: 'high', fixedIn })
+    expect(recommendUpgrades([row])).toEqual([])
+    expect(findingsWithoutFix([row])).toEqual([row])
+  })
+
+  it('keeps actionable rows when another fix is unusable', () => {
+    const item = { name: 'lib', version: '1.0.0-rc.3', severity: 'low' } as const
+    const usable = finding({ ...item, fixedIn: '1.0.0' })
+    const unknown = finding({ ...item, severity: 'critical', fixedIn: 'unreleased' })
+    expect(recommendUpgrades([unknown, usable])).toMatchObject([
+      { to: '1.0.0', findingCount: 1, worstSeverity: 'low' },
+    ])
+    expect(findingsWithoutFix([usable, unknown])).toEqual([unknown])
+  })
+})

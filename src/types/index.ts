@@ -51,14 +51,27 @@ export interface ResolvedComponent {
    */
   bomRef: string
   name: string
+  /** Empty for a local workspace with no declared release version. */
   version: string
   purl: string
   /** Install location relative to the project root, e.g. `node_modules/debug`. */
   location: string
-  /** Empty when the package declares no license we could read. */
+  /** Alternate installation paths for a local file: dependency. */
+  localLinks?: string[]
+  /** Source directory of a local installation or a linked Yarn portal. */
+  localDirectory?: string
+  /** Measured local files supporting a locator-to-installation binding. */
+  installationFiles?: { path: string; sha256: string }[]
+  /** Logical pnpm or Yarn edges for aliases and ambiguous direct installs.
+   * From is the requesting location, or the empty string for the root. */
+  requests?: { from: string; name: string; dev: boolean }[]
+  /** Common declaration across the selected installations, when known. */
   licenses: ResolvedLicense[]
-  /** True when no license information was available at all. Feeds the readiness check. */
+  /** True when declarations are missing or disagree. Feeds the readiness check. */
   licenseUnknown: boolean
+  /** Terms observed on individual peer installations when no common
+   * declaration can be established. These still participate in policy checks. */
+  licenseObservations?: string[]
   hashes: ComponentHash[]
   /** Registry tarball URL from the lockfile, when present. */
   resolvedUrl?: string
@@ -71,6 +84,9 @@ export interface ResolvedComponent {
   /** A workspace package of this repository rather than a third-party dependency. */
   workspace: boolean
   kinds: DependencyKind[]
+  /** Declaring refs for a release with mixed roles. A pnpm ref can
+   * identify a specific peer snapshot in the graph's pnpmContexts. */
+  incomingKinds?: { from: string; kind: DependencyKind }[]
 }
 
 /** The product being described — becomes CycloneDX `metadata.component`. */
@@ -78,6 +94,8 @@ export interface RootComponent {
   bomRef: string
   name: string
   version: string
+  /** No version was supplied. The v1 graph fallback of 0.0.0 is not a release claim. */
+  versionMissing?: true
   purl?: string
   description?: string
   licenses: ResolvedLicense[]
@@ -100,7 +118,7 @@ export type ResolveNoteKind =
   | 'local-dependency'
   /** Installed under a different name than it is published under (`npm:` alias). */
   | 'aliased-dependency'
-  /** Yarn applied a patch, so the installed code is not the published code. */
+  /** The package manager applied a local patch to the published release. */
   | 'patched-dependency'
   /** Declared in the manifest but absent from the lockfile, so it could not be resolved. */
   | 'unresolved-dependency'
@@ -112,6 +130,8 @@ export type ResolveNoteKind =
   | 'unidentified-component'
 
 export interface ResolveNote {
+  /** The source inventory reported this note before the document was imported. */
+  reported?: true
   kind: ResolveNoteKind
   /** The package this is about, as `name` or `name@version`. */
   subject: string
@@ -119,6 +139,10 @@ export interface ResolveNote {
   message: string
   /** What the reader should do about it, or how to read the output. */
   hint: string
+  /** Owners of a missing edge. The empty location denotes the project root. */
+  requiredBy?: { location: string; dev: boolean }[]
+  /** Specific installations affected when a name and version are insufficient. */
+  locations?: string[]
 }
 
 export interface DependencyGraph {
@@ -135,6 +159,21 @@ export interface DependencyGraph {
   components: ResolvedComponent[]
   /** `bom-ref` -> `bom-ref`s it depends on. Includes the root's own entry. */
   edges: Map<string, string[]>
+  /** pnpm peer snapshots and their incoming edges. Context IDs point to
+   * the public component ref and the exact pre-merge edges. */
+  pnpmContexts?: Map<
+    string,
+    {
+      ref: string
+      location: string
+      targets: string[]
+      dev: string[]
+      snapshot?: string
+      /** Declared licenses of this exact peer installation before projecting
+       * snapshots to one release. An empty list means no license was found. */
+      licenses?: ResolvedLicense[]
+    }
+  >
   /** True when dev dependencies were included in this graph. */
   includeDev: boolean
   /** Names of workspace packages, empty when the project is not a monorepo. */
@@ -151,7 +190,7 @@ export interface DependencyGraph {
 // ---------------------------------------------------------------------------
 
 export interface CdxLicenseChoice {
-  license?: { id?: string; name?: string }
+  license?: { id?: string; name?: string; properties?: { name: string; value: string }[] }
   expression?: string
 }
 
@@ -353,9 +392,13 @@ export const VEX_JUSTIFICATION_TEXT: Record<VexJustification, string> = {
   inline_mitigations_already_exist: 'Existing mitigations already prevent exploitation.',
 }
 
-export interface VexProduct {
+interface VexSubject {
   '@id': string
-  subcomponents?: { '@id': string }[]
+  identifiers?: { purl?: string; cpe22?: string; cpe23?: string }
+}
+
+export interface VexProduct extends VexSubject {
+  subcomponents?: VexSubject[]
 }
 
 export interface VexStatement {

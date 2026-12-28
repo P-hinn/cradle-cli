@@ -154,7 +154,7 @@ describe('action.yml', () => {
           encoding: 'utf8',
         },
       )
-      expect(result.status, result.stderr).toBe(0)
+      expect(result.status, result.error?.message ?? result.stderr).toBe(0)
       expect(result.stdout.trim().split('\n')).toEqual(
         expect.arrayContaining([
           '--compare',
@@ -199,7 +199,7 @@ describe('action.yml', () => {
           encoding: 'utf8',
         },
       )
-      expect(result.status, result.stderr).toBe(code === 2 ? 1 : 0)
+      expect(result.status, result.error?.message ?? result.stderr).toBe(code === 2 ? 1 : 0)
       expect(result.stdout).toContain(`exit-code=${code}`)
       expect(result.stdout.match(/args /g)).toHaveLength(1)
       expect(result.stdout).toContain('--comment-file')

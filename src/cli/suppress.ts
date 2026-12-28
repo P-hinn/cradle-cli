@@ -1,10 +1,10 @@
 import { execFileSync } from 'node:child_process'
 import { randomUUID } from 'node:crypto'
 import { existsSync } from 'node:fs'
-import { readFile, writeFile } from 'node:fs/promises'
 import { join, resolve } from 'node:path'
-import { parseArgs } from 'node:util'
 import { CradleError } from '../core/errors.js'
+import { readTextFile } from '../core/utf8.js'
+import { isoTimestamp } from '../core/validation.js'
 import {
   emptyDocument,
   isJustification,
@@ -14,15 +14,17 @@ import {
 } from '../core/vex/document.js'
 import {
   type Finding,
-  type FindingsDocument,
   VEX_JUSTIFICATION_TEXT,
   VEX_JUSTIFICATIONS,
   type VexJustification,
   type VexStatement,
 } from '../types/index.js'
 import { TOOL_NAME, TOOL_VERSION } from '../version.generated.js'
+import { parseCommand } from './arguments.js'
+import { reportDirectory, writeText } from './output.js'
+import { savedFindings, selectFindings } from './saved-findings.js'
 
-export const SUPPRESS_HELP = `cradle suppress — record why a finding does not apply
+const SUPPRESS_HELP = `cradle suppress — record why a finding does not apply
 
 Usage:
   cradle suppress <advisory-id> [path] [options]
@@ -58,18 +60,14 @@ export async function runSuppress(
   stdout: NodeJS.WritableStream,
   dependencies: SuppressDependencies = {},
 ): Promise<number> {
-  const { values, positionals } = parseArgs({
-    args: argv,
-    allowPositionals: true,
-    options: {
-      justification: { type: 'string' },
-      component: { type: 'string' },
-      note: { type: 'string' },
-      expires: { type: 'string' },
-      author: { type: 'string' },
-      'output-dir': { type: 'string', default: '.cradle' },
-      help: { type: 'boolean', short: 'h', default: false },
-    },
+  const { values, positionals } = parseCommand(argv, {
+    justification: { type: 'string' },
+    component: { type: 'string' },
+    note: { type: 'string' },
+    expires: { type: 'string' },
+    author: { type: 'string' },
+    'output-dir': { type: 'string' },
+    help: { type: 'boolean', short: 'h', default: false },
   })
 
   if (values.help === true || positionals.length === 0) {
@@ -77,10 +75,14 @@ export async function runSuppress(
     return values.help === true ? 0 : 2
   }
 
+  if (positionals.length > 2)
+    throw new CradleError(
+      'Unexpected argument to suppress',
+      'Pass one advisory ID and at most one project path.',
+    )
   const advisoryId = positionals[0] ?? ''
   const projectDir = resolve(positionals[1] ?? process.cwd())
-  const outputDir = resolve(projectDir, values['output-dir'] ?? '.cradle')
-  const now = (dependencies.now ?? (() => new Date()))()
+  const now = dependencies.now?.() ?? new Date()
   const timestamp = now.toISOString()
 
   const justification = values.justification
@@ -99,20 +101,18 @@ export async function runSuppress(
     )
   }
 
-  if (values.expires !== undefined && Number.isNaN(Date.parse(values.expires))) {
+  if (values.expires !== undefined && Number.isNaN(isoTimestamp(values.expires))) {
     throw new CradleError(
       `Could not read --expires ${JSON.stringify(values.expires)} as a date`,
       'Use an ISO date, for example 2027-03-31.',
     )
   }
 
-  const findings = await loadFindings(outputDir)
-  const matching = findings.filter(
-    (finding) =>
-      finding.id.toUpperCase() === advisoryId.toUpperCase() ||
-      finding.aliases.some((alias) => alias.toUpperCase() === advisoryId.toUpperCase()),
-  )
-  if (matching.length === 0) {
+  const outputDir = await reportDirectory(projectDir, values['output-dir'])
+  const scan = await savedFindings(outputDir, 'suppress')
+  const matching = selectFindings(scan, advisoryId, values.component)
+  const first = matching[0]
+  if (!first) {
     throw new CradleError(
       `No finding with the ID '${advisoryId}' in ${join(outputDir, 'findings.json')}`,
       'Run `cradle scan` first, and check the ID against the report. Both the ' +
@@ -120,11 +120,14 @@ export async function runSuppress(
     )
   }
 
-  const component = chooseComponent(matching, values.component, advisoryId)
-  const affected = matching.filter((finding) => finding.component.purl === component.purl)
-  const first = affected[0] ?? matching[0]
-  if (first === undefined) throw new CradleError('No finding to suppress', 'This is a bug.')
-
+  const products = new Set(matching.map((f) => f.component.purl))
+  if (products.size > 1)
+    throw new CradleError(
+      `${advisoryId} affects ${products.size} components, so --component is required`,
+      'Suppressing by advisory ID alone would silence it everywhere it occurs. ' +
+        `Pick one of: ${[...products].join(', ')}.`,
+    )
+  const component = first.component
   const statement = buildStatement({
     finding: first,
     componentPurl: component.purl,
@@ -136,7 +139,7 @@ export async function runSuppress(
   })
 
   const author = values.author ?? (dependencies.defaultAuthor ?? gitAuthor)() ?? undefined
-  if (author === undefined || author === '') {
+  if (author === undefined || !author.trim()) {
     throw new CradleError(
       'Could not work out who is making this statement',
       'OpenVEX requires an author, and an unattributed suppression is worth little ' +
@@ -146,7 +149,7 @@ export async function runSuppress(
 
   const path = join(outputDir, 'vex.json')
   const existing = existsSync(path)
-    ? parseDocument(await readFile(path, 'utf8'), path)
+    ? parseDocument(await readTextFile(path), path)
     : emptyDocument({
         id: `urn:uuid:${(dependencies.uuid ?? randomUUID)()}`,
         author,
@@ -155,84 +158,12 @@ export async function runSuppress(
       })
 
   const { document, replaced } = upsertStatement(existing, statement, timestamp)
-  await writeFile(path, serializeDocument(document), 'utf8')
+  await writeText(path, serializeDocument(document))
 
   stdout.write(
-    summarize({ path, statement, replaced, component, count: affected.length, projectDir }),
+    summarize({ path, statement, replaced, component, count: matching.length, projectDir }),
   )
   return 0
-}
-
-async function loadFindings(outputDir: string): Promise<Finding[]> {
-  const path = join(outputDir, 'findings.json')
-  if (!existsSync(path)) {
-    throw new CradleError(
-      `No findings to suppress: ${path} does not exist`,
-      'Run `cradle scan` first. Suppressions are recorded against findings cradle ' +
-        'has actually seen, so a typo in an ID fails here rather than silently ' +
-        'doing nothing.',
-    )
-  }
-
-  let document: FindingsDocument
-  try {
-    document = JSON.parse(await readFile(path, 'utf8')) as FindingsDocument
-  } catch (cause) {
-    throw new CradleError(`${path} is not valid JSON`, 'Re-run `cradle scan` to rewrite it.', {
-      cause,
-    })
-  }
-  // A suppressed finding is still a legitimate target: re-running suppress is how
-  // you correct a justification or extend an expiry.
-  return [...(document.findings ?? []), ...(document.suppressed ?? [])]
-}
-
-interface ChosenComponent {
-  purl: string
-  name: string
-  version: string
-}
-
-/**
- * Work out which component the statement covers.
- *
- * When several are affected, the component has to be named. Suppressing by
- * advisory ID alone would silence the vulnerability everywhere it occurs, which
- * is exactly the blanket dismissal VEX exists to prevent.
- */
-function chooseComponent(
-  matching: readonly Finding[],
-  requested: string | undefined,
-  advisoryId: string,
-): ChosenComponent {
-  const components = new Map<string, ChosenComponent>()
-  for (const finding of matching) {
-    components.set(finding.component.purl, {
-      purl: finding.component.purl,
-      name: finding.component.name,
-      version: finding.component.version,
-    })
-  }
-
-  if (requested !== undefined) {
-    const chosen = components.get(requested)
-    if (chosen === undefined) {
-      throw new CradleError(
-        `${advisoryId} does not affect ${requested}`,
-        `It affects: ${[...components.keys()].join(', ')}.`,
-      )
-    }
-    return chosen
-  }
-
-  const only = [...components.values()]
-  if (only.length === 1 && only[0] !== undefined) return only[0]
-
-  throw new CradleError(
-    `${advisoryId} affects ${only.length} components, so --component is required`,
-    'Suppressing by advisory ID alone would silence it everywhere it occurs. ' +
-      `Pick one of: ${only.map((c) => c.purl).join(', ')}.`,
-  )
 }
 
 function buildStatement(input: {
@@ -265,7 +196,7 @@ function summarize(input: {
   path: string
   statement: VexStatement
   replaced: boolean
-  component: ChosenComponent
+  component: Finding['component']
   count: number
   projectDir: string
 }): string {

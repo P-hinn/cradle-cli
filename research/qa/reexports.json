@@ -1,0 +1,573 @@
+{
+  "started": "2026-12-28T00:26:12.910Z",
+  "node": "v26.15.1",
+  "arch": "arm64",
+  "platform": "darwin",
+  "engine": "5f118a70ce2e0a73a8b598ec5512be3a486e1ab7070fbf79ff2f02eb8c69ecf3",
+  "protocol": "f63dd6a48674d6378ee0612d9e623642b54d8f5efdd3ca68dc96d78afd67ab4f",
+  "experimentSha256": "58b1833669d7d38e5a206923395e4aff4657faa85927ab1353cab3ae4ebbc06b",
+  "tools": {
+    "@cyclonedx/webpack-plugin": "5.3.3",
+    "@rollup/plugin-commonjs": "29.1.2",
+    "@rollup/plugin-node-resolve": "16.1.0",
+    "esbuild": "0.28.2",
+    "rollup": "5.2.1",
+    "vite": "8.4.6",
+    "webpack": "5.114.4"
+  },
+  "splits": {
+    "development": {
+      "dataset": "5fe47d96622201c722853e29711e033368c90216fc718e637879bc00c19f17f4",
+      "rowsSha256": "5fc8ba9f91c10eb6ac224f54300c58de92cd5060b6ca7f24e5f0d163efdca8ec",
+      "before": {
+        "cases": 44,
+        "candidates": 396,
+        "tp": 155,
+        "fp": 0,
+        "fn": 65,
+        "open": 241,
+        "deliveryUnknown": 269,
+        "versionErrors": 0,
+        "confirmed": 127,
+        "wrongConfirmed": 0,
+        "excluded": 0,
+        "wrongExcluded": 0,
+        "conflicts": 10,
+        "precision": 1,
+        "recall": 0.7045454545454546,
+        "f1": 0.8266666666666667,
+        "openRate": 0.6085858585858586,
+        "deliveryUnknownRate": 0.6792929292929293
+      },
+      "after": {
+        "cases": 44,
+        "candidates": 396,
+        "tp": 155,
+        "fp": 0,
+        "fn": 65,
+        "open": 241,
+        "deliveryUnknown": 269,
+        "versionErrors": 0,
+        "confirmed": 127,
+        "wrongConfirmed": 0,
+        "excluded": 0,
+        "wrongExcluded": 0,
+        "conflicts": 10,
+        "precision": 1,
+        "recall": 0.7045454545454546,
+        "f1": 0.8266666666666667,
+        "openRate": 0.6085858585858586,
+        "deliveryUnknownRate": 0.6792929292929293
+      },
+      "changes": []
+    },
+    "validation": {
+      "dataset": "10facaf47f4bf6788b6b2b670d4ecee198ca6ac02cb4c0a43769fe86ea3be9fd",
+      "rowsSha256": "5a2c11121531a45994939768fb6d9561d190b4fefa0dee6f45463f78a49969eb",
+      "before": {
+        "cases": 100,
+        "candidates": 772,
+        "tp": 322,
+        "fp": 6,
+        "fn": 106,
+        "open": 444,
+        "deliveryUnknown": 501,
+        "versionErrors": 0,
+        "confirmed": 271,
+        "wrongConfirmed": 4,
+        "excluded": 0,
+        "wrongExcluded": 0,
+        "conflicts": 20,
+        "precision": 0.9817073170731707,
+        "recall": 0.7523364485981309,
+        "f1": 0.8518518518518519,
+        "openRate": 0.5751295336787565,
+        "deliveryUnknownRate": 0.6489637305699482
+      },
+      "after": {
+        "cases": 100,
+        "candidates": 772,
+        "tp": 322,
+        "fp": 5,
+        "fn": 106,
+        "open": 445,
+        "deliveryUnknown": 505,
+        "versionErrors": 0,
+        "confirmed": 267,
+        "wrongConfirmed": 0,
+        "excluded": 0,
+        "wrongExcluded": 0,
+        "conflicts": 20,
+        "precision": 0.9847094801223242,
+        "recall": 0.7523364485981309,
+        "f1": 0.8529801324503311,
+        "openRate": 0.5764248704663213,
+        "deliveryUnknownRate": 0.6541450777202072
+      },
+      "changes": [
+        {
+          "id": "validation-interop/esbuild/full",
+          "truth": [
+            "common-reader@2.9.0",
+            "format-table@1.0.9",
+            "late-records@4.8.3"
+          ],
+          "before": {
+            "predicted": [
+              "common-reader@2.9.0",
+              "facade-bridge@2.5.0",
+              "format-table@1.0.9",
+              "late-records@4.8.3"
+            ],
+            "confirmed": [
+              "common-reader@2.9.0",
+              "facade-bridge@2.5.0",
+              "format-table@1.0.9",
+              "late-records@4.8.3"
+            ],
+            "excluded": [],
+            "conflicts": [],
+            "issues": [],
+            "closed": false
+          },
+          "after": {
+            "predicted": [
+              "common-reader@2.9.0",
+              "facade-bridge@2.5.0",
+              "format-table@1.0.9",
+              "late-records@4.8.3"
+            ],
+            "confirmed": [
+              "common-reader@2.9.0",
+              "format-table@1.0.9",
+              "late-records@4.8.3"
+            ],
+            "excluded": [],
+            "conflicts": [],
+            "issues": [],
+            "closed": false
+          }
+        },
+        {
+          "id": "validation-interop/esbuild/readable",
+          "truth": [
+            "common-reader@2.9.0",
+            "format-table@1.0.9",
+            "late-records@4.8.3"
+          ],
+          "before": {
+            "predicted": [
+              "common-reader@2.9.0",
+              "facade-bridge@2.5.0",
+              "format-table@1.0.9",
+              "late-records@4.8.3"
+            ],
+            "confirmed": [
+              "common-reader@2.9.0",
+              "facade-bridge@2.5.0",
+              "format-table@1.0.9",
+              "late-records@4.8.3"
+            ],
+            "excluded": [],
+            "conflicts": [],
+            "issues": [],
+            "closed": false
+          },
+          "after": {
+            "predicted": [
+              "common-reader@2.9.0",
+              "facade-bridge@2.5.0",
+              "format-table@1.0.9",
+              "late-records@4.8.3"
+            ],
+            "confirmed": [
+              "common-reader@2.9.0",
+              "format-table@1.0.9",
+              "late-records@4.8.3"
+            ],
+            "excluded": [],
+            "conflicts": [],
+            "issues": [],
+            "closed": false
+          }
+        },
+        {
+          "id": "validation-interop/esbuild/maps-only",
+          "truth": [
+            "common-reader@2.9.0",
+            "format-table@1.0.9",
+            "late-records@4.8.3"
+          ],
+          "before": {
+            "predicted": [
+              "common-reader@2.9.0",
+              "facade-bridge@2.5.0",
+              "format-table@1.0.9",
+              "late-records@4.8.3"
+            ],
+            "confirmed": [
+              "common-reader@2.9.0",
+              "facade-bridge@2.5.0",
+              "format-table@1.0.9",
+              "late-records@4.8.3"
+            ],
+            "excluded": [],
+            "conflicts": [],
+            "issues": [],
+            "closed": false
+          },
+          "after": {
+            "predicted": [
+              "common-reader@2.9.0",
+              "format-table@1.0.9",
+              "late-records@4.8.3"
+            ],
+            "confirmed": [
+              "common-reader@2.9.0",
+              "format-table@1.0.9",
+              "late-records@4.8.3"
+            ],
+            "excluded": [],
+            "conflicts": [],
+            "issues": [],
+            "closed": false
+          }
+        },
+        {
+          "id": "validation-interop/esbuild/conflict",
+          "truth": [
+            "common-reader@2.9.0",
+            "format-table@1.0.9",
+            "late-records@4.8.3"
+          ],
+          "before": {
+            "predicted": [
+              "facade-bridge@2.5.0",
+              "format-table@1.0.9",
+              "late-records@4.8.3"
+            ],
+            "confirmed": [
+              "facade-bridge@2.5.0",
+              "format-table@1.0.9",
+              "late-records@4.8.3"
+            ],
+            "excluded": [],
+            "conflicts": [
+              "common-reader@2.9.0"
+            ],
+            "issues": [],
+            "closed": false
+          },
+          "after": {
+            "predicted": [
+              "facade-bridge@2.5.0",
+              "format-table@1.0.9",
+              "late-records@4.8.3"
+            ],
+            "confirmed": [
+              "format-table@1.0.9",
+              "late-records@4.8.3"
+            ],
+            "excluded": [],
+            "conflicts": [
+              "common-reader@2.9.0"
+            ],
+            "issues": [],
+            "closed": false
+          }
+        }
+      ]
+    },
+    "control": {
+      "dataset": "820782fe2526e641ce994c648c14f0cf082811e260a2b012af4a343ce8c05865",
+      "rowsSha256": "1574327de49411b7a836e04b311d7c2c2163470e1eee44d0baf8e80d3bacf742",
+      "before": {
+        "cases": 28,
+        "candidates": 140,
+        "tp": 80,
+        "fp": 6,
+        "fn": 32,
+        "open": 54,
+        "deliveryUnknown": 74,
+        "versionErrors": 0,
+        "confirmed": 66,
+        "wrongConfirmed": 4,
+        "excluded": 0,
+        "wrongExcluded": 0,
+        "conflicts": 3,
+        "precision": 0.9302325581395349,
+        "recall": 0.7142857142857143,
+        "f1": 0.8080808080808081,
+        "openRate": 0.38571428571428573,
+        "deliveryUnknownRate": 0.5285714285714286
+      },
+      "after": {
+        "cases": 28,
+        "candidates": 140,
+        "tp": 80,
+        "fp": 5,
+        "fn": 32,
+        "open": 55,
+        "deliveryUnknown": 78,
+        "versionErrors": 0,
+        "confirmed": 62,
+        "wrongConfirmed": 0,
+        "excluded": 0,
+        "wrongExcluded": 0,
+        "conflicts": 3,
+        "precision": 0.9411764705882353,
+        "recall": 0.7142857142857143,
+        "f1": 0.8121827411167513,
+        "openRate": 0.39285714285714285,
+        "deliveryUnknownRate": 0.5571428571428572
+      },
+      "changes": [
+        {
+          "id": "forwarding-control/esbuild/full",
+          "truth": [
+            "later-shade@0.1.2",
+            "mixed-entry@2.0.0",
+            "paint-source@4.1.0",
+            "pattern-source@1.0.1"
+          ],
+          "before": {
+            "predicted": [
+              "@sample/through@1.2.0",
+              "later-shade@0.1.2",
+              "mixed-entry@2.0.0",
+              "paint-source@4.1.0",
+              "pattern-source@1.0.1"
+            ],
+            "confirmed": [
+              "@sample/through@1.2.0",
+              "later-shade@0.1.2",
+              "mixed-entry@2.0.0",
+              "paint-source@4.1.0",
+              "pattern-source@1.0.1"
+            ],
+            "excluded": [],
+            "conflicts": [],
+            "issues": [],
+            "closed": false
+          },
+          "after": {
+            "predicted": [
+              "@sample/through@1.2.0",
+              "later-shade@0.1.2",
+              "mixed-entry@2.0.0",
+              "paint-source@4.1.0",
+              "pattern-source@1.0.1"
+            ],
+            "confirmed": [
+              "later-shade@0.1.2",
+              "mixed-entry@2.0.0",
+              "paint-source@4.1.0",
+              "pattern-source@1.0.1"
+            ],
+            "excluded": [],
+            "conflicts": [],
+            "issues": [],
+            "closed": false
+          }
+        },
+        {
+          "id": "forwarding-control/esbuild/readable",
+          "truth": [
+            "later-shade@0.1.2",
+            "mixed-entry@2.0.0",
+            "paint-source@4.1.0",
+            "pattern-source@1.0.1"
+          ],
+          "before": {
+            "predicted": [
+              "@sample/through@1.2.0",
+              "later-shade@0.1.2",
+              "mixed-entry@2.0.0",
+              "paint-source@4.1.0",
+              "pattern-source@1.0.1"
+            ],
+            "confirmed": [
+              "@sample/through@1.2.0",
+              "later-shade@0.1.2",
+              "mixed-entry@2.0.0",
+              "paint-source@4.1.0",
+              "pattern-source@1.0.1"
+            ],
+            "excluded": [],
+            "conflicts": [],
+            "issues": [],
+            "closed": false
+          },
+          "after": {
+            "predicted": [
+              "@sample/through@1.2.0",
+              "later-shade@0.1.2",
+              "mixed-entry@2.0.0",
+              "paint-source@4.1.0",
+              "pattern-source@1.0.1"
+            ],
+            "confirmed": [
+              "later-shade@0.1.2",
+              "mixed-entry@2.0.0",
+              "paint-source@4.1.0",
+              "pattern-source@1.0.1"
+            ],
+            "excluded": [],
+            "conflicts": [],
+            "issues": [],
+            "closed": false
+          }
+        },
+        {
+          "id": "forwarding-control/esbuild/maps-only",
+          "truth": [
+            "later-shade@0.1.2",
+            "mixed-entry@2.0.0",
+            "paint-source@4.1.0",
+            "pattern-source@1.0.1"
+          ],
+          "before": {
+            "predicted": [
+              "@sample/through@1.2.0",
+              "later-shade@0.1.2",
+              "mixed-entry@2.0.0",
+              "paint-source@4.1.0",
+              "pattern-source@1.0.1"
+            ],
+            "confirmed": [
+              "@sample/through@1.2.0",
+              "later-shade@0.1.2",
+              "mixed-entry@2.0.0",
+              "paint-source@4.1.0",
+              "pattern-source@1.0.1"
+            ],
+            "excluded": [],
+            "conflicts": [],
+            "issues": [],
+            "closed": false
+          },
+          "after": {
+            "predicted": [
+              "later-shade@0.1.2",
+              "mixed-entry@2.0.0",
+              "paint-source@4.1.0",
+              "pattern-source@1.0.1"
+            ],
+            "confirmed": [
+              "later-shade@0.1.2",
+              "mixed-entry@2.0.0",
+              "paint-source@4.1.0",
+              "pattern-source@1.0.1"
+            ],
+            "excluded": [],
+            "conflicts": [],
+            "issues": [],
+            "closed": false
+          }
+        },
+        {
+          "id": "forwarding-control/esbuild/conflict",
+          "truth": [
+            "later-shade@0.1.2",
+            "mixed-entry@2.0.0",
+            "paint-source@4.1.0",
+            "pattern-source@1.0.1"
+          ],
+          "before": {
+            "predicted": [
+              "@sample/through@1.2.0",
+              "later-shade@0.1.2",
+              "paint-source@4.1.0",
+              "pattern-source@1.0.1"
+            ],
+            "confirmed": [
+              "@sample/through@1.2.0",
+              "later-shade@0.1.2",
+              "paint-source@4.1.0",
+              "pattern-source@1.0.1"
+            ],
+            "excluded": [],
+            "conflicts": [
+              "mixed-entry@2.0.0"
+            ],
+            "issues": [],
+            "closed": false
+          },
+          "after": {
+            "predicted": [
+              "@sample/through@1.2.0",
+              "later-shade@0.1.2",
+              "paint-source@4.1.0",
+              "pattern-source@1.0.1"
+            ],
+            "confirmed": [
+              "later-shade@0.1.2",
+              "paint-source@4.1.0",
+              "pattern-source@1.0.1"
+            ],
+            "excluded": [],
+            "conflicts": [
+              "mixed-entry@2.0.0"
+            ],
+            "issues": [],
+            "closed": false
+          }
+        }
+      ]
+    }
+  },
+  "staleMap": {
+    "id": "forwarding-control/esbuild/full",
+    "truth": [
+      "later-shade@0.1.2",
+      "mixed-entry@2.0.0",
+      "paint-source@4.1.0",
+      "pattern-source@1.0.1"
+    ],
+    "before": {
+      "sha256": "22e3ddf8cfa818332be0b9e8295c2e399ad3b94b52c5ce8189a422cd35310090",
+      "decisions": {
+        "predicted": [
+          "@sample/through@1.2.0",
+          "later-shade@0.1.2",
+          "mixed-entry@2.0.0",
+          "paint-source@4.1.0",
+          "pattern-source@1.0.1"
+        ],
+        "confirmed": [
+          "@sample/through@1.2.0",
+          "later-shade@0.1.2",
+          "mixed-entry@2.0.0",
+          "paint-source@4.1.0",
+          "pattern-source@1.0.1"
+        ],
+        "excluded": [],
+        "conflicts": [],
+        "issues": [],
+        "closed": false
+      }
+    },
+    "after": {
+      "sha256": "bce0306017a69992065fc128903846bd11b0580da77014b5dabfb3fe90613081",
+      "decisions": {
+        "predicted": [
+          "@sample/through@1.2.0",
+          "later-shade@0.1.2",
+          "mixed-entry@2.0.0",
+          "paint-source@4.1.0",
+          "pattern-source@1.0.1"
+        ],
+        "confirmed": [
+          "later-shade@0.1.2",
+          "paint-source@4.1.0",
+          "pattern-source@1.0.1"
+        ],
+        "excluded": [],
+        "conflicts": [],
+        "issues": [],
+        "closed": false
+      }
+    }
+  },
+  "finished": "2026-12-28T00:26:27.767Z"
+}

@@ -1,7 +1,6 @@
 /**
- * Cache port. `core/` never touches the filesystem, so the OSV client talks to
- * this interface and `cli/` supplies the on-disk implementation. Tests use the
- * in-memory one, which also keeps them off the network.
+ * The OSV client accepts a cache through this interface. The CLI supplies the
+ * on-disk implementation, and tests can use an isolated in-memory cache.
  */
 export interface VulnCache {
   get(key: string): Promise<string | undefined>

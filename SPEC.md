@@ -259,8 +259,8 @@ Was pro Format zu beachten war:
   `6d43a916…`. Ihn als CycloneDX-SHA-512 auszugeben wäre eine plausibel
   aussehende Lüge — Berry-SBOMs tragen deshalb **keine** Hashes.
 * **pnpm-Snapshot-Schlüssel tragen den Peer-Kontext** (`debug@4.3.7(supports-color@7.2.0)`).
-  Der muss abgeschnitten werden, sonst ist dasselbe Paket unter zwei Peer-Sets
-  zwei Komponenten.
+  Die Auflösung folgt dem konkreten Snapshot. Erst bei der Zusammenfassung
+  zur Paketidentität entfällt der Peer-Kontext. Dazu auch §22.1.
 * **pnpm-Lockfiles vor v9 werden abgelehnt.** Vor v9 gab es die
   `packages`/`snapshots`-Trennung nicht; der alte Aufbau würde in einen leeren
   Baum parsen und wie ein Projekt ohne Abhängigkeiten aussehen.
@@ -295,12 +295,35 @@ schlechter als das Label der Datenbank. Dann greift `database_specific.severity`
 CVSS-Basiswert die Schwachstelle abstrakt beschreibt und nichts über
 Erreichbarkeit im konkreten Projekt aussagt.
 
-Zurückgezogene Advisories (`withdrawn`) werden verworfen.
+Für die Zuordnung in Findings gilt ein Schweregrad aus
+[`affected[].severity`](https://ossf.github.io/osv-schema/#affectedseverity-field)
+nur für das angegebene npm-Paket. Sobald mindestens ein Eintrag die
+installierte Version abdeckt, bleiben nachweislich andere Versionszweige
+bei der Bewertung außen vor. Unsichere Zuordnungen bleiben berücksichtigt.
+Der Treffer aus der Batch-Abfrage bleibt auch bei widersprüchlichen
+Versionsangaben erhalten. Die öffentliche Funktion `normalizeSeverity`
+behält die Sicht auf das gesamte Advisory bei. Die Vektoren nach
+[CVSS 3.0](https://www.first.org/cvss/v3.0/specification-document) und
+[CVSS 3.1](https://www.first.org/cvss/v3.1/specification-document) dürfen
+Metriken in beliebiger Reihenfolge enthalten. Doppelte und ungültige
+Metriken machen den Vektor für die Berechnung unbrauchbar.
 
-Der Cache liegt unter dem Schlüssel `osv/v1/<id>@<modified>`. Weil der
-`modified`-Zeitstempel des Advisories Teil des Schlüssels ist, invalidiert sich
-ein geändertes Advisory von selbst; ein Wiederholungslauf kostet genau eine
-Batch-Anfrage. `--no-cache` schaltet ihn ab.
+Ein [Rückzug](https://ossf.github.io/osv-schema/#withdrawn-field) muss einen
+gültigen UTC-Zeitstempel tragen. Bei fehlerhaften Daten im Cache wird das
+Advisory erneut abgefragt. Bei ungültigen Antworten bricht die Abfrage ab.
+Für `fixedIn` prüft Cradle aufsteigend die ausdrücklich genannten höheren
+Fixversionen. Die [OSV-Auswertung](https://ossf.github.io/osv-schema/#evaluation)
+berücksichtigt die Vereinigung expliziter Versionen und auswertbarer
+`SEMVER`- und npm-`ECOSYSTEM`-Intervalle desselben Pakets im Advisory.
+`last_affected` schließt die Grenze ein, `fixed` und `limit` schließen
+sie aus. Eine noch betroffene Version entfällt als Vorschlag. Ein
+isolierter Fixhinweis aus unvollständigen Daten bleibt ein Kandidat für
+die erneute Prüfung durch `plan`. Aus Git-Revisionen lässt sich keine
+npm-Version ableiten.
+
+Details unter `osv/v1/<id>@<modified>` werden nur mit einem einheitlichen
+Änderungsstand aus der Batch-Abfrage wiederverwendet. `--no-cache` umgeht
+den Cache für Advisory-Details, Zusatzsignale und Wartungsdaten.
 
 **Ergebnis** nach `.cradle/`:
 
@@ -504,6 +527,14 @@ Jeder Punkt bekommt einen Status — **erfüllt / teilweise / offen / nicht prü
 und einen konkreten nächsten Schritt, formuliert als Handlungsanweisung, nicht als
 Vorwurf. Wo cradle es nicht wissen kann, steht **nicht prüfbar**: eine Checkliste,
 die grün meldet, weil sie nicht hingesehen hat, ist schlechter als keine.
+
+Bei `--offline` bleiben `maintenance` und `unresolved` ohne Prüfung.
+`unresolved` ist auch ohne prüfbare Versionsangaben nicht bewertbar.
+Bei Lücken im Inventar gelten positive Aussagen zu Lizenzen und Schwachstellen
+nur für die prüfbaren Komponenten. Ein offener Befund bleibt auch dann offen,
+wenn eine Baseline ihn für CI akzeptiert. Produkt, Umfang und neue Einstufung
+werden wie bei `check` berücksichtigt. Bei `--from-sbom` fehlt der lokale
+Vergleich mit der Lockfile. Das Datum der Konvertierung belegt keine Aktualität.
 
 Konfigurierbar über `.cradle/config.json`: `productName`, `contactEmail`,
 `supportPeriodEnd`, `placedOnMarket`. Ein **unbekannter Schlüssel bricht ab** —
@@ -988,10 +1019,16 @@ im Repo-Kontext — und dann würden zwei cradle-Reports über denselben Code
 einander widersprechen. Ein Test hält fest, dass jede Version im Paket-Report mit
 der im Repo-Report übereinstimmt.
 
-Aus derselben Entscheidung folgt: **eine** OSV-Abfrage für alle Pakete. Die
-Advisories sind dieselben, nur die Routen unterscheiden sich, also wird
-`resolveFindings` auf den geschnittenen Graphen erneut angewendet statt das Netz
-erneut zu fragen.
+Cradle bestimmt vor der ersten Netzabfrage alle Zielgraphen und prüft
+die zugehörigen VEX-Dateien. Ein fehlender oder mehrdeutiger Workspace-Name
+führt zum Abbruch. Bei `scan --workspace all` wird die Vereinigungsmenge
+der Abhängigkeiten ausgewählter Pakete gebildet. Je Name und Version
+erfolgt eine gemeinsame OSV-Abfrage innerhalb der üblichen Batch- und
+Paginierungsgrenzen. Nur am Repository-Root verwendete Pakete bleiben
+außen vor. Gehört ein Workspace selbst zu den Abhängigkeiten eines anderen
+Mitglieds, kann sein Paketname an OSV gehen. `resolveFindings` berechnet
+Pfade und direkte Abhängigkeiten getrennt für jedes Produkt. Der Index
+für die Auswahl gilt für die Dauer eines Aufrufs.
 
 ### 16.3 Wohin die Ausgabe geht
 
@@ -1008,6 +1045,10 @@ Lauf, der erfolgreich aussieht und sechs Reports verschluckt hat.
 
 Statements werden aus `.cradle/vex.json` des Repo-Roots **und** aus dem des Pakets
 gelesen; bei Konflikt über dieselbe (Vulnerability × Produkt) gewinnt das Paket.
+Innerhalb jeder Datei gilt die erste passende Aussage. Dadurch kann auch eine
+lokale Entscheidung unter einem CVE-Alias eine geerbte Aussage unter der
+GHSA-Kennung übersteuern. Bei explizitem `--output-dir` liegt die eine
+maßgebliche Datei in diesem Verzeichnis.
 
 Nur die Paket-Datei zu lesen hieße, Findings erneut zu melden, über die das Team
 auf Repo-Ebene längst entschieden hat — genau das Versagen, dessentwegen eine
@@ -1350,9 +1391,27 @@ Metadaten können dabei verloren gehen. `scan --from-sbom` schützt die
 Quelldatei vor Überschreiben.
 
 Eine npm-purl und eine Version bestimmen die Identität für die OSV-Abfrage.
+Nach der [npm-Typdefinition](https://github.com/package-url/purl-spec/blob/main/types/npm-definition.json)
+sind Name und Scope auch bei alten gemischt geschriebenen Paketen
+zeichengenau zu erhalten. `exactNpmPurl` übernimmt diese Aufgabe im Inventar.
+Die bestehende API `npmPurl` liefert aus Kompatibilitätsgründen weiter die
+kleingeschriebene Form. Eine ausdrückliche Scope-Angabe wie `@firma` im
+CycloneDX-Feld `group` darf der purl nicht widersprechen. Das gilt auch
+für die Identität des Produkts. Scheme und Typ werden gemäß
+[ECMA-427, Abschnitt 5.6](https://ecma-international.org/wp-content/uploads/ECMA-427_2nd_edition_-december_2026.pdf#page=13)
+vereinheitlicht. Eine fehlende Produktversion bleibt in der Ausgabe
+leer oder wird in SPDX weggelassen. Für direkte Zugriffe auf den Graphen
+kennzeichnet `root.versionMissing` den bisherigen Ersatzwert `0.0.0`.
+Eine explizite Versionsangabe `0.0.0` bleibt davon unterscheidbar.
+Bei einer Produktbezeichnung wie `Example App` oder `Beta build 1` als
+Version bleiben die Felder erhalten. Das Produkt erhält einen lokalen
+Verweis ohne npm-PURL. Für ein ausgewähltes Abhängigkeitspaket muss
+sich die Identität als npm-PURL darstellen und wieder einlesen lassen.
+Andernfalls meldet die Auflösung einen Fehler vor dem Berichtsexport.
 Bei widersprüchlichen Angaben oder mehrdeutigen Referenzen bricht Cradle ab.
 Pakete anderer Ökosysteme, fehlende Identitäten und Verweise auf fehlende
-Pakete erzeugen Hinweise. Ein importierter Workspace darf sein lokales
+Pakete erzeugen Hinweise. Auch eine Kante von einem übersprungenen Knoten
+zu einem fehlenden Ziel wird dokumentiert. Ein importierter Workspace darf sein lokales
 Ausgabeverzeichnis nur über ein explizites `--output-dir` erhalten.
 
 `diff <vorher> [nachher]` vergleicht offline. Die zweite Datei ist per
@@ -1368,6 +1427,16 @@ Auflösungshinweise. `scan --compare` liest den Vorgänger vor dem
 Aktualisieren der Ausgabe und schreibt den Vergleich nach `diff.json`.
 
 ### 20.2 Lizenzregeln und CI
+
+CycloneDX 1.6 lässt einen SPDX-Ausdruck nur als alleinigen Eintrag zu.
+In einer längeren Liste übernimmt Cradle den Text in `license.name`
+und setzt am einzelnen Eintrag `cradle:licenseExpression=true`. Der
+Import stellt den Ausdruck wieder her. Version 1.7 erlaubt gemischte
+Listen. Die Form ohne Zielversion von `toCycloneDx` bleibt unverändert.
+Unbekannte Lizenzkennungen aus fremden Dokumenten bleiben als Text
+erhalten. Widersprechen sich die Angaben eines einzelnen Eintrags,
+endet die Prüfung mit einem Eingabefehler. Freie Lizenznamen des
+Produkts und der Pakete stehen bei SPDX in `licenseComments`.
 
 `licenses` erstellt ohne Netzwerkzugriff ein Inventar. Eine explizite
 JSON-Datei kann einzelne SPDX-Terme und `UNLICENSED` in `allow` oder `deny`
@@ -1412,9 +1481,26 @@ Version, Zeit, Umfang, Quelltyp und Summen. Geschrieben wird über eine
 temporäre Datei und atomare Umbenennung. `history` sortiert chronologisch
 und berechnet Deltas gegenüber dem letzten Online-Scan desselben Produkts,
 Umfangs und Quelltyps. Offline-Zeilen bleiben Lücken. Das HTML zeigt bis
-zu zwölf vergleichbare Einträge. `--limit` begrenzt nur die Anzeige.
+zu zwölf vergleichbare Einträge. `--project`, `--scope` und `--source` wählen
+ganze Reihen aus. `--since` und `--until` begrenzen die Anzeige einschließlich
+beider Grenzen, bei reinen Datumsangaben auf ganze UTC-Tage. `--limit` greift
+danach. Ein früherer Messwert bleibt für das Delta erhalten. Der Import prüft
+Kalendertage und gibt nur die dokumentierten Felder weiter. Bei beschädigter
+Historie bricht `scan --history` vor dem ersten Bericht ab.
 
 ### 20.4 Workspaces und Berichte
+
+Bei Yarn Berry gilt ein lokaler Deskriptor im Kontext des anfordernden
+Pakets. Pro Ebene wird der vollständige Eltern-Locator einmal dekodiert.
+Zwei `file:`-Kopien derselben Version behalten getrennte Knoten und Kanten.
+Bei `portal:` liefert das lokale Manifest die Identität. Ein Verzeichnislink
+mit der Platzhalterversion `0.0.0-use.local` belegt keine Paketversion.
+Für Kopien ergänzt der optionale Abgleich mit `node_modules/.yarn-state.yml`
+die Installationsorte nur bei übereinstimmendem Locator und passenden
+Manifesten. `installationFiles` enthält die dafür herangezogenen Dateien
+und Prüfsummen. Eine fehlende oder widersprüchliche Zuordnung über einen
+Installationsnamen reicht weder zur Bestätigung noch zum Ausschluss.
+Der [Kontrollversuch](research/QA_YARN.md) prüft die Grenzen dieses Verfahrens.
 
 npm und pnpm trennen Entwicklungsabhängigkeiten je Workspace. Yarn Classic
 liest die in `workspaces` angegebenen Pfade aus, Berry die
@@ -1426,6 +1512,26 @@ nur die eigenen Entwicklungsabhängigkeiten zusätzlich berücksichtigt.
 Die lokale Einordnung eines geteilten Pakets kann vom Gesamtgraphen
 abweichen. CycloneDX erhält je Entwicklungskante eines Mitglieds eine
 Eigenschaft `cradle:devDependency`. SPDX verwendet `DEV_DEPENDENCY_OF`.
+Bei mehreren Rollen derselben Installation enthält `incomingKinds`
+die anfordernden Referenzen. Die Auswahl beschränkt sie auf die aktiven
+Pfade und berücksichtigt dabei die ursprünglichen pnpm-Peer-Kontexte.
+Eine zusammengeführte Beziehung gilt nur dann als optional, wenn alle
+zugehörigen Deklarationen optional sind. Die Angabe dient als Näherung
+für den Laufzeit-Scope in CycloneDX. Bei gemischter Nutzung nennt
+`cradle:optionalFor` die optional anfordernden Referenzen. SPDX behält
+die ausgehende `DEPENDS_ON`-Kante mit `cradle:optional=true` als
+Kommentar. Auch `OPTIONAL_DEPENDENCY_OF` wird eingelesen. Ein Verweis
+ohne zugehörige Kante erzeugt keine neue Beziehung. Diese Angaben
+ändern weder die Prüfung auf Schwachstellen noch den Auslieferungsstatus.
+
+`diff` vergleicht optionale Beziehungen unter `relationship`. Für
+eine deklarierende Komponente nennt `optionalDependencies` die
+betroffenen Paket-URLs. Bei einer direkten Produktbeziehung wird `optional`
+am Ziel gesetzt. Das gilt auch bei einer flachen Liste, die einen
+optionalen Geltungsbereich ohne Elternkante angibt. In diesem Fall
+trägt der SPDX-Paketkommentar `optional` in `cradle:flags`. Fehlt nach
+einem Formatwechsel eine Markierung, meldet der Vergleich die geänderte
+Angabe. Die tatsächliche Laufzeitpflicht lässt sich daraus nicht ableiten.
 
 Der statische Bericht verknüpft Eltern und Kinder über numerische
 Zeilenanker. Alle Befunde sind auch ohne JavaScript lesbar. Das BSI-Profil
@@ -1458,6 +1564,18 @@ Sie sind kein Bestandteil des ausgelieferten Pakets.
 
 ### 21.1 Auswertung
 
+Cradle prüft Textdateien und JSON-Antworten auf gültiges UTF-8, bevor
+aus den Daten etwa ein Paketname oder eine Version gebildet wird.
+Ein einzelnes führendes Byte Order Mark in JSON wird beim Parsen
+übersprungen. Der Dateihash umfasst unverändert alle ursprünglichen Bytes.
+
+Beim Einlesen von JSON prüft Cradle die decodierten Eigenschaftsnamen
+je Objekt auf Eindeutigkeit. Ein mehrfacher Eintrag wie `bytesInOutput`
+könnte bei anderer Reihenfolge zwischen einem Beitrag und einem
+Ausschluss wechseln. Der CLI-Aufruf bricht bei mehrdeutigen Pflichtdaten
+ab, eine betroffene Source Map führt zu `invalid-map`. Bereits vom
+Aufrufer in Objekte umgewandelte Daten lassen diese Prüfung nicht mehr zu.
+
 `src/core/build/` trennt Adapter, physische Identität, Positionsdekodierung
 und Entscheidung. Die Adapter liefern Beobachtungen zu Modulen und ihren
 jeweiligen Ausgaben. Jeder Beleg enthält mindestens Quelle, Fundstelle,
@@ -1467,10 +1585,35 @@ nicht aus. Für esbuild zählt der Ausgabebeitrag, für Rollup die gerenderte
 Länge, für Webpack die Verbindung zum ausgegebenen Chunk einschließlich
 verschachtelter Module. Widersprüche bleiben in den Belegen sichtbar.
 
+Ein esbuild-Export kann für ein Stylesheet null Byte in der importierenden
+JavaScript-Datei und einen eigenen CSS-Beitrag ausweisen. Die Null in der
+JavaScript-Datei reicht für einen Ausschluss nicht aus. Ein fehlender
+Beitrag im verknüpften `cssBundle` bleibt auch bei einer Null in einem
+anderen Stylesheet offen. Fehlende Einträge für Eingaben, Einstiegspunkte
+oder referenzierte Ausgaben verhindern eine vollständige Bestandsaussage.
+
+Bei Source Maps zählt eine Position auf einem erkannten Kommentar oder
+der Shebang-Zeile allein als schwacher Beleg. Das gilt auch für Hinweise
+zwischen zwei Anweisungen auf einer minifizierten Zeile. Eine weitere
+Position auf nachfolgendem Code bleibt verwertbar. Die lexikalische
+Erkennung berücksichtigt Zeichenketten, Templates, CSS-URLs und typische
+reguläre Ausdrücke. Bei mehrdeutigen Schrägstrichen oder sehr tiefer
+Verschachtelung bleiben Fehlzuordnungen möglich. Eine semantische
+Auswertung findet nicht statt. Ein nichtleeres `sourceRoot` wird
+[vor der Pfadauflösung vorangestellt](https://tc39.es/ecma426/#sec-DecodeSourceMapSources).
+Fehlerhafte eingebettete Abschnitte machen die Map unbrauchbar.
+Auf einen Map-Verweis dürfen weitere Kommentare folgen. Beispieltext
+innerhalb eines Kommentars oder eines Template-Literals darf die Map
+nicht auswählen. Bei konkurrierenden Markierungen werden die Grenzen
+der Kommentare und der dazwischenliegende Text geprüft. Bei einem
+erkannten, aber leeren oder unerreichbaren Verweis darf keine gleichnamige
+Map an seine Stelle treten. Lizenzhinweise bleiben gesondert zu prüfen.
+
 `DECLARED`, `RESOLVED` und `BUILD_INCLUDED` sind unterschiedliche
 Fortschrittsstufen. Für `ARTIFACT_CONFIRMED` ist eine zugeordnete
-Ausgabeposition oder eine mitgelieferte Installation mit Manifest und
-Code erforderlich. `EXCLUDED` setzt ausdrücklich erklärte und überprüfbare
+Ausgabeposition, eine geprüfte Dateikopie oder eine mitgelieferte
+Installation mit Manifest und nachgewiesener Nutzlast erforderlich.
+`EXCLUDED` setzt ausdrücklich erklärte und überprüfbare
 Vollständigkeit sowie negative Evidenz voraus. Unsichere Vorkommen
 bleiben offen. `UNKNOWN` verwirft nicht die zuvor beobachteten Stufen.
 Der zusätzliche Wert `delivery` unterscheidet bestätigt, ausgeschlossen
@@ -1497,7 +1640,10 @@ Artefakte und schreibt die Berichte getrennt vom Untersuchungsgegenstand.
   SBOM gegen die Analyse verglichen.
 * `compare-builds` unterscheidet Dateiänderung, geänderte Evidenz,
   verlorene Bestätigung und Ausschluss. Der Verlust eines Nachweises
-  allein belegt keine Entfernung.
+  allein belegt keine Entfernung. `--fail-on-output-loss` prüft zusätzlich
+  jede Installation pro Ausgabepfad, den beide Analysen als Nutzdatei
+  enthalten. `outputChanges` nennt Stufe und Pfad. `null` bedeutet fehlende
+  Zuordnung. Umbenannte Dateien werden nicht geraten.
 * `sbom-quality` prüft Feldbelegung und Vergleichbarkeit mit beobachteten
   Paketversionen. Es gibt keine automatische Konformitätsaussage.
 * `scan --build-analysis` übernimmt Belege nur bei passendem Projekt,
@@ -1513,3 +1659,288 @@ Zwischenkanten erfunden, um eine Teilmenge zusammenhängend aussehen zu
 lassen. Der [Forschungsplan](research/WORK_PACKAGES.md) und die
 [Messungen](research/RESULTS.md) sind getrennt von dieser Produktvorgabe
 dokumentiert.
+
+## 22. Nachprüfung der Artefaktanalyse
+
+### 22.1 Zuordnung und Geltungsbereich
+
+Bei der Artefaktanalyse müssen Prüfsumme und Interpretation derselben
+Eingabedatei auf denselben Bytes beruhen. Dies umfasst die Auswahl des
+Lockfiles, das Yarn-Format, die zugeordneten Manifeste und die gemessenen
+Metadaten. Die Prüfung umfasst keine atomare Momentaufnahme über mehrere
+Dateien. Ein laufender Build kann noch immer uneinheitliche Stände liefern.
+
+Widersprüchliche Beschreibungen einer Ausgabedatei dürfen keine
+Versionszuordnung stützen. Bei unvollständigen Importlisten, gefilterten
+Webpack-Chunks oder Gruppen bleibt das Inventar offen. Gruppenbezeichnungen
+gelten weder als Dateien noch als Module. Die Diagnose `open-inventory`
+nennt nach Möglichkeit die Ursache und bei fehlender Abdeckung bis zu
+drei betroffene Dateien.
+
+Die CLI darf für verschobene Maps mit `--map-dir` einen zweiten,
+projektinternen Verzeichnisbaum auswerten. Nur `.map`-Dateien nehmen
+daran teil. Der physische Pfad ist die Quelle des Belegs. Der logische
+Pfad `artifactPath` bestimmt die Position der Map relativ zum
+Auslieferungsverzeichnis. Beide Pfade gehen in den Vergleich ein.
+Private Maps werden nicht Teil der ausgelieferten Dateiliste. Ein
+fehlender oder fremder Link erlaubt keinen stillen Wechsel auf eine
+andere Map. Gleiche relative Pfade werden vor der Zuordnung normalisiert.
+
+Bei eingebettetem `sourcesContent` prüft Cradle auch die originale
+Zeile und die UTF-16-Spalte. Das Zeilenende ist eine gültige Grenze.
+Ein Verweis darüber hinaus führt zu `source-position-mismatch` und
+entwertet die Positionen dieses Quelleintrags. Andere Quellen bleiben
+prüfbar, das Inventar bleibt offen. Fehlender oder als `null` markierter
+Quelltext erlaubt keinen solchen Gegencheck. Die Gültigkeit einer
+Koordinate belegt keine Identität von Quelle und Build.
+Unvereinbare Belege für dieselbe Eingabedatei führen zu einem Eingabefehler.
+
+Bei `--match-sources` kann ein vollständiger Bytevergleich auch dann
+einem Pfad widersprechen, wenn mehrere andere Installationen zur
+eingebetteten Quelle passen. Dieser Widerspruch bleibt nach der
+Ergänzung eines verkürzten Pfads aus Build-Metadaten wirksam.
+
+`--review-versions` aktiviert den lokalen Vergleich. Bei mehreren
+aufgelösten Installationen eines Paketnamens genügt ein Map-Pfad
+allein nicht zur Bestätigung. Erforderlich ist entweder ein eindeutiger
+Dateitreffer oder ein eindeutiger positiver Beitrag desselben Moduls
+derselben Installation zur selben Ausgabe. Für lokale Workspace-Module
+muss der vollständige Pfad übereinstimmen. Fehlen diese Belege, bleibt
+die Beobachtung offen. Fehlende Dateien dürfen die Entscheidung nicht
+verstärken. `uncorroborated-version` unterscheidet fehlende Stützung
+von einem echten Widerspruch (`source-version-conflict`). Die Option
+steht im Analysebericht und in den Inventarangaben beider SBOMs.
+
+Bei `--review-reexports` darf die Auswertung vollständig eingebettete
+Module mit ausschließlich direkten ESM-Re-Exporten als Fassade markieren.
+Auch die Kombination aus statischen Imports und benannten Exports
+ist erlaubt, wenn jede importierte Bindung weitergereicht wird und
+jede lokale Exportbindung aus einem Import stammt. Ausdrücke,
+ungenutzte Imports, lokale Implementierungen sowie reine Imports
+mit Seiteneffekten bleiben außerhalb der Regel. Funktionsinhalte
+werden nicht untersucht.
+Die Positionen und der Hash bleiben erhalten. Die Position allein
+bestätigt dann keine Auslieferung. Die Zuordnung von Bytes zum Build
+sowie weitere Implementierungen desselben Pakets bleiben auswertbar.
+Eine Fassade darf weder einen Widerspruch verdecken noch den Ausschluss
+begründen. Die Option wird in der Momentaufnahme und im Inventar erfasst.
+Ein Wechsel der Option ist eine Änderung des Auswertungsumfangs.
+
+Beim npm-Resolver hat `npm-shrinkwrap.json` Vorrang. Die Suche nach
+installierten Abhängigkeiten berücksichtigt auch Zwischenverzeichnisse
+von Workspaces. Die Deklarationen im Build folgen der Auswahl des
+Abhängigkeitsgraphen. Entwicklungsabhängigkeiten eines eingebundenen
+Geschwisterpakets gelten nicht als Deklarationen des ausgewählten
+Pakets. Unaufgelöste Pflichtabhängigkeiten bleiben als Hinweise sichtbar.
+Mehrdeutige Aliase, unplausible Beiträge oder Lücken im betrachteten
+Graphen verhindern den Schluss auf Vollständigkeit.
+
+Ein installierter npm-Peer am Projektstamm wird berücksichtigt. Eine
+ausschließliche Entwicklungsabhängigkeit bleibt auf diesen Umfang
+beschränkt. SARIF verwendet für transitive Befunde die tatsächlich
+ermittelte Lockdatei. Bei einem Workspace ohne Version bleiben Kanten und
+Paketname erhalten. Die Version bleibt im Graphen leer und in der
+Artefaktanalyse `null`. Weder die OSV-Abfrage noch eine bestätigte
+Auslieferung dürfen eine erfundene Version verwenden. Beide SBOM-Formate
+müssen die Kanten eines solchen Mitglieds beim Wiedereinlesen erhalten.
+
+Die Resolver unterscheiden den Installationsnamen eines `npm:`-Alias
+von der veröffentlichten Identität. Der Paketname in SBOM und
+Schwachstellenabfrage bleibt der Name des Ziels. Bei logischen
+Mehrfachzuordnungen bleiben anfragender Pfad und Name erhalten. Ein
+pnpm-Workspace und eine Registry-Installation derselben Version haben
+getrennte Referenzen. Ein expliziter Registry-Pfad im virtuellen Speicher
+belegt keine Auslieferung des lokalen Mitglieds. Bei `file:`-Verweisen
+werden Verzeichnis und Installationspfad des jeweiligen Importeurs
+berücksichtigt. Ein Widerspruch bleibt sichtbar.
+
+Unaufgelöste Pflichtkanten werden im Geltungsbereich der anfragenden
+Installation geprüft. Ein Entwicklungswerkzeug eines anderen Mitglieds
+darf die ausgewählte Produktionsprüfung nicht blockieren. Für pnpm und
+Yarn werden Lizenzen nur für erreichbare Knoten gelesen. Bei mehreren
+Versionen genügt eine verwaiste Installation ohne Versionsangabe nicht
+als Beleg für die Lizenz aller Versionen.
+
+Bei mehreren pnpm-Snapshots derselben Version bestimmt die konkrete
+Kante des Importeurs, welche Peers erreichbar sind. Der Gesamtgraph
+vereinigt die ausgehenden Kanten der erreichbaren Snapshots pro
+Veröffentlichung. Ein Workspace wird über die erhaltenen Einzelkanten
+ermittelt. Die Reihenfolge der YAML-Einträge ist unerheblich. Ein
+Speicherpfad mit abweichendem Peer-Kontext bestätigt keine Auslieferung.
+Eine bereits zusammengefasste externe SBOM enthält diese Unterscheidung
+nicht zwingend.
+
+Bei mehreren Snapshots derselben pnpm-Veröffentlichung zählt für die
+Lizenzprüfung das Manifest am jeweiligen eindeutigen Speicherpfad.
+Ein umgeleiteter Pfad oder eine andere Installation derselben Version
+ersetzt das fehlende Manifest nicht. Der Workspace begrenzt die
+Auswahl vor dem Zusammenführen. Eine gemeinsame Deklaration setzt
+übereinstimmende Angaben aller ausgewählten Kopien voraus. Andernfalls
+bleibt `licenseUnknown` gesetzt. Vorhandene Begriffe stehen zusätzlich
+in `licenseObservations`. Die Richtlinie prüft jeden dieser Begriffe und
+den offenen Gesamtzustand. Der strengere Befund gilt.
+
+Bei vorhandenen Einzelangaben ohne gemeinsame Deklaration enthält die
+Richtlinienzeile `partial: true`. CycloneDX vermerkt die Liste als
+JSON in `cradle:licenseObservations`. SPDX 2.3 verwendet `NOASSERTION`
+für die Deklaration und speichert die Liste als
+`cradle:licenseObservations=…` in `licenseComments`. Das eigene
+Einlesen lehnt gleichzeitig behauptete gemeinsame Deklarationen ab.
+Ein externer Leser kann die Zusatzfelder ignorieren. Eine solche
+aggregierte Liste ordnet die Begriffe keinem bestimmten Workspace zu.
+
+Ein `link:` innerhalb eines pnpm-Snapshots ist relativ zur Lockdatei
+aufzulösen, im Importer relativ zum jeweiligen Mitglied. Fehlt der
+passende Importer, bleibt die lokale Kante ungeklärt. Eine mit `file:`
+installierte Kopie eines Mitglieds wird trotz gemeinsamer Herkunft als
+weitere Installation geführt. Der Quellpfad steht in `localDirectory`.
+Bei einer Überschneidung bleibt der Verzeichnispfad dem Workspace
+vorbehalten. Der Schlüssel der Kopie unterscheidet die beiden
+SBOM-Referenzen.
+
+Ein Patch-Eintrag im pnpm-Snapshot oder eine Yarn-Patch-Auflösung
+kennzeichnet die betroffene Installation. Die Analyse und die
+angehängte SBOM-Herkunft halten die Abweichung von der veröffentlichten
+Version als Unsicherheit fest. Ein explizit abweichender Snapshot
+darf auch dann nicht ersatzweise verwendet werden, wenn nur ein
+Peer- oder Patch-Kontext in der Lockdatei vorhanden ist.
+
+Der optionale Abgleich eingebetteter Quelltexte gilt auch für
+konventionelle pnpm- und Yarn-Installationen. Ein Verzeichnis darf nur
+aus dem Graphen abgeleitet werden. Zulässig sind der physische
+pnpm-Speicher im Projekt und reguläre Dateien an bekannten
+Installationsorten. Symlinks und PnP-Archive werden beim Modulvergleich
+nicht geöffnet. Für jede konkurrierende Version muss eine überprüfbare
+Datei vorliegen. Ein Treffer für eine andere Version als die des
+tatsächlich belegten Pfads erzeugt einen Widerspruch. Der Vergleich
+ergänzt bei Source Maps bereits vorhandene Zuordnungen zu generierten
+Positionen.
+
+Enthält ein Rollup-Asset einen ursprünglichen Dateinamen oder nennt
+Webpack für ein Asset ohne Chunk die `info.sourceFilename`, darf
+`--match-sources` zusätzlich eine unveränderte Kopie bestätigen. Dafür
+muss der wörtliche Pfad genau eine im Graphen erfasste Installation
+bezeichnen. Die Analyse prüft Paketname, Version, Dateigröße und
+SHA-256-Wert. Mehrdeutige Pfade, fremde Build-Verzeichnisse,
+Kommentarreste und transformierte Dateien reichen nicht aus. Ein
+`copied`-Beleg dieses Typs bindet den Ausgabepfad an die Metadaten,
+die Quelldatei und das installierte Manifest. Die gesamte Inventarliste
+bleibt wegen der fehlenden Modulaufstellung offen.
+
+Bei Vite kann zusätzlich ein `.wasm`-Ressourceneintrag mit identischem
+Schlüssel und `src` als Hinweis dienen. Er darf kein Einstiegspunkt sein
+und keine weiteren Importe oder Anlagen haben. Bei esbuild müssen die
+Längen des einzigen Wasm-Inputs, seines Beitrags, der gemeldeten und
+der tatsächlichen Ausgabe übereinstimmen. Ein JavaScript-Verweis auf
+die separate Datei ist kein Kopiennachweis. Ein unvollständig erklärter
+Binärinhalt verhindert eine Ausschlussentscheidung. Ein vollständiger
+esbuild-Export kann weiterhin die gesamte Auslieferung abdecken.
+
+Für WebAssembly prüft Cradle bis 4 MiB die Binärstruktur mit dem
+Laufzeitsystem und verlangt einen nicht leeren Codeabschnitt. Es lädt
+keine Instanz und führt keine Funktion aus. Ohne Validator entfällt
+die Bestätigung. Die Zieldatei kann umbenannt sein. Auch ohne externe
+Installation sind ausgelieferte `.wasm`-Dateien unter `node_modules`
+direkt ihrem nächsten Paketmanifest zuzuordnen, sofern Name, Version
+und Codeabschnitt feststehen. Es gibt keinen Rückgriff auf das Manifest
+des übergeordneten Pakets. Native Erweiterungen, eingebettete Binärdaten
+und veränderte Kopien erhalten durch dieses Verfahren keine Bestätigung.
+
+Beginnt die Auslieferungsauswahl bei `node_modules` oder innerhalb eines
+Paketes, bleibt die logische Installationskette erhalten. Belege dürfen
+sich nur auf Paketmanifeste innerhalb des gewählten Verzeichnisses
+stützen. Bei reinen Datenpaketen kommt als Nutzlast eine nicht leere
+JSON-Liste oder ein nicht leeres JSON-Objekt bis 4 MiB infrage.
+`dataEntry` dokumentiert in der Analyse und beiden SBOM-Formaten, ob
+ein statisches `exports`-Ziel, ein wörtlicher `main`-Pfad oder die Datei
+`index.json` ohne konkurrierende `index.js` ausschlaggebend war.
+Bei bedingten Exporten, widersprüchlichen Angaben und alternativen
+`browser`- oder `module`-Einträgen entfällt diese Zuordnung.
+
+Bei mit `npm install --prefix` über eine Verknüpfung erzeugten
+Lockdateien darf ein in `version` als `file:` angegebener gemeinsamer
+Präfix entfallen, wenn der Projektpfad die Identität des physischen
+Verzeichnisses belegt. Fremde Lockdateipfade werden dafür nicht geöffnet.
+Widersprüche für dieselbe Installation führen zu einem Eingabefehler.
+Eine Mitgliedsverknüpfung ohne zugehörigen Paketdatensatz erzeugt einen
+Hinweis auf eine unaufgelöste Abhängigkeit.
+
+Enthält ein Webpack-Chunk mehrere Ausgabedateien, gilt seine
+Modulzuordnung zunächst für den gesamten Chunk. `candidateArtifacts`
+benennt mögliche Dateien. Keine davon erhält allein dadurch eine positive
+Einzelzuordnung. Eine unvollständige Versionsangabe aus einer Source Map
+kann damit ebenfalls nicht aufgelöst werden. Ein unabhängiger Nachweis
+bleibt für die unmittelbar belegte Datei verwertbar.
+
+Ein Beitrag der Länge null gilt für das angegebene Modul und die
+angegebene Datei. Weitere Nennungen desselben Moduls in anderen
+Ausgabedateien müssen jeweils separat erklärt werden. Ein als verwaist
+ausgewiesenes Modul erklärt keinen zusätzlichen, ungeklärten Eintrag
+in einem anderen Chunk.
+
+### 22.2 Bindung einer SBOM
+
+Der Vergleich unterscheidet die Abdeckung von Paketversionen, die Bindung
+der Inventarangabe an die Momentaufnahme und die Übereinstimmung der
+einzelnen Installationen. Das optionale `--require-binding` fordert alle
+drei Prüfungen an. Die Multimenge der Komponenten muss einschließlich
+Herkunftsbelegen zur bezeichneten Sicht passen. Damit kann eine entfernte
+zweite Installation trotz gleicher Paketversion auffallen. `--strict`
+ergänzt die jeweiligen fachlichen Prüfungen. Fremde SBOMs bleiben ohne
+Bindungsanforderung vergleichbar. Die Prüfung ersetzt weder die
+Authentifizierung der Momentaufnahme noch eine Kontrolle aller
+Metadaten und Kanten.
+
+Die Reihenfolge wiederholter CycloneDX-Eigenschaften und der
+`cradle:flags`-Zeilen eines SPDX-Pakets darf die Zuordnung nicht
+verändern. Widersprüche bei Geltungsbereich, Paketmanager,
+Installationspfad, Beziehungsart, Entwicklungs- und Workspace-Angaben
+führen zum Abbruch. Mehrere `cradle:devDependency`-Verweise desselben
+Workspace sind zulässig. Die zusätzliche Bindungsprüfung verlangt
+weiterhin genau eine Angabe des Geltungsbereichs.
+
+Die CLI erhält Hinweise zur Auflösung unter `cradle:resolution:notes`
+als JSON-Liste in den CycloneDX-Metadaten oder in einer Kommentarzeile
+des SPDX-Produktpakets. Die Bibliothek schreibt diese Angaben auf
+Anforderung mit `includeResolutionNotes`. Übertragen werden die Art des
+Hinweises und, soweit darstellbar, eine Paketbezeichnung. Eine importierte
+Meldung trägt `reported: true`. Ohne ursprüngliche Pfade zur anfragenden
+Installation bleibt sie beim Eingrenzen einer importierten SBOM erhalten.
+Diese Hinweise betreffen den Ausgangsgraphen. Sie beeinflussen die
+Vollständigkeitsprüfung, gelten aber nicht als zusätzliche Komponenten
+oder als Abweichung einer zugeordneten Herkunftsspur.
+
+Bei mehreren Kopien derselben Version berücksichtigt `diff` für gleiche
+Installationszahlen auch die Häufigkeit von Lizenzangaben, Prüfsummen
+und Abhängigkeitsbeziehungen. Die Kategorien werden getrennt verglichen.
+Eine Vertauschung der Lizenzen zwischen zwei ansonsten unterscheidbaren
+Kopien bei identischen Häufigkeiten ergibt daher allein keinen Befund.
+Bei geänderter Kopienzahl bleiben die bisherigen Mengenvergleiche und
+der eigene Grund `copies` maßgeblich. `variants` beschreibt im JSON die
+verschiedenen Kombinationen mit Anzahl, ohne aus der Reihenfolge oder
+lokalen Referenzen eine Paarung abzuleiten.
+
+### 22.3 Einzelne Paketversionen prüfen
+
+`verify-artifact` nimmt wiederholt `--require-confirmed <purl>` und
+`--require-excluded <purl>` entgegen. Die Auswahl erfordert eine genaue
+npm-Version ohne Qualifizierer und Unterpfad. Ein Nachweis benötigt
+mindestens ein bestätigtes Vorkommen. Ein Ausschluss benötigt bei
+geschlossenem Inventar mindestens eine passende Installation und den
+Ausschluss jeder Kopie. Ein weiterer gleichnamiger Eintrag ohne bekannte
+Version lässt den Ausschluss offen. Fehlende Einträge genügen nie.
+Die Einzelprüfungen stehen neben dem Dateivergleich in `requirements`.
+Bei abweichenden Dateien sind sie `unverified`. Jede unerfüllte Bedingung
+führt zu Exit 1. Unzulässige oder widersprüchliche Vorgaben ergeben Exit 2.
+
+### 22.4 Messung und Dateien
+
+Prüfsummen großer Nutzdateien werden blockweise gebildet. Bei der Analyse
+bleiben Code, Maps und Paketmanifeste für die Auswertung verfügbar. Die
+CLI begrenzt die Anzahl gleichzeitiger Lesevorgänge und prüft Änderungen
+der Dateigröße. Sie prüft vorhandene Verzeichnisse und Eingabedateien
+anhand der Dateisystemidentität. Eine einzelne Ausgabe wird über eine
+neue Datei im Zielverzeichnis ersetzt. Es gibt keine Transaktion über
+mehrere Dateien. Für reproduzierbare Ergebnisse ist ein unveränderter
+Eingabestand erforderlich. Die [Nachprüfung](research/QA_PRUEFUNG.md)
+dokumentiert die Messgrenzen und den Abgleich mit den archivierten Daten.

@@ -1,0 +1,118 @@
+{
+  "started": "2026-12-28T08:17:54.467Z",
+  "finished": "2026-12-28T08:18:06.246Z",
+  "node": "v26.15.1",
+  "arch": "arm64",
+  "platform": "darwin",
+  "source": {
+    "engine": "9061ba67f5fa3ec41a5551ad740ef322f24f27f0c947d7a692cadf4c9627c2aa",
+    "implementation": "cc250a1eac656e3e910068c9a23434d1ffa58a2a6418818748dfcbefeea9b98d",
+    "procedure": "283f397caac85edfccfd974d5266d1cb468a45cf138bdef9ceae30e0ec8523c1",
+    "design": "487e47eac53dbd4881edcfec5778ca3dbd5ca95d1d790e04d5a204fea1c2ccc2"
+  },
+  "inputs": {
+    "recheck.mjs": "dd2d3f50b958d11302e74e925e8bd50835e3af0d25e845fbfb07f9dd16d4612c",
+    "qa.mjs": "dd62cbeb5c7f726960d8a255250397115aab8731ec151854a487d9df7ecd2c23",
+    "package-lock.json": "71b838410c2fa8feabbf1f9c93a37f846fac7861f4d9c79fc28ffd952407dd30"
+  },
+  "runs": [
+    {
+      "name": "webpack-multifile",
+      "size": 8,
+      "reference": "ade7a0076f6ab2bd45d3fef08d77229feebf5b7f872624289a0727bc352e910a",
+      "observed": "ade7a0076f6ab2bd45d3fef08d77229feebf5b7f872624289a0727bc352e910a",
+      "changedRows": []
+    },
+    {
+      "name": "output-loss",
+      "size": 16,
+      "reference": "32adf9d60ca1065681ff8cd213e92ba73b558fbdba9999bf8c11d3d5d58bcc2d",
+      "observed": "f72199357e60b65c45aeda5bfc0779f01f24cdfc0e498f14db9e2a5f61519ea6",
+      "changedRows": [
+        0,
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "name": "esbuild-css",
+      "size": 28,
+      "reference": "4ea370e5fc24c6be1c18c0ec9ea026ae251b395c04a130d6acde12d26717e9e5",
+      "observed": "4ea370e5fc24c6be1c18c0ec9ea026ae251b395c04a130d6acde12d26717e9e5",
+      "changedRows": []
+    },
+    {
+      "name": "notices",
+      "size": 64,
+      "reference": "ef0a99a7fe08ef658c1b1582140474b5967feb1062fd7837473ad81be309000d",
+      "observed": "c79eb77262803b4c43de601d3212b9e02233012405efa382078eff9d89d4b90f",
+      "changedRows": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ]
+    },
+    {
+      "name": "inline-notices",
+      "size": 144,
+      "reference": "98d5a67766fbd04d15ef4c05afef2b19d8fb2f123880a435d90f7f0250802585",
+      "observed": "98d5a67766fbd04d15ef4c05afef2b19d8fb2f123880a435d90f7f0250802585",
+      "changedRows": []
+    },
+    {
+      "name": "comment-positions",
+      "size": 2343,
+      "reference": "653109b6ef244e984c809fe08f8ab87bc86dfe3ed74eb7eb35a6f97546c9c2aa",
+      "observed": "653109b6ef244e984c809fe08f8ab87bc86dfe3ed74eb7eb35a6f97546c9c2aa",
+      "changedRows": []
+    },
+    {
+      "name": "map-links",
+      "size": 4216,
+      "reference": "6a2f7b3c3cc569abb7b1ca151748aeef6148f562ef54a04655df925bbfae9f94",
+      "observed": "6a2f7b3c3cc569abb7b1ca151748aeef6148f562ef54a04655df925bbfae9f94",
+      "changedRows": []
+    },
+    {
+      "name": "emitted-assets",
+      "size": 24,
+      "reference": "915cb954febd9686501918ab81620570e5a9f83dc500d5d5cd294a25b279ede8",
+      "observed": "915cb954febd9686501918ab81620570e5a9f83dc500d5d5cd294a25b279ede8",
+      "changedRows": []
+    },
+    {
+      "name": "named-assets",
+      "size": 32,
+      "reference": "e715d96e6aa2004631f4372459e5d1d0df1fb4055e27839b9e48f28417d3987d",
+      "observed": "e715d96e6aa2004631f4372459e5d1d0df1fb4055e27839b9e48f28417d3987d",
+      "changedRows": []
+    },
+    {
+      "name": "output-paths",
+      "size": 72,
+      "reference": "26214f5f20d3ee19e83a8cf951f7e552fe7afb82027a8fc23ae194a32e79299c",
+      "observed": "26214f5f20d3ee19e83a8cf951f7e552fe7afb82027a8fc23ae194a32e79299c",
+      "changedRows": []
+    },
+    {
+      "name": "resource-assets",
+      "size": 72,
+      "reference": "d2a1a48f27328792cff506ec874526964d27159b2f9afb74d2f40c9b3d862aa3",
+      "observed": "d2a1a48f27328792cff506ec874526964d27159b2f9afb74d2f40c9b3d862aa3",
+      "changedRows": []
+    },
+    {
+      "name": "resource-loaders",
+      "size": 48,
+      "reference": "3228cd63b591098f1eed1cff6334a1ea178a9f678f25b60e9ac3fb20d14e4aa5",
+      "observed": "3228cd63b591098f1eed1cff6334a1ea178a9f678f25b60e9ac3fb20d14e4aa5",
+      "changedRows": []
+    }
+  ]
+}

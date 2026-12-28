@@ -1,0 +1,58 @@
+{
+  "started": "2026-12-28T06:21:17.697Z",
+  "node": "v26.15.1",
+  "platform": "darwin",
+  "arch": "arm64",
+  "script": "e21d0184331b044a80e5ec0292bb86870e479c648bd817b8d3b33ca5617ac44b",
+  "before": {
+    "source": "ba50a9d8b604d27e0e845360f88bb4f65965369d75661b439e84f0bbf38ede7a",
+    "bundle": {
+      "index.js": "51d54dca36c56493191d63985d6963fc6ea335e0258475a415b662e97e6cc2af",
+      "sarif-DrqkWW8L.js": "db01173eb76c7cbe4a9e03d45a2dda889969d762156d972f4aee525f0f399efd"
+    },
+    "exit": 1,
+    "summary": {
+      "seed": 1581256823,
+      "cases": 240,
+      "scopes": 1640,
+      "decisions": 11755,
+      "edges": 33044,
+      "roles": {
+        "seed": 928205593,
+        "optional": 711,
+        "mixed": 4751,
+        "documents": 3280,
+        "wrongKinds": 5042,
+        "wrongOptional": 566,
+        "wrongCdx": 711,
+        "wrongSpdx": 711
+      }
+    }
+  },
+  "after": {
+    "source": "652a0ed0df69fb5704474cb015e44c61213245e8fa91c16e8bffe1f5c405a19b",
+    "bundle": {
+      "index.js": "0c680536934154d22ba95c46515d899dbaeb5643516a3d460f07692c82051f70",
+      "sarif-C6YunOib.js": "a78b397c997552574b8395691b3f6afa034e51affbc9b9df1b3c01055668bcea"
+    },
+    "exit": 0,
+    "summary": {
+      "seed": 1581256823,
+      "cases": 240,
+      "scopes": 1640,
+      "decisions": 11755,
+      "edges": 33044,
+      "roles": {
+        "seed": 928205593,
+        "optional": 711,
+        "mixed": 4751,
+        "documents": 3280,
+        "wrongKinds": 0,
+        "wrongOptional": 0,
+        "wrongCdx": 0,
+        "wrongSpdx": 0
+      }
+    }
+  },
+  "finished": "2026-12-28T06:21:20.151Z"
+}

@@ -192,6 +192,11 @@ describe('SARIF 2.1.0 export', () => {
     expect(log.runs[0]?.results[0]?.message.text).toContain('EPSS 90.0%')
   })
 
+  it('preserves scores too small to show at one decimal place', () => {
+    const log = buildSarif([finding({ exploit: { epss: 0.00001 } })], OPTIONS)
+    expect(log.runs[0]?.results[0]?.message.text).toContain('EPSS 0.001%.')
+  })
+
   it('keeps the abstract-versus-reachable distinction in the help text', () => {
     // The sentence the whole report rests on. A dashboard shows the help text, so
     // it has to be there too.

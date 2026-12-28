@@ -51,6 +51,9 @@
   },
   "files": [
     "dist",
+    "assets/demo.svg",
+    "docs/artifact-analysis.md",
+    "SECURITY.md",
     "CHANGELOG.md",
     "NOTICE"
   ],

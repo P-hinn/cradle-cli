@@ -13,7 +13,8 @@
  *
  *   node scripts/gen-demo-svg.mjs
  */
-import { readFileSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, readFileSync, realpathSync, writeFileSync } from 'node:fs'
+import { pathToFileURL } from 'node:url'
 
 const { version } = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8'))
 
@@ -122,5 +123,16 @@ ${rows.join('\n')}
 </svg>
 `
 
-writeFileSync(new URL('../assets/demo.svg', import.meta.url), svg)
-console.log(`wrote assets/demo.svg (${width}x${height})`)
+export { svg as demoSvg }
+
+// Node resolves links in the module URL. The entry argument can still
+// contain a logical path such as /var instead of /private/var on macOS.
+if (
+  process.argv[1] &&
+  existsSync(process.argv[1]) &&
+  pathToFileURL(realpathSync(process.argv[1])).href === import.meta.url
+) {
+  mkdirSync(new URL('../assets/', import.meta.url), { recursive: true })
+  writeFileSync(new URL('../assets/demo.svg', import.meta.url), svg)
+  console.log(`wrote assets/demo.svg (${width}x${height})`)
+}

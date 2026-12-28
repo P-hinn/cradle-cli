@@ -1,0 +1,338 @@
+{
+  "started": "2026-12-28T02:40:17.193Z",
+  "node": "v26.15.1",
+  "platform": "darwin",
+  "arch": "arm64",
+  "engine": "5070f2115ee8dc9cf3f6767482d54bdf309df45ecb4b18fe4e1dce01652e4b8c",
+  "inputs": {
+    "output-loss.mjs": "0e48dfc008c3f6f178d04b999d15c58198f73b4bc6dd39f20b73b17a967237b0",
+    "bundlers.mjs": "774fb9cd855069a8e5d113face3e92d00a27ce6305f3eabd6d9d73697490e129",
+    "fixture.mjs": "300329eec5e42d7bffe93419423ee35ab1030be3c04f61d3639acdb17dcb05a3",
+    "package-lock.json": "71b838410c2fa8feabbf1f9c93a37f846fac7861f4d9c79fc28ffd952407dd30",
+    "../../src/core/build/verify.ts": "4b60ab3b3facdc3efa893f40434f47936ad3d7ce5c9f35c85116bb764f6f1264",
+    "../../src/core/build/compare.ts": "ef266c3fa849f6d4d61a17f09aa535c062da37038c549520997af7c9fc8cad0e",
+    "../../src/cli/build-review.ts": "fa2d2885903b0a598f5ba7df0531d6d454fea79e124ae4092bdc31f06aedd4e1"
+  },
+  "cases": [
+    {
+      "bundler": "vite",
+      "minify": false,
+      "role": "initial",
+      "path": "assets/main-BI6Q4KLi.js",
+      "artifactsSha256": "bfdf9a529ec80665cb60b50043de02844bd02c18652141f4d69351d6d4a7ec36",
+      "confirmedBefore": [
+        "assets/lazy-C_R33UqS.js",
+        "assets/main-BI6Q4KLi.js"
+      ],
+      "confirmedAfter": [
+        "assets/lazy-C_R33UqS.js"
+      ],
+      "level": null,
+      "files": 0,
+      "global": [],
+      "local": [
+        "output-loss"
+      ]
+    },
+    {
+      "bundler": "vite",
+      "minify": false,
+      "role": "lazy",
+      "path": "assets/lazy-C_R33UqS.js",
+      "artifactsSha256": "bfdf9a529ec80665cb60b50043de02844bd02c18652141f4d69351d6d4a7ec36",
+      "confirmedBefore": [
+        "assets/lazy-C_R33UqS.js",
+        "assets/main-BI6Q4KLi.js"
+      ],
+      "confirmedAfter": [
+        "assets/main-BI6Q4KLi.js"
+      ],
+      "level": "unresolved",
+      "files": 0,
+      "global": [],
+      "local": [
+        "output-loss"
+      ]
+    },
+    {
+      "bundler": "vite",
+      "minify": true,
+      "role": "initial",
+      "path": "assets/main-tFfEagDl.js",
+      "artifactsSha256": "41a8473e64b59cbd8248cf7571dea2fac5d09dbffe3bb87539c0cdfa1fa74063",
+      "confirmedBefore": [
+        "assets/lazy-CVj4yptq.js",
+        "assets/main-tFfEagDl.js"
+      ],
+      "confirmedAfter": [
+        "assets/lazy-CVj4yptq.js"
+      ],
+      "level": null,
+      "files": 0,
+      "global": [],
+      "local": [
+        "output-loss"
+      ]
+    },
+    {
+      "bundler": "vite",
+      "minify": true,
+      "role": "lazy",
+      "path": "assets/lazy-CVj4yptq.js",
+      "artifactsSha256": "41a8473e64b59cbd8248cf7571dea2fac5d09dbffe3bb87539c0cdfa1fa74063",
+      "confirmedBefore": [
+        "assets/lazy-CVj4yptq.js",
+        "assets/main-tFfEagDl.js"
+      ],
+      "confirmedAfter": [
+        "assets/main-tFfEagDl.js"
+      ],
+      "level": "unresolved",
+      "files": 0,
+      "global": [],
+      "local": [
+        "output-loss"
+      ]
+    },
+    {
+      "bundler": "esbuild",
+      "minify": false,
+      "role": "initial",
+      "path": "main.js",
+      "artifactsSha256": "b030c1d5a68c93eefbc9c6bfd4dc83dc4d24e4a39f31b117334e41a5a6c70557",
+      "confirmedBefore": [
+        "lazy-O63UGABO.js",
+        "main.js"
+      ],
+      "confirmedAfter": [
+        "lazy-O63UGABO.js"
+      ],
+      "level": "buildOnly",
+      "files": 0,
+      "global": [],
+      "local": [
+        "output-loss"
+      ]
+    },
+    {
+      "bundler": "esbuild",
+      "minify": false,
+      "role": "lazy",
+      "path": "lazy-O63UGABO.js",
+      "artifactsSha256": "b030c1d5a68c93eefbc9c6bfd4dc83dc4d24e4a39f31b117334e41a5a6c70557",
+      "confirmedBefore": [
+        "lazy-O63UGABO.js",
+        "main.js"
+      ],
+      "confirmedAfter": [
+        "main.js"
+      ],
+      "level": "buildOnly",
+      "files": 0,
+      "global": [],
+      "local": [
+        "output-loss"
+      ]
+    },
+    {
+      "bundler": "esbuild",
+      "minify": true,
+      "role": "initial",
+      "path": "main.js",
+      "artifactsSha256": "b4aee341da14a7b1e835ddbd2eacb41cc3c74cd4724e0be67ffb99f29337e850",
+      "confirmedBefore": [
+        "lazy-OPWMVKHD.js",
+        "main.js"
+      ],
+      "confirmedAfter": [
+        "lazy-OPWMVKHD.js"
+      ],
+      "level": "buildOnly",
+      "files": 0,
+      "global": [],
+      "local": [
+        "output-loss"
+      ]
+    },
+    {
+      "bundler": "esbuild",
+      "minify": true,
+      "role": "lazy",
+      "path": "lazy-OPWMVKHD.js",
+      "artifactsSha256": "b4aee341da14a7b1e835ddbd2eacb41cc3c74cd4724e0be67ffb99f29337e850",
+      "confirmedBefore": [
+        "lazy-OPWMVKHD.js",
+        "main.js"
+      ],
+      "confirmedAfter": [
+        "main.js"
+      ],
+      "level": "buildOnly",
+      "files": 0,
+      "global": [],
+      "local": [
+        "output-loss"
+      ]
+    },
+    {
+      "bundler": "rollup",
+      "minify": false,
+      "role": "initial",
+      "path": "main.js",
+      "artifactsSha256": "c78746d587f0ca3c5f50a7f418159df43351ea255a24f5293204720e17cf0e05",
+      "confirmedBefore": [
+        "lazy-Dr7-6Fqx.js",
+        "main.js"
+      ],
+      "confirmedAfter": [
+        "lazy-Dr7-6Fqx.js"
+      ],
+      "level": "buildOnly",
+      "files": 0,
+      "global": [],
+      "local": [
+        "output-loss"
+      ]
+    },
+    {
+      "bundler": "rollup",
+      "minify": false,
+      "role": "lazy",
+      "path": "lazy-Dr7-6Fqx.js",
+      "artifactsSha256": "c78746d587f0ca3c5f50a7f418159df43351ea255a24f5293204720e17cf0e05",
+      "confirmedBefore": [
+        "lazy-Dr7-6Fqx.js",
+        "main.js"
+      ],
+      "confirmedAfter": [
+        "main.js"
+      ],
+      "level": "buildOnly",
+      "files": 0,
+      "global": [],
+      "local": [
+        "output-loss"
+      ]
+    },
+    {
+      "bundler": "rollup",
+      "minify": true,
+      "role": "initial",
+      "path": "main.js",
+      "artifactsSha256": "86fed296196f73a02f43113970e4147448ae88380fe50223b319f2c42fb66bfc",
+      "confirmedBefore": [
+        "lazy-D3N5zuyi.js",
+        "main.js"
+      ],
+      "confirmedAfter": [
+        "lazy-D3N5zuyi.js"
+      ],
+      "level": "buildOnly",
+      "files": 0,
+      "global": [],
+      "local": [
+        "output-loss"
+      ]
+    },
+    {
+      "bundler": "rollup",
+      "minify": true,
+      "role": "lazy",
+      "path": "lazy-D3N5zuyi.js",
+      "artifactsSha256": "86fed296196f73a02f43113970e4147448ae88380fe50223b319f2c42fb66bfc",
+      "confirmedBefore": [
+        "lazy-D3N5zuyi.js",
+        "main.js"
+      ],
+      "confirmedAfter": [
+        "main.js"
+      ],
+      "level": "buildOnly",
+      "files": 0,
+      "global": [],
+      "local": [
+        "output-loss"
+      ]
+    },
+    {
+      "bundler": "webpack",
+      "minify": false,
+      "role": "initial",
+      "path": "main.js",
+      "artifactsSha256": "d910c01b55f4bf58786ef31c83a0d5a3fecd5f9d31a9571deda242ed1091fffd",
+      "confirmedBefore": [
+        "755.js",
+        "main.js"
+      ],
+      "confirmedAfter": [
+        "755.js"
+      ],
+      "level": "buildOnly",
+      "files": 0,
+      "global": [],
+      "local": [
+        "output-loss"
+      ]
+    },
+    {
+      "bundler": "webpack",
+      "minify": false,
+      "role": "lazy",
+      "path": "755.js",
+      "artifactsSha256": "d910c01b55f4bf58786ef31c83a0d5a3fecd5f9d31a9571deda242ed1091fffd",
+      "confirmedBefore": [
+        "755.js",
+        "main.js"
+      ],
+      "confirmedAfter": [
+        "main.js"
+      ],
+      "level": "buildOnly",
+      "files": 0,
+      "global": [],
+      "local": [
+        "output-loss"
+      ]
+    },
+    {
+      "bundler": "webpack",
+      "minify": true,
+      "role": "initial",
+      "path": "main.js",
+      "artifactsSha256": "9fa0d1a66416d9843ed766439a6024dff16ad50d4725d890c8eefe54b7058d62",
+      "confirmedBefore": [
+        "755.js",
+        "main.js"
+      ],
+      "confirmedAfter": [
+        "755.js"
+      ],
+      "level": "buildOnly",
+      "files": 0,
+      "global": [],
+      "local": [
+        "output-loss"
+      ]
+    },
+    {
+      "bundler": "webpack",
+      "minify": true,
+      "role": "lazy",
+      "path": "755.js",
+      "artifactsSha256": "9fa0d1a66416d9843ed766439a6024dff16ad50d4725d890c8eefe54b7058d62",
+      "confirmedBefore": [
+        "755.js",
+        "main.js"
+      ],
+      "confirmedAfter": [
+        "main.js"
+      ],
+      "level": "buildOnly",
+      "files": 0,
+      "global": [],
+      "local": [
+        "output-loss"
+      ]
+    }
+  ]
+}

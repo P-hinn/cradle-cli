@@ -1,0 +1,94 @@
+{
+  "started": "2026-12-28T04:42:31.160Z",
+  "node": "v26.15.1",
+  "platform": "darwin",
+  "arch": "arm64",
+  "engine": "01fb53c383cafdae58a41068e03c11c6592a84cea454f4a01583812b30b39204",
+  "inputs": {
+    "map-links.mjs": "24753be34a2d0e5209c0366f7ebed6737ff1bc1d082246745030508e42dc6972",
+    "package-lock.json": "71b838410c2fa8feabbf1f9c93a37f846fac7861f4d9c79fc28ffd952407dd30"
+  },
+  "caseHash": "d5533aa87f0d37eb09d5b6f8da98c03317d14ddc79ffa8386b72e18c4eda7c20",
+  "expectedHash": "08368822261b61ade24e5ad77f8d71d0f8cb013f29f7b24d10af2cabd5a77c52",
+  "resultHash": "a7eed3c8d4bf526958deebe0da090fa010c276eb55d87b83eedb32a3a227a130",
+  "counts": {
+    "js": {
+      "cases": 3960,
+      "expected": 2640,
+      "correct": 1590,
+      "extra": 180,
+      "missing": 1470,
+      "wrong": 720
+    },
+    "css": {
+      "cases": 256,
+      "expected": 176,
+      "correct": 112,
+      "extra": 32,
+      "missing": 80,
+      "wrong": 32
+    }
+  },
+  "examples": [
+    {
+      "id": 2,
+      "want": null,
+      "got": "right"
+    },
+    {
+      "id": 3,
+      "want": null,
+      "got": "right"
+    },
+    {
+      "id": 4,
+      "want": "right",
+      "got": null
+    },
+    {
+      "id": 5,
+      "want": "right",
+      "got": null
+    },
+    {
+      "id": 8,
+      "want": "right",
+      "got": null
+    },
+    {
+      "id": 10,
+      "want": null,
+      "got": "right"
+    },
+    {
+      "id": 13,
+      "want": "right",
+      "got": null
+    },
+    {
+      "id": 14,
+      "want": "right",
+      "got": null
+    },
+    {
+      "id": 17,
+      "want": "right",
+      "got": null
+    },
+    {
+      "id": 20,
+      "want": "right",
+      "got": "left"
+    },
+    {
+      "id": 21,
+      "want": "right",
+      "got": "left"
+    },
+    {
+      "id": 23,
+      "want": "left",
+      "got": null
+    }
+  ]
+}

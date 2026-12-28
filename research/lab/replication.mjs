@@ -4,12 +4,23 @@ import { mkdir, readFile } from 'node:fs/promises'
 import { join, resolve } from 'node:path'
 import { isDeepStrictEqual } from 'node:util'
 import { json, read } from './fixture.mjs'
-import { lab, out, parseCsv } from './protocol.mjs'
-import { unique } from './scoring.mjs'
+import { fingerprints, lab, out, parseCsv, repo } from './protocol.mjs'
+import { digest, unique } from './scoring.mjs'
 
 const baseline = join(lab, '../data')
-const repeat = resolve(process.argv[2] ?? out)
+const regression = process.argv[2] === '--regression'
+const repeat = resolve(process.argv[regression ? 3 : 2] ?? out)
 const record = { compared: new Date().toISOString(), splits: {} }
+// A regression check uses the current implementation on known data. Keep
+// the original replication check strict and its output file independent.
+const currentHashes = regression ? await fingerprints() : undefined
+if (regression) {
+  record.mode = 'regression'
+  record.additionalSources = {}
+  for (const file of ['src/core/resolve/installation.ts', 'src/core/resolve/detect.ts']) {
+    record.additionalSources[file] = digest(await readFile(join(repo, file)))
+  }
+}
 for (const split of ['development', 'validation']) {
   async function load(dir) {
     // Recalculate all published totals before comparing case-level decisions.
@@ -26,8 +37,10 @@ for (const split of ['development', 'validation']) {
   }
   const { archive: a, hashes: first } = await load(baseline)
   const { archive: b, hashes: second } = await load(repeat)
-  for (const key of ['dataset', 'engine', 'tools', 'projects', 'repetitions'])
+  for (const key of ['dataset', 'tools', 'projects', 'repetitions'])
     assert.deepEqual(b[key], a[key], key)
+  assert.equal(b.engine, currentHashes?.engine ?? a.engine, 'engine')
+  if (regression) assert.equal(b.protocol, currentHashes.protocol, 'protocol')
   assert.deepEqual([...first.keys()].sort(), [...second.keys()].sort())
   const cases = new Map(b.cases.map((c) => [c.caseId, c]))
   const pairs = []
@@ -66,6 +79,7 @@ for (const split of ['development', 'validation']) {
     platform: b.platform,
     dataset: b.dataset,
     engine: b.engine,
+    ...(regression ? { initialEngine: a.engine } : {}),
     repetitions: b.repetitions,
     initialProtocol: a.protocol,
     repeatedProtocol: b.protocol,
@@ -82,6 +96,9 @@ for (const split of ['development', 'validation']) {
     differences,
     disagreements: b.cases.filter((c) => c.disagreements).map((c) => c.caseId),
   }
+  const { disagreements, stableWithinRepeat, groups } = record.splits[split]
+  if (regression && (differences.length || disagreements.length || stableWithinRepeat !== groups))
+    process.exitCode = 1
   console.log(split, { equalInputs, ...counts(pairs), differences })
 }
 const major = record.splits.validation.platform.node.split('.')[0].slice(1)
@@ -91,4 +108,5 @@ await mkdir(out, { recursive: true })
 const platform = record.splits.validation.platform.platform
 assert.match(platform, /^[a-z0-9]+$/)
 const label = platform === 'darwin' ? '' : `${platform}-`
-await json(join(out, `replication-${label}node${major}.json`), record)
+const prefix = regression ? 'regression' : 'replication'
+await json(join(out, `${prefix}-${label}node${major}.json`), record)

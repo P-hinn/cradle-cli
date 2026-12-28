@@ -1,13 +1,13 @@
 import { randomUUID } from 'node:crypto'
 import { resolve } from 'node:path'
-import { parseArgs } from 'node:util'
-import { analyzeBuild, analyzeBuildWithSources } from '../core/build/analyze.js'
+import { analyzeMeasuredBuild } from '../core/build/analyze.js'
 import { CradleError } from '../core/errors.js'
 import { buildBom } from '../core/sbom/cyclonedx.js'
 import { buildSpdx } from '../core/sbom/spdx.js'
 import { buildTable, outputsTable } from '../report/build.js'
 import { buildReport } from '../report/html.js'
 import { TOOL_NAME, TOOL_VERSION } from '../version.generated.js'
+import { parseCommand } from './arguments.js'
 import { loadBuildInput, saveBuild } from './build-files.js'
 import { reviewOptions, reviewOutput } from './review.js'
 import {
@@ -28,7 +28,10 @@ Options:
   --metadata <file>      Bundler JSON, repeatable. Auto-discovered if omitted
   --bundler <name>       auto (default), vite, esbuild, rollup or webpack
   --map <file>           Additional detached source map, repeatable
-  --match-sources        Check embedded source hashes against duplicate local npm installs
+  --map-dir <dir>        Private .map files mirroring the emitted directory tree
+  --match-sources        Compare embedded sources and named assets, including Wasm, with installed files
+  --review-versions      Corroborate mapped paths for competing installations (implies --match-sources)
+  --review-reexports     Treat pure ESM re-exports in embedded sources as possible interop code
   --complete-metadata    Assert one export covers all outputs. Enables explicit exclusions
   --workspace <name>     Limit candidates to one workspace and its dependencies
   --production           Exclude development-only candidates (default: include all)
@@ -49,25 +52,24 @@ export async function runAnalyzeBuild(
   stdout: NodeJS.WritableStream,
   dependencies: ScanDependencies = {},
 ) {
-  const { values, positionals } = parseArgs({
-    args: argv,
-    allowPositionals: true,
-    options: {
-      ...reviewOptions,
-      artifact: { type: 'string', default: 'dist' },
-      metadata: { type: 'string', multiple: true },
-      map: { type: 'string', multiple: true },
-      bundler: { type: 'string', default: 'auto' },
-      workspace: { type: 'string' },
-      production: { type: 'boolean' },
-      'match-sources': { type: 'boolean' },
-      'complete-metadata': { type: 'boolean' },
-      'output-dir': { type: 'string', default: '.cradle/build' },
-      'sbom-format': { type: 'string', default: 'cyclonedx' },
-      'spec-version': { type: 'string', default: '1.6' },
-      timestamp: { type: 'string' },
-      'serial-number': { type: 'string' },
-    },
+  const { values, positionals } = parseCommand(argv, {
+    ...reviewOptions,
+    artifact: { type: 'string', default: 'dist' },
+    metadata: { type: 'string', multiple: true },
+    map: { type: 'string', multiple: true },
+    'map-dir': { type: 'string' },
+    bundler: { type: 'string', default: 'auto' },
+    workspace: { type: 'string' },
+    production: { type: 'boolean' },
+    'match-sources': { type: 'boolean' },
+    'review-versions': { type: 'boolean' },
+    'review-reexports': { type: 'boolean' },
+    'complete-metadata': { type: 'boolean' },
+    'output-dir': { type: 'string', default: '.cradle/build' },
+    'sbom-format': { type: 'string', default: 'cyclonedx' },
+    'spec-version': { type: 'string', default: '1.6' },
+    timestamp: { type: 'string' },
+    'serial-number': { type: 'string' },
   })
   if (values.help) {
     stdout.write(HELP)
@@ -91,14 +93,19 @@ export async function runAnalyzeBuild(
     parseSerialNumber(values['serial-number']) ??
     dependencies.serialNumber?.() ??
     `urn:uuid:${randomUUID()}`
-  const input = await loadBuildInput(projectDir, {
+  const { input, assets } = await loadBuildInput(projectDir, {
     ...values,
+    mapDir: values['map-dir'],
     complete: values['complete-metadata'],
   })
   const { graph } = input
-  const analysis = values['match-sources']
-    ? await analyzeBuildWithSources(input)
-    : analyzeBuild(input)
+  if (values['review-reexports']) input.reviewReexports = true
+  if (values['review-versions']) input.reviewVersions = true
+  const analysis = await analyzeMeasuredBuild(
+    input,
+    assets,
+    values['match-sources'] === true || input.reviewVersions === true,
+  )
   const report = buildReport({
     graph,
     toolName: TOOL_NAME,
@@ -125,6 +132,7 @@ export async function runAnalyzeBuild(
       specVersion,
       timestamp,
       serialNumber: serial,
+      includeResolutionNotes: true,
       build: { analysis, confirmedOnly },
     }
     if (formats.has('cyclonedx')) files.set(`${base}.cdx.json`, json(buildBom(graph, options)))

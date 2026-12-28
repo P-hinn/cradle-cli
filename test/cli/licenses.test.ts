@@ -101,3 +101,85 @@ describe('license gates', () => {
     expect(sarif.out).toContain('License policy')
   })
 })
+
+describe('license reviews in CI', () => {
+  it.each([
+    ['en', 'text', 'Denied'],
+    ['de', 'markdown', 'Ausgeschlossen'],
+  ])('filters %s %s output without losing totals', async (lang, format, reason) => {
+    const { policy } = await setup()
+    const args = ['licenses', fixture('npm-edge-cases'), '--policy', policy, '--lang', lang]
+    const full = await cli([...args, '--format', format])
+    const filtered = await cli([...args, '--format', format, '--issues-only'])
+    expect(full.code).toBe(1)
+    expect(filtered.code).toBe(full.code)
+    expect(filtered.calls).toEqual([])
+    expect(full.out).toContain('bundled-inner')
+    expect(filtered.out).not.toContain('bundled-inner')
+    expect(filtered.out).toContain('missing-from-lockfile')
+    expect(filtered.out).toContain(reason)
+    expect(filtered.out).toContain('debug')
+    expect(filtered.out.split('\n').slice(0, 3)).toEqual(full.out.split('\n').slice(0, 3))
+    const json = await cli([...args, '--format', 'json', '--issues-only'])
+    expect(JSON.parse(json.out).counts.allowed).toBeGreaterThan(0)
+    expect(json.out).toContain('bundled-inner')
+  })
+
+  it.each(['en', 'de'])(
+    'preserves the full decision when truncating a long %s comment',
+    async (lang) => {
+      const { dir, policy } = await setup()
+      const names = Array.from({ length: 20 }, (_, i) => `package-${String(i).padStart(2, '0')}`)
+      const root = {
+        name: 'app',
+        version: '1.0.0',
+        dependencies: Object.fromEntries([...names, 'absent'].map((name) => [name, '1.2.3'])),
+      }
+      await writeFile(join(dir, 'package.json'), JSON.stringify(root))
+      await writeFile(
+        join(dir, 'package-lock.json'),
+        JSON.stringify({
+          lockfileVersion: 3,
+          packages: {
+            '': root,
+            ...Object.fromEntries(
+              names.map((name) => [`node_modules/${name}`, { version: '1.2.3', license: 'MIT' }]),
+            ),
+          },
+        }),
+      )
+      const args = ['check', dir, '--offline', '--license-policy', policy, '--lang', lang]
+      const message = await cli([...args, '--format', 'markdown'])
+      expect(message.calls).toEqual([])
+      expect(message.code).toBe(1)
+      expect(message.out.match(/package-\d\d/g)).toHaveLength(14)
+      expect(message.out).toContain('absent')
+      expect(message.out).toContain(lang === 'de' ? 'Blockiert 21' : 'Blocked 21')
+      expect(message.out).toContain(lang === 'de' ? 'ersten 15' : 'first 15')
+      expect(message.out).toContain(
+        lang === 'de' ? 'Hinweise zur Paketauflösung' : 'resolution notes',
+      )
+      const result = await cli([...args, '--format', 'json'])
+      expect(JSON.parse(result.out).licenses.entries).toHaveLength(21)
+      expect(result.code).toBe(message.code)
+    },
+  )
+
+  it.each([{ args: ['--offline'] }, { args: [] }, { args: ['--fail-on', 'never'] }])(
+    'prints a failing license decision even for $args',
+    async ({ args: extra }) => {
+      const { policy } = await setup()
+      const result = await cli([
+        'check',
+        fixture('npm-vulnerable'),
+        '--license-policy',
+        policy,
+        ...extra,
+      ])
+      expect(result.code).toBe(1)
+      expect(result.out).toContain('Failing: license policy violations.')
+      expect(result.out).not.toContain('Passing:')
+      if (extra.length === 0) expect(result.out).toContain('Failing: 4 new findings')
+    },
+  )
+})

@@ -1,4 +1,5 @@
 import type { ComponentHash } from '../../types/index.js'
+import { decodeBase64 } from '../validation.js'
 
 /**
  * npm stores Subresource Integrity strings: `sha512-<base64>`, possibly several
@@ -23,27 +24,36 @@ const DIGEST_BYTES: Record<ComponentHash['alg'], number> = {
   'SHA-512': 64,
 }
 
+export function readHexHash(alg: unknown, content: unknown): ComponentHash | undefined {
+  if (typeof alg !== 'string' || typeof content !== 'string' || !Object.hasOwn(DIGEST_BYTES, alg)) {
+    return undefined
+  }
+  const algorithm = alg as ComponentHash['alg']
+  if (content.length !== DIGEST_BYTES[algorithm] * 2 || !/^[a-f0-9]+$/i.test(content))
+    return undefined
+  return { alg: algorithm, content: content.toLowerCase() }
+}
+
 export function parseIntegrity(integrity: string | undefined | null): ComponentHash[] {
-  if (!integrity) return []
+  if (typeof integrity !== 'string' || !integrity) return []
 
   const hashes: ComponentHash[] = []
   for (const entry of integrity.trim().split(/\s+/)) {
     const dash = entry.indexOf('-')
     if (dash <= 0) continue
 
-    const alg = ALGORITHMS[entry.slice(0, dash).toLowerCase()]
+    const name = entry.slice(0, dash).toLowerCase()
+    if (!Object.hasOwn(ALGORITHMS, name)) continue
+    const alg = ALGORITHMS[name]
     if (alg === undefined) continue
 
     // SRI allows `?options` after the digest; nothing in npm uses it, but drop it.
     const digest = entry.slice(dash + 1).split('?')[0] ?? ''
-    let bytes: Buffer
-    try {
-      bytes = Buffer.from(digest, 'base64')
-    } catch {
+    const size = DIGEST_BYTES[alg]
+    if (digest.length < Math.ceil((size * 4) / 3) || digest.length > Math.ceil(size / 3) * 4)
       continue
-    }
-    if (bytes.length !== DIGEST_BYTES[alg]) continue
-
+    const bytes = decodeBase64(digest.replaceAll('-', '+').replaceAll('_', '/'))
+    if (bytes?.length !== size) continue
     hashes.push({ alg, content: bytes.toString('hex') })
   }
   return hashes

@@ -1,12 +1,14 @@
 import parseSpdx from 'spdx-expression-parse'
-import type { CdxLicenseChoice, ResolvedLicense } from '../../types/index.js'
+import type {
+  CdxLicenseChoice,
+  CycloneDxSpecVersion,
+  ResolvedComponent,
+  ResolvedLicense,
+} from '../../types/index.js'
+import { CradleError } from '../errors.js'
+import { parseJson } from '../json.js'
+import { isText } from '../validation.js'
 import { SPDX_LICENSE_IDS } from './spdx-ids.generated.js'
-
-/** The legacy `licenses: [{ type, url }]` array some old packages still ship. */
-interface LegacyLicenseEntry {
-  type?: unknown
-  url?: unknown
-}
 
 /**
  * Turn whatever a package.json says about licensing into a normalised form.
@@ -23,28 +25,21 @@ export function normalizeLicense(pkg: {
   license?: unknown
   licenses?: unknown
 }): ResolvedLicense[] {
-  const fromLicense = readLicenseField(pkg.license)
-  if (fromLicense.length > 0) return fromLicense
-  return readLegacyLicensesField(pkg.licenses)
+  const primary =
+    typeof pkg.license === 'string' ? classify(pkg.license) : legacyLicense(pkg.license)
+  if (primary.length || !Array.isArray(pkg.licenses)) return primary
+  return pkg.licenses.flatMap(legacyLicense)
 }
 
-function readLicenseField(value: unknown): ResolvedLicense[] {
-  // Very old packages used `license: { type, url }`.
-  if (value !== null && typeof value === 'object' && !Array.isArray(value)) {
-    const type = (value as LegacyLicenseEntry).type
-    return typeof type === 'string' ? classify(type) : []
-  }
-  return typeof value === 'string' ? classify(value) : []
-}
-
-function readLegacyLicensesField(value: unknown): ResolvedLicense[] {
-  if (!Array.isArray(value)) return []
-  const out: ResolvedLicense[] = []
-  for (const entry of value as LegacyLicenseEntry[]) {
-    if (entry === null || typeof entry !== 'object') continue
-    if (typeof entry.type === 'string') out.push(...classify(entry.type))
-  }
-  return out
+/** Old manifests use the same { type, url } entry in either field. */
+function legacyLicense(value: unknown): ResolvedLicense[] {
+  return value !== null &&
+    typeof value === 'object' &&
+    !Array.isArray(value) &&
+    'type' in value &&
+    typeof value.type === 'string'
+    ? classify(value.type)
+    : []
 }
 
 function classify(raw: string): ResolvedLicense[] {
@@ -75,12 +70,62 @@ function classify(raw: string): ResolvedLicense[] {
   return [{ kind: 'expression', expression: text }]
 }
 
-/** Render normalised licences into the CycloneDX `licenses` array. */
-export function toCycloneDx(licenses: ResolvedLicense[]): CdxLicenseChoice[] {
+export const LICENSE_EXPRESSION = 'cradle:licenseExpression'
+export const LICENSE_OBSERVATIONS = 'cradle:licenseObservations'
+
+/** Partial declarations cannot safely replace a package-wide license. */
+function observationTerms(values: unknown, name: string, declared: boolean): string[] {
+  if (declared || !Array.isArray(values) || !values.length || !values.every(isText)) {
+    throw new CradleError(
+      `Invalid license observations for ${name}`,
+      'Supply non-empty license terms only when a common declaration is unavailable.',
+    )
+  }
+  return [...new Set(values)].sort()
+}
+
+export function readObservations(raw: string, name: string, declared: boolean) {
+  let values: unknown
+  try {
+    values = parseJson(raw, LICENSE_OBSERVATIONS)
+  } catch {
+    // Report the same typed field error for invalid JSON and invalid terms.
+  }
+  return observationTerms(values, name, declared)
+}
+
+export function serializeObservations(component: ResolvedComponent) {
+  return JSON.stringify(
+    observationTerms(
+      component.licenseObservations,
+      component.name,
+      component.licenses.length > 0 || !component.licenseUnknown,
+    ),
+  )
+}
+
+/** Render normalised licences. The one-argument form keeps the original
+ * per-entry representation. Version 1.6 permits an expression only by itself. */
+export function toCycloneDx(
+  licenses: ResolvedLicense[],
+  specVersion: CycloneDxSpecVersion,
+): CdxLicenseChoice[]
+export function toCycloneDx(licenses: ResolvedLicense[]): CdxLicenseChoice[]
+export function toCycloneDx(
+  licenses: ResolvedLicense[],
+  specVersion: CycloneDxSpecVersion = '1.7',
+): CdxLicenseChoice[] {
   return licenses.map((license) => {
     if (license.kind === 'id') return { license: { id: license.id } }
-    if (license.kind === 'expression') return { expression: license.expression }
-    return { license: { name: license.name } }
+    if (license.kind === 'name') return { license: { name: license.name } }
+    if (specVersion === '1.6' && licenses.length > 1)
+      return {
+        license: {
+          name: license.expression,
+          properties: [{ name: LICENSE_EXPRESSION, value: 'true' }],
+        },
+      }
+    return { expression: license.expression }
   })
 }
 

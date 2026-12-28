@@ -1,4 +1,6 @@
 import type { CdxBom, CdxComponent, CradleConfig, ReadinessStatus } from '../../../types/index.js'
+import { readHexHash } from '../../sbom/hash.js'
+import { zonedTimestamp } from '../../validation.js'
 
 /**
  * BSI TR-03183-2 — Cyber Resilience Requirements for Manufacturers and Products,
@@ -84,8 +86,13 @@ function allComponents(bom: CdxBom): CdxComponent[] {
   return [bom.metadata.component, ...bom.components]
 }
 
-function property(component: CdxComponent, name: string): string | undefined {
-  return component.properties?.find((entry) => entry.name === name)?.value
+function populated(value: unknown): value is string {
+  return typeof value === 'string' && value.trim().length > 0
+}
+
+function componentLabel(component: CdxComponent): string {
+  const name = populated(component.name) ? component.name : component['bom-ref'] || '(unnamed)'
+  return populated(component.version) ? `${name}@${component.version}` : name
 }
 
 /**
@@ -97,10 +104,7 @@ function tally(
   missing: (component: CdxComponent) => boolean,
 ): { total: number; missing: CdxComponent[]; names: string } {
   const failed = components.filter(missing)
-  const names = failed
-    .slice(0, 3)
-    .map((component) => `${component.name}@${component.version}`)
-    .join(', ')
+  const names = failed.slice(0, 3).map(componentLabel).join(', ')
   return {
     total: components.length,
     missing: failed,
@@ -115,6 +119,13 @@ function allOrNothing(
   absent: (names: string, count: number) => string,
   nextStep: string,
 ): FieldOutcome {
+  if (components.length === 0) {
+    return {
+      status: 'not-assessable',
+      detail: 'The SBOM lists no dependency components to check.',
+      nextStep: 'Check the inventory scope and resolution notes.',
+    }
+  }
   const result = tally(components, missing)
   if (result.missing.length === 0) {
     return { status: 'met', detail: present, nextStep: 'Nothing to do.' }
@@ -140,8 +151,12 @@ export const BSI_FIELDS: readonly ProfileField[] = [
     cyclonedx: 'bomFormat, specVersion',
     check: ({ bom }) => {
       // "CycloneDX, version 1.6 or higher" or "SPDX, version 3.0.1 or higher".
-      const version = Number.parseFloat(bom.specVersion)
-      if (bom.bomFormat === 'CycloneDX' && version >= 1.6) {
+      const version = /^(0|[1-9]\d*)\.(0|[1-9]\d*)$/.exec(bom.specVersion)
+      if (
+        bom.bomFormat === 'CycloneDX' &&
+        version &&
+        (Number(version[1]) > 1 || (version[1] === '1' && Number(version[2]) >= 6))
+      ) {
         return {
           status: 'met',
           detail: `CycloneDX ${bom.specVersion}, at or above the required 1.6.`,
@@ -150,7 +165,7 @@ export const BSI_FIELDS: readonly ProfileField[] = [
       }
       return {
         status: 'open',
-        detail: `${bom.bomFormat} ${bom.specVersion} is below the required minimum.`,
+        detail: `${bom.bomFormat} ${bom.specVersion} does not identify CycloneDX 1.6 or newer.`,
         nextStep: 'Run cradle scan --spec-version 1.6 or newer.',
       }
     },
@@ -163,21 +178,22 @@ export const BSI_FIELDS: readonly ProfileField[] = [
     cyclonedx: 'metadata.manufacturer.contact[].email or .url',
     check: ({ bom, config }) => {
       const manufacturer = bom.metadata.manufacturer
-      const email = manufacturer?.contact?.find((entry) => entry.email !== undefined)?.email
-      if (email !== undefined || manufacturer?.url !== undefined) {
+      const contact =
+        manufacturer?.contact?.find((entry) => populated(entry.email))?.email ??
+        manufacturer?.url?.find(populated)
+      if (contact !== undefined) {
         return {
           status: 'met',
-          detail: `Recorded as ${email ?? manufacturer?.url}.`,
+          detail: `Recorded as ${contact}.`,
           nextStep: 'Nothing to do.',
         }
       }
       return {
         status: 'open',
         detail: 'The SBOM does not say who created it.',
-        nextStep:
-          config.contactEmail === undefined
-            ? 'Set "contactEmail" in .cradle/config.json and scan again; cradle writes it into metadata.manufacturer.'
-            : 'Scan again — the configured contactEmail is written into metadata.manufacturer.',
+        nextStep: !populated(config.contactEmail)
+          ? 'Set "contactEmail" in .cradle/config.json and scan again; cradle writes it into metadata.manufacturer.'
+          : 'Scan again — the configured contactEmail is written into metadata.manufacturer.',
       }
     },
   },
@@ -189,8 +205,16 @@ export const BSI_FIELDS: readonly ProfileField[] = [
     cyclonedx: 'metadata.timestamp',
     check: ({ bom }) => {
       const timestamp = bom.metadata.timestamp
-      const utc = timestamp.endsWith('Z')
-      if (!utc) {
+      // An input like 24:00:00 may be normalised on the CLI. The document
+      // itself must already contain a valid time of day.
+      if (!Number.isFinite(zonedTimestamp(timestamp)) || timestamp.slice(11, 13) === '24') {
+        return {
+          status: 'open',
+          detail: 'The SBOM has no valid timestamp with a time zone.',
+          nextStep: 'Record a full timestamp such as 2026-09-26T12:00:00Z.',
+        }
+      }
+      if (!/z$/i.test(timestamp)) {
         // The guideline recommends UTC rather than requiring it.
         return {
           status: 'partial',
@@ -208,7 +232,7 @@ export const BSI_FIELDS: readonly ProfileField[] = [
     requirement: 'additional',
     cyclonedx: 'serialNumber',
     check: ({ bom }) =>
-      bom.serialNumber === undefined || bom.serialNumber === ''
+      !populated(bom.serialNumber)
         ? {
             status: 'open',
             detail: 'The SBOM carries no serial number.',
@@ -251,7 +275,7 @@ export const BSI_FIELDS: readonly ProfileField[] = [
     check: ({ bom }) =>
       allOrNothing(
         allComponents(bom),
-        (component) => component.name === '',
+        (component) => !populated(component.name),
         `All ${allComponents(bom).length} components are named.`,
         (names) => `Unnamed: ${names}.`,
         'A component with no name cannot be identified; check the lockfile entry.',
@@ -266,7 +290,7 @@ export const BSI_FIELDS: readonly ProfileField[] = [
     check: ({ bom }) =>
       allOrNothing(
         allComponents(bom),
-        (component) => component.version === '',
+        (component) => !populated(component.version),
         `All ${allComponents(bom).length} components carry a version.`,
         (names) => `Without a version: ${names}.`,
         'Resolve the dependency properly; a lockfile entry without a version cannot be matched ' +
@@ -282,7 +306,10 @@ export const BSI_FIELDS: readonly ProfileField[] = [
     check: ({ bom }) =>
       allOrNothing(
         bom.components,
-        (component) => property(component, 'bsi:component:filename') === undefined,
+        (component) =>
+          !component.properties?.some(
+            (entry) => entry.name === 'bsi:component:filename' && populated(entry.value),
+          ),
         `All ${bom.components.length} components record the tarball they came from.`,
         (names, count) => `${count} without a filename: ${names}.`,
         'cradle derives this from the resolved tarball URL. A component without one came from ' +
@@ -297,8 +324,25 @@ export const BSI_FIELDS: readonly ProfileField[] = [
     requirement: 'required',
     cyclonedx: 'dependencies[], completeness via compositions[]',
     check: ({ bom }) => {
-      const refs = new Set(bom.dependencies.map((entry) => entry.ref))
+      const dependencies = bom.dependencies ?? []
+      const refs = new Set(dependencies.map((entry) => entry.ref))
       const componentRefs = allComponents(bom).map((component) => component['bom-ref'])
+      const known = new Set(componentRefs)
+      if (
+        known.size !== componentRefs.length ||
+        refs.size !== dependencies.length ||
+        componentRefs.some((ref) => !populated(ref)) ||
+        dependencies.some(
+          (entry) => !known.has(entry.ref) || entry.dependsOn?.some((ref) => !known.has(ref)),
+        )
+      ) {
+        return {
+          status: 'open',
+          detail: 'The dependency graph contains blank, duplicate or unresolved references.',
+          nextStep:
+            'Use unique component references and ensure every dependency points to a listed component.',
+        }
+      }
       const missing = componentRefs.filter((ref) => !refs.has(ref))
 
       // The guideline also asks that the completeness of the enumeration be
@@ -331,7 +375,13 @@ export const BSI_FIELDS: readonly ProfileField[] = [
     check: ({ bom }) =>
       allOrNothing(
         bom.components,
-        (component) => component.licenses === undefined || component.licenses.length === 0,
+        (component) =>
+          !component.licenses?.some(
+            (choice) =>
+              populated(choice.expression) ||
+              populated(choice.license?.id) ||
+              populated(choice.license?.name),
+          ),
         `All ${bom.components.length} components declare a licence.`,
         (names, count) => `${count} without a licence: ${names}.`,
         'cradle reads licences from the lockfile where the format carries them, and from ' +
@@ -352,7 +402,9 @@ export const BSI_FIELDS: readonly ProfileField[] = [
           !(component.externalReferences ?? []).some(
             (reference) =>
               reference.type === 'distribution' &&
-              (reference.hashes ?? []).some((hash) => hash.alg === 'SHA-512'),
+              (reference.hashes ?? []).some(
+                (hash) => readHexHash(hash.alg, hash.content)?.alg === 'SHA-512',
+              ),
           ),
         `All ${bom.components.length} components carry a SHA-512 over their tarball.`,
         (names, count) => `${count} without a SHA-512: ${names}.`,
@@ -430,7 +482,7 @@ export const BSI_FIELDS: readonly ProfileField[] = [
         bom.components,
         (component) =>
           !(component.externalReferences ?? []).some(
-            (reference) => reference.type === 'distribution' && reference.url !== '',
+            (reference) => reference.type === 'distribution' && populated(reference.url),
           ),
         `All ${bom.components.length} components link to the tarball they came from.`,
         (names, count) => `${count} without a distribution URL: ${names}.`,
@@ -447,7 +499,7 @@ export const BSI_FIELDS: readonly ProfileField[] = [
     check: ({ bom }) =>
       allOrNothing(
         bom.components,
-        (component) => component.purl === undefined,
+        (component) => !populated(component.purl),
         `All ${bom.components.length} components carry a package URL.`,
         (names, count) => `${count} without a purl: ${names}.`,
         'Every component resolved from a registry gets one. Check the resolution notes for any ' +

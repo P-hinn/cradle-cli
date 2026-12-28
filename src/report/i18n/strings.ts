@@ -74,6 +74,7 @@ export interface Strings {
     licence: string
     components: string
     undeclared: string
+    partial: (terms: string) => string
   }
 
   findings: {

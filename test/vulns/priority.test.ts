@@ -192,6 +192,65 @@ describe('exploit ordering', () => {
 })
 
 describe('signal quality', () => {
+  const first = { cve: 'CVE-2021-44906', epss: '0.29' }
+  it.each([
+    { data: [first, first] },
+    { data: [{ ...first, cve: 'CVE-2020-8203' }] },
+    { data: [{ ...first, epss: '  ' }] },
+    { data: [first], offset: 1 },
+    { data: [first], total: 2 },
+    { data: [], status: 'ERROR' },
+    { data: [], 'status-code': 403 },
+  ])('does not trust an unrelated, duplicate or incomplete EPSS batch (%j)', async (response) => {
+    const { input, osv } = options()
+    const result = await fetchExploitSignals([finding()], {
+      ...input,
+      fetch: async (url, init) =>
+        String(url).includes('api.first.org') ? Response.json(response) : osv.fetch(url, init),
+    })
+    expect(result.unavailable).toEqual(['EPSS (api.first.org)'])
+    expect(result.byCve.size).toBe(0)
+    expect(input.cache.size).toBe(1)
+  })
+
+  it.each(['{', JSON.stringify({ data: [first], total: 3 })])(
+    'recovers a corrupt EPSS cache on the same day (%s)',
+    async (cached) => {
+      const { input, osv } = options()
+      await input.cache.set(`epss/v1/${input.today}/${first.cve}`, cached)
+      const result = await fetchExploitSignals([finding()], input)
+      expect(result.unavailable).toEqual([])
+      expect(result.byCve.get(first.cve)?.epss).toBe(0.04581)
+      await fetchExploitSignals([finding()], input)
+      expect(osv.priorityCalls).toHaveLength(2)
+    },
+  )
+
+  it('distinguishes a missing percentile from zero', async () => {
+    const { input, osv } = options()
+    const result = await fetchExploitSignals([finding()], {
+      ...input,
+      fetch: async (url, init) =>
+        String(url).includes('api.first.org')
+          ? Response.json({ total: 1, data: [{ ...first, percentile: '' }] })
+          : osv.fetch(url, init),
+    })
+    expect(result.byCve.get(first.cve)).toEqual({ epss: 0.29 })
+  })
+
+  it('does not turn a failed request or damaged JSON into negative evidence', async () => {
+    const { input } = options()
+    const result = await fetchExploitSignals([finding()], {
+      ...input,
+      fetch: async (url) => {
+        if (String(url).includes('api.first.org')) throw Error('unreachable')
+        return new Response('invalid')
+      },
+    })
+    expect(result.unavailable).toHaveLength(2)
+    expect(input.cache.size).toBe(0)
+  })
+
   it('combines the highest EPSS and earliest KEV date across aliases', () => {
     const result = withExploitSignals(
       finding({ aliases: ['a', 'b', 'c'] }),

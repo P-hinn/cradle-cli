@@ -7,6 +7,9 @@ import {
   type VexStatus,
 } from '../../types/index.js'
 import { CradleError } from '../errors.js'
+import { parseJson } from '../json.js'
+import { isoTimestamp } from '../validation.js'
+import { statementKey, validateProducts } from './scope.js'
 
 const STATUSES: readonly VexStatus[] = ['not_affected', 'affected', 'fixed', 'under_investigation']
 
@@ -45,8 +48,9 @@ export function emptyDocument(options: {
 export function parseDocument(raw: string, source: string): VexDocument {
   let parsed: unknown
   try {
-    parsed = JSON.parse(raw)
+    parsed = parseJson(raw, source)
   } catch (cause) {
+    if (cause instanceof CradleError) throw cause
     throw new CradleError(`${source} is not valid JSON`, 'Fix or delete the file, then re-run.', {
       cause,
     })
@@ -56,7 +60,7 @@ export function parseDocument(raw: string, source: string): VexDocument {
   }
 
   const document = parsed as Partial<VexDocument>
-  if (typeof document.author !== 'string' || document.author === '') {
+  if (typeof document.author !== 'string' || !document.author.trim()) {
     throw new CradleError(
       `${source} has no "author"`,
       'OpenVEX requires an author. Add one, or recreate the file with `cradle suppress --author ...`.',
@@ -96,7 +100,7 @@ function validateStatement(value: unknown, where: string): VexStatement {
   const statement = value as Partial<VexStatement>
 
   const name = statement.vulnerability?.name
-  if (typeof name !== 'string' || name === '') {
+  if (typeof name !== 'string' || !name.trim()) {
     throw new CradleError(
       `${where} names no vulnerability`,
       'Every statement needs a "vulnerability" object with a "name", such as CVE-2020-8203.',
@@ -116,7 +120,7 @@ function validateStatement(value: unknown, where: string): VexStatement {
   if (
     status === 'not_affected' &&
     (statement.justification === undefined || !isJustification(statement.justification)) &&
-    (typeof statement.impact_statement !== 'string' || statement.impact_statement === '')
+    (typeof statement.impact_statement !== 'string' || !statement.impact_statement.trim())
   ) {
     throw new CradleError(
       `${where} declares not_affected without a justification`,
@@ -125,8 +129,9 @@ function validateStatement(value: unknown, where: string): VexStatement {
     )
   }
 
+  validateProducts(statement.products, where)
   const expires = statement['cradle:expires']
-  if (expires !== undefined && Number.isNaN(Date.parse(expires))) {
+  if (expires !== undefined && Number.isNaN(isoTimestamp(expires))) {
     throw new CradleError(
       `${where} has an unreadable "cradle:expires" value ${JSON.stringify(expires)}`,
       'Use an ISO date, for example 2027-03-31.',
@@ -149,15 +154,9 @@ export function upsertStatement(
   statement: VexStatement,
   timestamp: string,
 ): { document: VexDocument; replaced: boolean } {
-  const key = (candidate: VexStatement): string =>
-    `${candidate.vulnerability.name} ${(candidate.products ?? [])
-      .map((product) => product['@id'])
-      .sort()
-      .join(',')}`
-
-  const target = key(statement)
+  const target = statementKey(statement)
   const statements = [...document.statements]
-  const index = statements.findIndex((existing) => key(existing) === target)
+  const index = statements.findIndex((existing) => statementKey(existing) === target)
   if (index === -1) statements.push(statement)
   else statements[index] = statement
 

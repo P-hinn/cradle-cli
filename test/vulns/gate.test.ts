@@ -120,6 +120,11 @@ describe('describeThresholds', () => {
     [{ severity: 'high' as const, kev: false }, 'at or above high'],
     [{ severity: 'never' as const, kev: true }, 'known to be exploited'],
     [{ severity: 'never' as const, kev: false, epss: 0.5 }, 'EPSS at or above 50%'],
+    [{ severity: 'never' as const, kev: false, epss: 0.00125 }, 'EPSS at or above 0.125%'],
+    [{ severity: 'never' as const, kev: false, epss: 0.295 }, 'EPSS at or above 29.5%'],
+    [{ severity: 'never' as const, kev: false, epss: 0.29 }, 'EPSS at or above 29%'],
+    [{ severity: 'never' as const, kev: false, epss: 1e-8 }, 'EPSS at or above 0.000001%'],
+    [{ severity: 'never' as const, kev: false, epss: -0 }, 'EPSS at or above 0%'],
     [
       { severity: 'high' as const, kev: true, epss: 0.25 },
       'at or above high, known to be exploited or EPSS at or above 25%',

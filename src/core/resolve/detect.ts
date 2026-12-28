@@ -1,13 +1,16 @@
 import { existsSync } from 'node:fs'
-import { readFile } from 'node:fs/promises'
+import { open } from 'node:fs/promises'
 import { join } from 'node:path'
 import type { PackageManager } from '../../types/index.js'
 import { CradleError } from '../errors.js'
+import { withoutBom } from '../utf8.js'
 
-/** Lockfile -> package manager, in the order we probe for them. */
-const LOCKFILES: readonly { file: string; manager: PackageManager }[] = [
-  { file: 'package-lock.json', manager: 'npm' },
-  { file: 'npm-shrinkwrap.json', manager: 'npm' },
+/** npm ignores package-lock.json whenever npm-shrinkwrap.json is present. */
+export const NPM_LOCKFILES = ['npm-shrinkwrap.json', 'package-lock.json'] as const
+
+/** Detection and artifact provenance must agree on the file that supplied the tree. */
+export const LOCKFILES: readonly { file: string; manager: PackageManager }[] = [
+  ...NPM_LOCKFILES.map((file) => ({ file, manager: 'npm' as const })),
   { file: 'pnpm-lock.yaml', manager: 'pnpm' },
   { file: 'bun.lock', manager: 'bun' },
   { file: 'bun.lockb', manager: 'bun' },
@@ -50,6 +53,16 @@ export async function detectPackageManager(projectDir: string): Promise<Detectio
 }
 
 async function yarnFlavour(lockfilePath: string): Promise<PackageManager> {
-  const head = (await readFile(lockfilePath, 'utf8')).slice(0, 2048)
+  const file = await open(lockfilePath, 'r')
+  try {
+    const { buffer, bytesRead } = await file.read(Buffer.alloc(8192))
+    return yarnManager(buffer.subarray(0, bytesRead))
+  } finally {
+    await file.close()
+  }
+}
+
+export function yarnManager(bytes: Buffer) {
+  const head = withoutBom(bytes.toString('utf8', 0, 8192)).slice(0, 2048)
   return /^__metadata:/m.test(head) ? 'yarn-berry' : 'yarn-classic'
 }

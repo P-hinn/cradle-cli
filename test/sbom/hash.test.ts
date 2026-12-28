@@ -39,4 +39,20 @@ describe('parseIntegrity', () => {
     expect(parseIntegrity('sha512-dHJ1bmNhdGVk')).toEqual([]) // wrong digest length
     expect(parseIntegrity('nonsense')).toEqual([]) // no algorithm prefix
   })
+
+  it('checks the entire encoded digest, including trailing characters and padding', () => {
+    const { sri: input, hex } = sri('sha256', 'cradle')
+    for (const bad of [
+      input.replace('-', '-!'),
+      `${input}junk`,
+      `${input}=`,
+      input.replace('=', 'A'),
+    ]) {
+      expect(parseIntegrity(bad)).toEqual([])
+    }
+    const unpadded = input.replace(/=+$/, '')
+    for (const good of [input, unpadded, unpadded.replaceAll('+', '-').replaceAll('/', '_')]) {
+      expect(parseIntegrity(`${good}?foo`)).toEqual([{ alg: 'SHA-256', content: hex }])
+    }
+  })
 })

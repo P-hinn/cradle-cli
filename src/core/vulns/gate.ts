@@ -64,6 +64,17 @@ export function gateIsOff(thresholds: GateThresholds): boolean {
   return thresholds.severity === 'never' && !thresholds.kev && thresholds.epss === undefined
 }
 
+// Format the original probability directly. Multiplying it by 100 first can
+// introduce spurious digits, and rounding to whole percentages can print a
+// different threshold (0.00125 used to appear as 0%).
+let percent: Intl.NumberFormat | undefined
+export function formatEpss(value: number, kind: 'score' | 'threshold'): string {
+  percent ??= new Intl.NumberFormat('en', { style: 'percent', maximumSignificantDigits: 17 })
+  const label = percent.format(value === 0 ? 0 : value)
+  // Keep the existing minimum of one decimal for individual scores.
+  return kind === 'score' && !label.includes('.') ? label.replace('%', '.0%') : label
+}
+
 /**
  * How the gate describes itself, for the line that says why a run failed or
  * passed. Reads as prose rather than as a flag dump, because this is the
@@ -74,7 +85,7 @@ export function describeThresholds(thresholds: GateThresholds): string {
   if (thresholds.severity !== 'never') parts.push(`at or above ${thresholds.severity}`)
   if (thresholds.kev) parts.push('known to be exploited')
   if (thresholds.epss !== undefined) {
-    parts.push(`EPSS at or above ${(thresholds.epss * 100).toFixed(0)}%`)
+    parts.push(`EPSS at or above ${formatEpss(thresholds.epss, 'threshold')}`)
   }
 
   if (parts.length === 0) return 'nothing (the gate is off)'

@@ -55,11 +55,17 @@ Dateien und der Transport zu Kunden sind eigene Untersuchungsgegenstände.
   Alias oder eine Arbeitsbereichsauflösung ist abhängig von den
   verfügbaren Pfad- und Manifestangaben. Insbesondere virtuelle
   Paketmanagerpfade sind nicht immer eindeutig rekonstruierbar.
-- Der optionale Inhaltsabgleich ist auf kontrollierte lokale npm-Pfade
-  bei Mehrfachinstallationen beschränkt. Identischer Code mehrerer
+- In der Hauptstudie war der optionale Inhaltsabgleich auf kontrollierte
+  lokale npm-Pfade bei Mehrfachinstallationen beschränkt. Die spätere
+  Erweiterung auf pnpm und Yarn ist [gesondert geprüft](QA_PRUEFUNG.md).
+  Identischer Code mehrerer
   Versionen, fehlende Dateien, Loader-Transformationen, abweichende
   Zeilenenden und fehlendes `sourcesContent` können eine Entscheidung
   verhindern. Ein lokal nachträglich ersetzter Kandidat kann irreführen.
+  Auch die [zusätzliche Versionsprüfung](QA_VERSIONEN.md) kann bei
+  übereinstimmenden falschen Pfaden und identischen Quelldateien eine
+  falsche Version bestätigen. Eine fehlende oder unvollständige
+  Installation kann zu weniger Bestätigungen führen.
 - Die CLI fordert ein Projektmanifest. Die Dateigrenzen und das Verhalten
   bei Symlinks stehen im [Bedienleitfaden](../docs/artifact-analysis.md).
   Ein Artefakt muss gegebenenfalls zuvor in ein isoliertes, lesbares

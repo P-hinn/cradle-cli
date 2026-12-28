@@ -28,6 +28,49 @@ async function scanned(name: string): Promise<{ graph: DependencyGraph; findings
 }
 
 describe('buildReport — self-contained', () => {
+  it.each([
+    [
+      'de',
+      '1 ohne verfügbare Behebung',
+      '1 ohne Angabe',
+      'hoch — wie von der Advisory-Datenbank bewertet',
+      'Diese Spalte ist unvollständig',
+    ],
+    [
+      'en',
+      '1 without a fix',
+      '1 undeclared',
+      'high — as rated by the advisory database',
+      'This column is incomplete',
+    ],
+  ] as const)(
+    'distinguishes missing data, database ratings and offline signals (%s)',
+    async (lang, noFix, missing, severity, unavailable) => {
+      const { graph, findings } = await scanned('npm-vulnerable')
+      const item = findings[0]
+      if (!item) throw new Error('Expected at least one finding')
+      item.severitySource = 'database'
+      item.severity = 'high'
+      item.exploit = { epss: 0.00001, epssPercentile: 0.11 }
+      delete item.cvss
+      delete item.fixedIn
+      for (const [i, component] of graph.components.entries()) component.licenseUnknown = i === 0
+      const incomplete = buildReport({
+        ...BASE,
+        lang,
+        graph,
+        findings: [item],
+        priorityUnavailable: ['EPSS', 'CISA <KEV>'],
+      })
+      for (const message of [noFix, missing, severity, unavailable, 'EPSS / CISA &lt;KEV&gt;'])
+        expect(incomplete).toContain(message)
+      expect(incomplete).not.toContain('CISA <KEV>')
+      expect(incomplete).toContain(
+        lang === 'en' ? 'EPSS 0.001%, 11th percentile' : 'EPSS 0.001%, 11. Perzentil',
+      )
+    },
+  )
+
   let html: string
 
   beforeAll(async () => {

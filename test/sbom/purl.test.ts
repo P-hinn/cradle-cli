@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { npmPurl } from '../../src/core/sbom/purl.js'
+import { exactNpmPurl, npmPurl } from '../../src/core/sbom/purl.js'
 
 describe('npmPurl', () => {
   it('encodes the @ of a scoped package', () => {
@@ -12,8 +12,14 @@ describe('npmPurl', () => {
     expect(npmPurl('debug', '4.3.7')).toBe('pkg:npm/debug@4.3.7')
   })
 
-  it('lowercases the name, as the purl spec requires for npm', () => {
+  it('keeps the original v1 lowercase normalization', () => {
     expect(npmPurl('UPPER-Case', '1.0.0')).toBe('pkg:npm/upper-case@1.0.0')
+  })
+
+  it('keeps the original spelling in exact release identifiers', () => {
+    expect(exactNpmPurl('@OldScope/UPPER-Case', '1.0.0')).toBe(
+      'pkg:npm/%40OldScope/UPPER-Case@1.0.0',
+    )
   })
 
   it('encodes a prerelease version', () => {

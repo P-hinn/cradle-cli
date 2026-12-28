@@ -1,10 +1,10 @@
-import { readFile } from 'node:fs/promises'
 import { resolve } from 'node:path'
-import { parseArgs } from 'node:util'
 import { CradleError } from '../core/errors.js'
 import { sliceWorkspace } from '../core/resolve/workspace.js'
 import { evaluateLicenses, parseLicensePolicy } from '../core/sbom/policy.js'
+import { readTextFile } from '../core/utf8.js'
 import { licenseTable } from '../report/licenses.js'
+import { parseCommand } from './arguments.js'
 import { loadGraph } from './pipeline.js'
 import { reviewOptions, reviewOutput } from './review.js'
 
@@ -31,8 +31,9 @@ export async function readLicensePolicy(path: string | undefined) {
   if (path === undefined) return undefined
   let raw: string
   try {
-    raw = await readFile(resolve(path), 'utf8')
+    raw = await readTextFile(resolve(path))
   } catch (cause) {
+    if (cause instanceof CradleError) throw cause
     throw new CradleError(
       `Could not read license policy ${path}`,
       'Check the path to your JSON policy.',
@@ -43,17 +44,13 @@ export async function readLicensePolicy(path: string | undefined) {
 }
 
 export async function runLicenses(argv: string[], stdout: NodeJS.WritableStream): Promise<number> {
-  const { positionals, values } = parseArgs({
-    args: argv,
-    allowPositionals: true,
-    options: {
-      ...reviewOptions,
-      'include-dev': { type: 'boolean', default: false },
-      'issues-only': { type: 'boolean', default: false },
-      'from-sbom': { type: 'string' },
-      workspace: { type: 'string' },
-      policy: { type: 'string' },
-    },
+  const { positionals, values } = parseCommand(argv, {
+    ...reviewOptions,
+    'include-dev': { type: 'boolean', default: false },
+    'issues-only': { type: 'boolean', default: false },
+    'from-sbom': { type: 'string' },
+    workspace: { type: 'string' },
+    policy: { type: 'string' },
   })
   if (values.help) {
     stdout.write(HELP)
@@ -63,7 +60,7 @@ export async function runLicenses(argv: string[], stdout: NodeJS.WritableStream)
     throw new CradleError('Expected a single project directory.', 'Use cradle licenses [path].')
   const output = reviewOutput(values)
   const policy = await readLicensePolicy(values.policy)
-  const graph = await loadGraph({
+  const { graph } = await loadGraph({
     projectDir: resolve(positionals[0] ?? process.cwd()),
     includeDev: values['include-dev'],
     ...(values['from-sbom'] === undefined ? {} : { fromSbom: resolve(values['from-sbom']) }),

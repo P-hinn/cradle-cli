@@ -158,3 +158,75 @@ describe('SBOM comparison', () => {
     )
   })
 })
+
+describe('same-version copies in an SBOM comparison', () => {
+  function copies(split: number, count = 3) {
+    const graph = tree([...Array<string>(count).fill('1.0.0'), '2.0.0', '3.0.0'])
+    for (const [index, c] of graph.components.slice(0, count).entries()) {
+      const first = index < split
+      c.licenses = [{ kind: 'id', id: first ? 'MIT' : 'ISC' }]
+      c.hashes = [{ alg: 'SHA-256', content: (first ? '1' : '2').repeat(64) }]
+      c.direct = first
+      c.dev = !first
+      graph.edges.set(c.bomRef, [String(first ? count : count + 1)])
+    }
+    return graph
+  }
+
+  it('detects changed frequencies even if every aggregate set and the total count are identical', () => {
+    const a = copies(1),
+      b = copies(2)
+    const result = diffSboms(a, b)
+    expect(result.kinds).toEqual(['license', 'integrity', 'relationship'])
+    expect(result.changed).toHaveLength(1)
+    const change = result.changed[0]
+    expect(change?.before.copies).toBe(3)
+    expect(change?.before.hashes).toEqual(change?.after.hashes)
+    expect(change?.before.licenses).toEqual(change?.after.licenses)
+    expect(change?.before.variants?.find((v) => v.direct)?.copies).toBe(1)
+    expect(change?.after.variants?.find((v) => v.direct)?.copies).toBe(2)
+    expect(diffFailures(result, 'integrity')).toEqual(['integrity'])
+  })
+
+  it('distinguishes per-copy license, checksum and relationship changes', () => {
+    const a = copies(1),
+      b = copies(1)
+    const first = b.components[0],
+      second = b.components[1]
+    if (!first || !second) throw new Error('test setup')
+    second.hashes = first.hashes
+    expect(diffSboms(a, b).kinds).toEqual(['integrity'])
+    second.licenses = first.licenses
+    expect(diffSboms(a, b).kinds).toEqual(['license', 'integrity'])
+    second.dev = false
+    expect(diffSboms(a, b).kinds).toEqual(['license', 'integrity', 'relationship'])
+  })
+
+  it('distinguishes joint and separate claims even at the same frequency per digest', () => {
+    const a = copies(2),
+      b = copies(2)
+    const first = b.components[0],
+      second = b.components[1],
+      third = b.components[2]
+    if (!first || !second || !third) throw new Error('test setup')
+    // Both documents contain the same individual hash frequencies, grouped differently.
+    const extra = { alg: 'SHA-384' as const, content: '3'.repeat(96) }
+    a.components[0]?.hashes.push(extra)
+    a.components[1]?.hashes.push(extra)
+    first.hashes.push(extra)
+    third.hashes.push(extra)
+    expect(diffSboms(a, b).kinds).toEqual(['integrity'])
+  })
+
+  it('ignores order and does not invent a hash change when the only change is copy count', () => {
+    const a = copies(1)
+    const b = copies(1)
+    b.components.reverse()
+    expect(diffSboms(a, b).kinds).toEqual([])
+    expect(diffSboms(a, copies(1, 4)).kinds).toEqual(['copies'])
+    expect(diffSboms(copies(2, 2), copies(3, 3)).changed[0]?.before.variants).toBeUndefined()
+    const delta = diffSboms(a, copies(2))
+    expect(diffSboms(b, copies(2))).toEqual(delta)
+    expect(diffSboms(a, b).kinds).toEqual([])
+  })
+})

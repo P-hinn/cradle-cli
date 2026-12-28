@@ -1,107 +1,65 @@
-import { isAbsolute, relative, resolve, sep } from 'node:path'
+import { join, resolve } from 'node:path'
+import { mapLimited } from '../core/concurrency.js'
 import { CradleError } from '../core/errors.js'
-import { sliceWorkspace } from '../core/resolve/workspace.js'
-import { applyVex } from '../core/vex/apply.js'
-import { resolveFindings } from '../core/vulns/findings.js'
-import type { OsvVulnerability } from '../core/vulns/osv-types.js'
-import { type ExploitSignals, withExploitSignals } from '../core/vulns/priority.js'
-import type { DependencyGraph, Finding, VexDocument, VexStatement } from '../types/index.js'
-import { loadVex } from './pipeline.js'
+import { workspaceNames, workspaceSelector } from '../core/resolve/workspace.js'
+import { readTextFile } from '../core/utf8.js'
+import { parseDocument } from '../core/vex/document.js'
+import { statementKey } from '../core/vex/scope.js'
+import type { DependencyGraph, VexDocument } from '../types/index.js'
+import { checkLocalDirectory, reportDirectory } from './output.js'
 
-/** One package's worth of report, derived from the repository-wide pipeline run. */
-export interface WorkspaceTarget {
+export interface ReportScope {
   graph: DependencyGraph
-  /** The package's own directory, where its `.cradle/` goes. */
   outputDir: string
-  findings: Finding[]
-  suppressed: Finding[]
   vex: VexDocument | undefined
-  unmatchedStatements: VexStatement[]
 }
 
-export interface WorkspaceTargetInput {
-  repo: DependencyGraph
-  name: string
-  projectDir: string
-  /** The repository root's `.cradle`, read for repository-level VEX statements. */
-  rootOutputDir: string
-  /** An explicit `--output-dir`, which overrides the package's own directory. */
-  outputOverride: string | undefined
-  osvByPackage: Map<string, OsvVulnerability[]>
-  signals: ReadonlyMap<string, ExploitSignals>
-  offline: boolean
-  now: Date
-}
-
-/**
- * Derive one workspace package's view from the repository-wide run.
- *
- * Nothing is resolved a second time and nothing is fetched a second time: the
- * graph is sliced and the same OSV answers are re-applied to it. What changes is
- * the root, and therefore the route — which is the whole point, because the route
- * is what says whose problem a finding is.
- *
- * Output goes to the package's own directory rather than under the repository
- * root, so a report sits with the code it describes. The nested-directory
- * gitignore pattern the README documents is written the way it is precisely so
- * this case works.
- */
-export async function workspaceTarget(input: WorkspaceTargetInput): Promise<WorkspaceTarget> {
-  const sliced = sliceWorkspace(input.repo, input.name)
-  const member = input.repo.components.find(
-    (component) => component.workspace && component.name === input.name,
-  )
-
-  if (!input.repo.source && member) {
-    const dir = resolve(input.projectDir, member.location)
-    const rel = relative(input.projectDir, dir)
-    if (!rel || isAbsolute(rel) || rel === '..' || rel.startsWith(`..${sep}`)) {
-      throw new CradleError(
-        'Workspace directory is outside this project.',
-        'Check the location recorded in the lockfile.',
-      )
-    }
-    sliced.projectDir = dir
+async function loadVex(dir: string): Promise<VexDocument | undefined> {
+  const path = join(dir, 'vex.json')
+  let text: string
+  try {
+    text = await readTextFile(path)
+  } catch (error) {
+    if (error instanceof CradleError) throw error
+    if ((error as NodeJS.ErrnoException).code === 'ENOENT') return undefined
+    throw new CradleError(`Could not read ${path}`, 'Check the VEX file and its permissions.', {
+      cause: error,
+    })
   }
-  const outputDir =
-    input.outputOverride === undefined
-      ? resolve(input.projectDir, member?.location ?? '.', '.cradle')
-      : resolve(input.projectDir, input.outputOverride)
+  return parseDocument(text, path)
+}
 
-  // A supplier's location is metadata, never a path for local writes.
-  const local = relative(input.projectDir, outputDir)
-  if (
-    input.outputOverride === undefined &&
-    (input.repo.source || isAbsolute(local) || local === '..' || local.startsWith(`..${sep}`))
-  ) {
+/** Resolve one lockfile and select the report graphs before contacting OSV.
+ * A supplier's location is metadata, never a path for local writes. */
+export async function reportScopes(
+  repo: DependencyGraph,
+  options: {
+    workspace: string | undefined
+    outputDir: string
+    outputOverride: string | undefined
+  },
+): Promise<ReportScope[]> {
+  const { workspace, outputDir, outputOverride } = options
+  const root = await loadVex(outputDir)
+  if (workspace === undefined) return [{ graph: repo, outputDir, vex: root }]
+  if (repo.source && outputOverride === undefined) {
     throw new CradleError(
       'Cannot infer a local output directory for this workspace.',
       'Select a single workspace and set --output-dir explicitly.',
     )
   }
-
-  // Statements from the repository root as well as the package's own, the package
-  // winning where both rule on the same vulnerability and product. Reading only
-  // the package's file would re-report findings the team had already ruled on at
-  // the repository level — the exact failure a VEX file exists to prevent, and the
-  // one a broken vex.json aborts the scan over.
-  const vex = mergeVex(await loadVex(input.rootOutputDir), await loadVex(outputDir))
-
-  const findings = input.offline ? [] : resolveFindings(sliced, input.osvByPackage)
-  const applied = applyVex(
-    findings.map((f) => withExploitSignals(f, input.signals)),
-    vex,
-    input.now,
-  )
-
-  return {
-    graph: sliced,
-    outputDir,
-    findings: applied.active,
-    suppressed: applied.suppressed,
-    vex,
-    unmatchedStatements: applied.unmatched,
-  }
+  const names = workspace === 'all' ? workspaceNames(repo) : [workspace]
+  const select = workspaceSelector(repo, names.length > 1)
+  return mapLimited(names, 16, async (name) => {
+    const { graph, member } = select(name)
+    if (!repo.source) {
+      graph.projectDir = resolve(repo.projectDir, member.location)
+      await checkLocalDirectory(repo.projectDir, graph.projectDir)
+    }
+    if (outputOverride !== undefined) return { graph, outputDir, vex: root }
+    const dir = await reportDirectory(graph.projectDir)
+    return { graph, outputDir: dir, vex: mergeVex(root, await loadVex(dir)) }
+  })
 }
 
 /**
@@ -113,16 +71,11 @@ function mergeVex(
   local: VexDocument | undefined,
 ): VexDocument | undefined {
   if (root === undefined) return local
-  if (local === undefined) return root
-
-  const key = (statement: VexStatement): string =>
-    `${statement.vulnerability.name} ${(statement.products ?? [])
-      .map((product) => product['@id'])
-      .sort()
-      .join(',')}`
-
-  const merged = new Map(root.statements.map((statement) => [key(statement), statement]))
-  for (const statement of local.statements) merged.set(key(statement), statement)
-
-  return { ...local, statements: [...merged.values()] }
+  if (!local?.statements.length) return root
+  // applyVex takes the first applicable statement, including matches via a
+  // CVE alias or a versionless product. A map keyed by literal pairs would
+  // lose that precedence and silently select the last duplicate in a file.
+  const localKeys = new Set(local.statements.map(statementKey))
+  const inherited = root.statements.filter((s) => !localKeys.has(statementKey(s)))
+  return { ...local, statements: [...local.statements, ...inherited] }
 }

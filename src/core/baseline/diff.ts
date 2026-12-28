@@ -1,6 +1,7 @@
 import type { BaselineDiff, BaselineDocument, BaselineEntry, Finding } from '../../types/index.js'
 import { SEVERITY_ORDER } from '../../types/index.js'
 import { CradleError } from '../errors.js'
+import { parseJson } from '../json.js'
 import { severityRank } from '../vulns/severity.js'
 
 /**
@@ -95,8 +96,9 @@ export function toBaseline(
 export function parseBaseline(raw: string, source: string): BaselineDocument {
   let parsed: unknown
   try {
-    parsed = JSON.parse(raw)
+    parsed = parseJson(raw, source)
   } catch (cause) {
+    if (cause instanceof CradleError) throw cause
     throw new CradleError(
       `${source} is not valid JSON`,
       'Delete it and re-run `cradle check --baseline` to write a fresh one.',

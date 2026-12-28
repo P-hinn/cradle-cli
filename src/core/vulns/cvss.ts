@@ -18,6 +18,35 @@ const PRIVILEGES_CHANGED: Record<string, number> = { N: 0.85, L: 0.68, H: 0.5 }
 const USER_INTERACTION: Record<string, number> = { N: 0.85, R: 0.62 }
 const IMPACT: Record<string, number> = { H: 0.56, L: 0.22, N: 0 }
 
+// FIRST CVSS v3.0 and v3.1, section 6. Optional metrics can occur anywhere
+// in the vector. They never adjust the base score.
+const METRICS = new Map(
+  Object.entries({
+    AV: 'NALP',
+    AC: 'LH',
+    PR: 'NLH',
+    UI: 'NR',
+    S: 'UC',
+    C: 'HLN',
+    I: 'HLN',
+    A: 'HLN',
+    E: 'XHFPU',
+    RL: 'XUWTO',
+    RC: 'XCRU',
+    CR: 'XHML',
+    IR: 'XHML',
+    AR: 'XHML',
+    MAV: 'XNALP',
+    MAC: 'XLH',
+    MPR: 'XNLH',
+    MUI: 'XNR',
+    MS: 'XUC',
+    MC: 'XNLH',
+    MI: 'XNLH',
+    MA: 'XNLH',
+  }),
+)
+
 export interface CvssScore {
   version: '3.0' | '3.1'
   score: number
@@ -32,8 +61,16 @@ export function scoreCvssV3(vector: string): CvssScore | null {
 
   const metrics = new Map<string, string>()
   for (const part of parts.slice(1)) {
-    const [key, value] = part.split(':')
-    if (key !== undefined && value !== undefined) metrics.set(key, value)
+    const [key, value, extra] = part.split(':')
+    if (
+      !key ||
+      value?.length !== 1 ||
+      extra !== undefined ||
+      metrics.has(key) ||
+      !METRICS.get(key)?.includes(value)
+    )
+      return null
+    metrics.set(key, value)
   }
 
   const scopeChanged = metrics.get('S') === 'C'
@@ -45,7 +82,7 @@ export function scoreCvssV3(vector: string): CvssScore | null {
   const i = IMPACT[metrics.get('I') ?? '']
   const a = IMPACT[metrics.get('A') ?? '']
   if ([av, ac, pr, ui, c, i, a].some((value) => value === undefined)) return null
-  if (metrics.get('S') !== 'C' && metrics.get('S') !== 'U') return null
+  if (!metrics.has('S')) return null
 
   const iss = 1 - (1 - (c as number)) * (1 - (i as number)) * (1 - (a as number))
   const impact = scopeChanged ? 7.52 * (iss - 0.029) - 3.25 * (iss - 0.02) ** 15 : 6.42 * iss

@@ -1,4 +1,4 @@
-import { cp, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
+import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { Writable } from 'node:stream'
@@ -7,7 +7,7 @@ import { main } from '../../src/cli/main.js'
 import { MemoryCache } from '../../src/core/vulns/cache.js'
 import type { FindingsDocument, VexDocument } from '../../src/types/index.js'
 import { TOOL_NAME, TOOL_VERSION } from '../../src/version.generated.js'
-import { fixture } from '../support/fixtures.js'
+import { copyProject, fixture } from '../support/fixtures.js'
 import { fakeOsv } from '../support/osv.js'
 
 const NOW = new Date('2026-08-28T00:00:00.000Z')
@@ -33,12 +33,7 @@ afterEach(async () => {
 async function project(name: string): Promise<string> {
   const dir = await mkdtemp(join(tmpdir(), 'cradle-suppress-'))
   temporaries.push(dir)
-  await cp(fixture(name), dir, {
-    recursive: true,
-    // Leave behind anything a previous run left in the fixture; each test
-    // starts from just the package.json and lockfile.
-    filter: (source) => !source.includes('node_modules') && !source.includes('.cradle'),
-  })
+  await copyProject(fixture(name), dir)
   return dir
 }
 
@@ -241,7 +236,21 @@ describe('cradle suppress — refusals', () => {
     expect(err).toContain('cradle scan')
   })
 
-  it('rejects an unreadable expiry date', async () => {
+  it('refuses extra project paths before writing a decision', async () => {
+    const dir = await project('npm-vulnerable')
+    const { code, err } = await run([
+      'suppress',
+      'GHSA-p6mc-m468-83gw',
+      dir,
+      'unexpected',
+      '--justification',
+      'component_not_present',
+    ])
+    expect(code).toBe(2)
+    expect(err).toContain('project path')
+  })
+
+  it.each(['soon', '2027-02-29', '12'])('rejects an unreadable expiry date %s', async (date) => {
     const dir = await project('npm-vulnerable')
     await run(['scan', dir])
     const { code, err } = await run([
@@ -251,7 +260,7 @@ describe('cradle suppress — refusals', () => {
       '--justification',
       'component_not_present',
       '--expires',
-      'soon',
+      date,
     ])
     expect(code).toBe(2)
     expect(err).toContain('--expires')

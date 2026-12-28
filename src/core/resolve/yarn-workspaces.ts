@@ -3,7 +3,7 @@ import { dirname, isAbsolute, win32 } from 'node:path'
 import type { ResolveNote } from '../../types/index.js'
 import { CradleError } from '../errors.js'
 import type { RawPackage, RootManifest } from './graph.js'
-import { readMemberManifest } from './manifest.js'
+import { type ResolutionFiles, readMembers } from './manifest.js'
 import type { YarnEntry } from './yarn.js'
 
 interface Member {
@@ -61,6 +61,7 @@ export async function yarnWorkspaces(
   root: RootManifest,
   entries: YarnEntry[],
   notes: ResolveNote[],
+  memberManifest?: ResolutionFiles['member'],
 ) {
   const paths = new Map<string, string | undefined>()
   if (manager === 'yarn-classic') {
@@ -71,12 +72,22 @@ export async function yarnWorkspaces(
       const location = entry.resolution.slice(
         entry.resolution.indexOf('@workspace:') + '@workspace:'.length,
       )
-      if (location && location !== '.') paths.set(location, entry.name)
+      if (!location) continue
+      const existing = paths.get(location)
+      if (existing && existing !== entry.name) {
+        throw new CradleError(
+          `Conflicting Yarn workspaces at ${location}.`,
+          'Use a single workspace name per location and refresh yarn.lock.',
+        )
+      }
+      paths.set(location, entry.name)
     }
+    paths.delete('.')
   }
   const members = new Map<string, Member>()
-  for (const [location, expected] of [...paths].sort(([a], [b]) => a.localeCompare(b))) {
-    const manifest = await readMemberManifest(projectDir, location)
+  const locations = [...paths.keys()].sort((a, b) => a.localeCompare(b))
+  for (const [location, manifest] of await readMembers(projectDir, locations, memberManifest)) {
+    const expected = paths.get(location)
     const name = manifest?.name
     if (!manifest || !name || (expected && name !== expected)) {
       notes.push({
@@ -98,8 +109,9 @@ export async function yarnWorkspaces(
       pkg: {
         key: `workspace:${location}`,
         name,
-        version: manifest.version || '0.0.0',
+        version: manifest.version?.trim() ?? '',
         workspace: true,
+        memberManifest: manifest,
         location,
         dependencies: new Map(),
         optional: new Set(Object.keys(manifest.optionalDependencies ?? {})),

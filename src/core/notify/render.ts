@@ -1,3 +1,4 @@
+import { inlineCode, markdownCell } from '../text.js'
 import {
   ARTICLE_14,
   type NotifyInput,
@@ -33,9 +34,9 @@ export function renderNotification(stage: NotifyStage, input: NotifyInput): stri
     `| Stage | ${definition.title} (${definition.clause}) |`,
     `| Deadline | ${definition.deadline}, ${definition.clockStarts} |`,
     `| Route | ENISA single reporting platform **and** the coordinating CSIRT, simultaneously (Art. 14(1)) |`,
-    `| Product | ${product} ${input.project.version} |`,
-    `| Advisory | \`${input.finding.id}\` |`,
-    `| Prepared | ${input.timestamp} |`,
+    `| Product | ${markdownCell(product)} ${markdownCell(input.project.version)} |`,
+    `| Advisory | ${inlineCode(input.finding.id)} |`,
+    `| Prepared | ${markdownCell(input.timestamp)} |`,
     '',
     '> **cradle did not determine that this has to be reported.**',
     '> Article 14 concerns *actively exploited* vulnerabilities and severe incidents.',
@@ -51,6 +52,13 @@ export function renderNotification(stage: NotifyStage, input: NotifyInput): stri
     '',
   ]
 
+  if (input.matchingProducts) {
+    lines.push(
+      `> **Multiple affected components.** This draft covers ${inlineCode(input.finding.component.purl)}.`,
+      `> Use ${inlineCode('--component')} to select one package URL from ${input.matchingProducts.map(inlineCode).join(', ')}.`,
+      '',
+    )
+  }
   for (const section of definition.sections) {
     lines.push(`## ${section.heading}`, '')
     if (section.note !== undefined) lines.push(`*${section.note}*`, '')
@@ -60,7 +68,7 @@ export function renderNotification(stage: NotifyStage, input: NotifyInput): stri
   lines.push(
     '---',
     '',
-    `Prepared by ${input.project.name} tooling from \`.cradle/findings.json\`. Every`,
+    `Prepared by ${markdownCell(input.project.name)} tooling from \`.cradle/findings.json\`. Every`,
     `**[TO BE COMPLETED]** above is a field cradle has no way to answer.`,
     '',
   )

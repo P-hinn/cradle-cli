@@ -1,0 +1,426 @@
+{
+  "source": {
+    "engine": "335ac9922c018323ec61270bfa0999a31dfa31b9813eb428d3cebbe98e012fea",
+    "implementation": "74a26d6fae4c48740373b4f1829246d4d7f691292bd0ed663f6c80f2e7eb6a6e",
+    "procedure": "283f397caac85edfccfd974d5266d1cb468a45cf138bdef9ceae30e0ec8523c1",
+    "design": "487e47eac53dbd4881edcfec5778ca3dbd5ca95d1d790e04d5a204fea1c2ccc2"
+  },
+  "procedure": "7388717aea88c99f08ae2ec6ec39244942b52d0d3ab37cc3655536f9ea3b1e80",
+  "release": {
+    "index.js": "319eabd299529c67d06e7854b3239701072d311f0e4e4d87f663d02152d2c948",
+    "sarif-D85jGizN.js": "eb4f37ff0593614b01a03af31bfe2acb2e10c3beb8f1773d61a418fb2b6cba78"
+  },
+  "bundles": {
+    "index.js": "0fbabfbe0ced0557bac20e89e47b7c0b235b246c78b4812cdccd3c1cacb64e83",
+    "sarif-CkZiqkrB.js": "9ffa2ff39df1a23bb027b09cc5bbf904ea3d5d122961f241d8268fcfb178ea95"
+  },
+  "validator": "2749f161183cbbb0dd31a5f64bd2f9ac7a1f90e3e540980562c974a3f6fb9dc5",
+  "systems": [
+    {
+      "node": "v26.15.1",
+      "platform": "darwin",
+      "arch": "arm64",
+      "started": "2026-12-28T09:17:49.292Z",
+      "finished": "2026-12-28T09:17:57.788Z",
+      "sharedStarted": "2026-12-28T09:20:28.429Z",
+      "sharedCasesSha256": "6ccb568fe6e63bd0558a3b4a927e1e97e4466c742cc58b7049a10470326d971b",
+      "reviewStarted": "2026-12-28T09:20:28.060Z",
+      "reviewFinished": "2026-12-28T09:21:03.571Z",
+      "splits": {
+        "development": {
+          "cases": 44,
+          "inputsChanged": [],
+          "groups": 228,
+          "identical": 157,
+          "snapshots": 456,
+          "documents": 2736,
+          "sha256": "825c874b88c2e4e3f046cb00ac19d5b363e29255364491875d9a3ba5f6480306",
+          "fieldsSha256": "c51231ba872d8e7f773f0cca3261b0e540e7c320db8ac1e70e21d8ee6ec011ac",
+          "rowsSha256": "ddb8c536086a51b29d70fb7062a3e632852c730e87c3e98b04f0a801c07f2f68",
+          "outcomesSha256": "edbaf0a5818d2cfa9b77033b85eaa262277f972148094ce5b2663b49a572ffc6"
+        },
+        "validation": {
+          "cases": 100,
+          "inputsChanged": [
+            "validation-workspaces/webpack/full",
+            "validation-workspaces/webpack/conflict",
+            "validation-interop/rollup/full",
+            "validation-interop/rollup/readable",
+            "validation-interop/rollup/no-maps",
+            "validation-interop/rollup/partial",
+            "validation-interop/rollup/conflict"
+          ],
+          "groups": 524,
+          "identical": 393,
+          "snapshots": 1048,
+          "documents": 6288,
+          "sha256": "bafa7f2c2ba08e61aa9f2265b543a04377cae71b93bb042832fede9ce475333f",
+          "fieldsSha256": "5e5a4ea7d981bb5400efdc88f1dda81ca5d9e5efd2b22f55494178e4d074473a",
+          "rowsSha256": "6f53ffda964a3722cd4bc76781711a5fc7a5431e624ce01b46dcb36cb92a9375",
+          "outcomesSha256": "2b94ed776e5a2756bd07ddb8dc1a0a0bf328510836a762a31403d3d1a8622c28"
+        }
+      }
+    },
+    {
+      "node": "v22.23.2",
+      "platform": "linux",
+      "arch": "arm64",
+      "started": "2026-12-28T09:22:29.344Z",
+      "finished": "2026-12-28T09:22:55.925Z",
+      "sharedStarted": "2026-12-28T09:22:56.396Z",
+      "sharedCasesSha256": "6ccb568fe6e63bd0558a3b4a927e1e97e4466c742cc58b7049a10470326d971b",
+      "reviewStarted": "2026-12-28T09:23:09.270Z",
+      "reviewFinished": "2026-12-28T09:24:02.573Z",
+      "splits": {
+        "development": {
+          "cases": 44,
+          "inputsChanged": [],
+          "groups": 228,
+          "identical": 157,
+          "snapshots": 456,
+          "documents": 2736,
+          "sha256": "825c874b88c2e4e3f046cb00ac19d5b363e29255364491875d9a3ba5f6480306",
+          "fieldsSha256": "c51231ba872d8e7f773f0cca3261b0e540e7c320db8ac1e70e21d8ee6ec011ac",
+          "rowsSha256": "ddb8c536086a51b29d70fb7062a3e632852c730e87c3e98b04f0a801c07f2f68",
+          "outcomesSha256": "edbaf0a5818d2cfa9b77033b85eaa262277f972148094ce5b2663b49a572ffc6"
+        },
+        "validation": {
+          "cases": 100,
+          "inputsChanged": [
+            "validation-workspaces/webpack/readable",
+            "validation-interop/rollup/full",
+            "validation-interop/rollup/readable",
+            "validation-interop/rollup/no-maps",
+            "validation-interop/rollup/partial",
+            "validation-interop/rollup/conflict"
+          ],
+          "groups": 524,
+          "identical": 393,
+          "snapshots": 1048,
+          "documents": 6288,
+          "sha256": "8a23b0cd52a271dfdd61951ea2fae029de20eb690bc547951ef7309762d0c4b8",
+          "fieldsSha256": "5e5a4ea7d981bb5400efdc88f1dda81ca5d9e5efd2b22f55494178e4d074473a",
+          "rowsSha256": "70aad793f0c5054f4dc54cc7b1083a6709c03407003f86d91efb7c92f89bbafe",
+          "outcomesSha256": "2b94ed776e5a2756bd07ddb8dc1a0a0bf328510836a762a31403d3d1a8622c28"
+        }
+      }
+    },
+    {
+      "node": "v24.21.0",
+      "platform": "linux",
+      "arch": "arm64",
+      "started": "2026-12-28T09:24:36.746Z",
+      "finished": "2026-12-28T09:25:19.803Z",
+      "sharedStarted": "2026-12-28T09:25:20.001Z",
+      "sharedCasesSha256": "6ccb568fe6e63bd0558a3b4a927e1e97e4466c742cc58b7049a10470326d971b",
+      "reviewStarted": "2026-12-28T09:25:23.249Z",
+      "reviewFinished": "2026-12-28T09:25:50.457Z",
+      "splits": {
+        "development": {
+          "cases": 44,
+          "inputsChanged": [],
+          "groups": 228,
+          "identical": 157,
+          "snapshots": 456,
+          "documents": 2736,
+          "sha256": "825c874b88c2e4e3f046cb00ac19d5b363e29255364491875d9a3ba5f6480306",
+          "fieldsSha256": "c51231ba872d8e7f773f0cca3261b0e540e7c320db8ac1e70e21d8ee6ec011ac",
+          "rowsSha256": "ddb8c536086a51b29d70fb7062a3e632852c730e87c3e98b04f0a801c07f2f68",
+          "outcomesSha256": "edbaf0a5818d2cfa9b77033b85eaa262277f972148094ce5b2663b49a572ffc6"
+        },
+        "validation": {
+          "cases": 100,
+          "inputsChanged": [
+            "validation-workspaces/webpack/full",
+            "validation-workspaces/webpack/conflict",
+            "validation-interop/rollup/full",
+            "validation-interop/rollup/readable",
+            "validation-interop/rollup/no-maps",
+            "validation-interop/rollup/partial",
+            "validation-interop/rollup/conflict"
+          ],
+          "groups": 524,
+          "identical": 393,
+          "snapshots": 1048,
+          "documents": 6288,
+          "sha256": "203e372af4b5b85396c243ffe9a235dcecbec6d040005a5c6872eb4a7d6daa34",
+          "fieldsSha256": "5e5a4ea7d981bb5400efdc88f1dda81ca5d9e5efd2b22f55494178e4d074473a",
+          "rowsSha256": "99362ca2b440da9184958b2080da45d5519e6cfd690ae7c45b745e97e4877819",
+          "outcomesSha256": "2b94ed776e5a2756bd07ddb8dc1a0a0bf328510836a762a31403d3d1a8622c28"
+        }
+      }
+    }
+  ],
+  "regression": {
+    "compared": "2026-12-28T09:21:35.363Z",
+    "splits": {
+      "development": {
+        "started": "2026-12-28T09:17:49.606Z",
+        "finished": "2026-12-28T09:18:46.059Z",
+        "platform": {
+          "node": "v26.15.1",
+          "platform": "darwin",
+          "release": "27.0.0",
+          "arch": "arm64",
+          "cpu": "Apple M4 Pro"
+        },
+        "dataset": "5fe47d96622201c722853e29711e033368c90216fc718e637879bc00c19f17f4",
+        "engine": "335ac9922c018323ec61270bfa0999a31dfa31b9813eb428d3cebbe98e012fea",
+        "initialEngine": "166d28b1d3f34eea5b3e3075d265793b94f61f2624f9a175141efa9fbb37e8bc",
+        "repetitions": 3,
+        "initialProtocol": "393cec83f21391c168e17b2dbeabbe270d558d942872dad0f3da628c1c0da58d",
+        "repeatedProtocol": "f63dd6a48674d6378ee0612d9e623642b54d8f5efdd3ca68dc96d78afd67ab4f",
+        "initialSamplesSha256": "9b5a03b130b762be89ceca702253fa305482aaf2092adaf6d062c8e1c6f899bf",
+        "repeatedSamplesSha256": "924c4863a1fada3c72cbbba0a4945251980cb51a12262d1753e557eed2ccaa7c",
+        "cases": 44,
+        "equalInputs": 44,
+        "groups": 228,
+        "identicalDecisions": 228,
+        "stableWithinRepeat": 228,
+        "identicalAnalysisHashes": 157,
+        "byMethod": {
+          "A": {
+            "groups": 44,
+            "identicalDecisions": 44,
+            "stableWithinRepeat": 44,
+            "identicalAnalysisHashes": 44
+          },
+          "B": {
+            "groups": 44,
+            "identicalDecisions": 44,
+            "stableWithinRepeat": 44,
+            "identicalAnalysisHashes": 24
+          },
+          "C": {
+            "groups": 44,
+            "identicalDecisions": 44,
+            "stableWithinRepeat": 44,
+            "identicalAnalysisHashes": 43
+          },
+          "D": {
+            "groups": 44,
+            "identicalDecisions": 44,
+            "stableWithinRepeat": 44,
+            "identicalAnalysisHashes": 23
+          },
+          "D+": {
+            "groups": 44,
+            "identicalDecisions": 44,
+            "stableWithinRepeat": 44,
+            "identicalAnalysisHashes": 23
+          },
+          "closed": {
+            "groups": 8,
+            "identicalDecisions": 8,
+            "stableWithinRepeat": 8,
+            "identicalAnalysisHashes": 0
+          }
+        },
+        "changedInputs": {},
+        "differences": [],
+        "disagreements": [],
+        "changedAnalysesSha256": "02f0317db89d6e00890f92fd9460f56f2e5ca4a448129bb4241865e0303fd34e"
+      },
+      "validation": {
+        "started": "2026-12-28T09:18:46.159Z",
+        "finished": "2026-12-28T09:21:35.259Z",
+        "platform": {
+          "node": "v26.15.1",
+          "platform": "darwin",
+          "release": "27.0.0",
+          "arch": "arm64",
+          "cpu": "Apple M4 Pro"
+        },
+        "dataset": "10facaf47f4bf6788b6b2b670d4ecee198ca6ac02cb4c0a43769fe86ea3be9fd",
+        "engine": "335ac9922c018323ec61270bfa0999a31dfa31b9813eb428d3cebbe98e012fea",
+        "initialEngine": "166d28b1d3f34eea5b3e3075d265793b94f61f2624f9a175141efa9fbb37e8bc",
+        "repetitions": 3,
+        "initialProtocol": "393cec83f21391c168e17b2dbeabbe270d558d942872dad0f3da628c1c0da58d",
+        "repeatedProtocol": "f63dd6a48674d6378ee0612d9e623642b54d8f5efdd3ca68dc96d78afd67ab4f",
+        "initialSamplesSha256": "122e905e4a998b853a0aad90cb1302bf155a6305d6f24e9cfe50bf11f23993af",
+        "repeatedSamplesSha256": "01e54573ae5cb74219aea3b43a0fcb71db7ca0cde6657e069f54643ae82f60ad",
+        "cases": 100,
+        "equalInputs": 92,
+        "groups": 524,
+        "identicalDecisions": 524,
+        "stableWithinRepeat": 524,
+        "identicalAnalysisHashes": 384,
+        "byMethod": {
+          "A": {
+            "groups": 100,
+            "identicalDecisions": 100,
+            "stableWithinRepeat": 100,
+            "identicalAnalysisHashes": 100
+          },
+          "B": {
+            "groups": 100,
+            "identicalDecisions": 100,
+            "stableWithinRepeat": 100,
+            "identicalAnalysisHashes": 63
+          },
+          "C": {
+            "groups": 100,
+            "identicalDecisions": 100,
+            "stableWithinRepeat": 100,
+            "identicalAnalysisHashes": 97
+          },
+          "D": {
+            "groups": 100,
+            "identicalDecisions": 100,
+            "stableWithinRepeat": 100,
+            "identicalAnalysisHashes": 60
+          },
+          "D+": {
+            "groups": 100,
+            "identicalDecisions": 100,
+            "stableWithinRepeat": 100,
+            "identicalAnalysisHashes": 60
+          },
+          "closed": {
+            "groups": 24,
+            "identicalDecisions": 24,
+            "stableWithinRepeat": 24,
+            "identicalAnalysisHashes": 4
+          }
+        },
+        "changedInputs": {
+          "validation-workspaces/webpack/full": "7b5f3a812f458f2f37da922d6f8ccc97f50268ab401165889c1221d291846808",
+          "validation-workspaces/webpack/no-maps": "898ea7b383031e85100c073738d3d491a6efea12881392ba9d0b4810aa72ee86",
+          "validation-workspaces/webpack/conflict": "72f0c64df40a8eb59e0028069f842410123eef7aee99ba36a1120fa4ac38a974",
+          "validation-interop/rollup/full": "b7156a249c98d3569f97d9b6a5e7673e43210a6a78ba797bbc2b1e03c9d877ad",
+          "validation-interop/rollup/readable": "c77441dea0fd550faf6d3eec59b1721744646e7c220ffc3510d9ab71e5e2d6ff",
+          "validation-interop/rollup/no-maps": "b55ba7c94b173a9b060f73ed9e75ff14631a3557354abb5d941bd6e9bd2b5ee1",
+          "validation-interop/rollup/partial": "e1fffa11499ff11606c3f74643c5568ab048c472d877ebd6b22fee35f5fc76a2",
+          "validation-interop/rollup/conflict": "3a839f767b14b32d6bbf9b2add547be29834758b4853b21790cee95025c10a2a"
+        },
+        "differences": [],
+        "disagreements": [],
+        "changedAnalysesSha256": "5632c353b1f0b5d65defb4b0b06451eadf3234bdc64e943f1af390ae710712b0"
+      }
+    },
+    "mode": "regression",
+    "additionalSources": {
+      "src/core/resolve/installation.ts": "ffcf680a6ee24e9e7028acf7d078b7360b0aec6116f3295724110d1bfd26c786",
+      "src/core/resolve/detect.ts": "bddfa7f6944d648e9a663282abe59b62488ae0f874b899d464251127e5df0fea"
+    }
+  },
+  "controls": {
+    "started": "2026-12-28T09:17:58.130Z",
+    "finished": "2026-12-28T09:18:10.735Z",
+    "runs": [
+      {
+        "name": "webpack-multifile",
+        "size": 8,
+        "reference": "ade7a0076f6ab2bd45d3fef08d77229feebf5b7f872624289a0727bc352e910a",
+        "observed": "ade7a0076f6ab2bd45d3fef08d77229feebf5b7f872624289a0727bc352e910a",
+        "changed": 0
+      },
+      {
+        "name": "output-loss",
+        "size": 16,
+        "reference": "32adf9d60ca1065681ff8cd213e92ba73b558fbdba9999bf8c11d3d5d58bcc2d",
+        "observed": "ba42ec30f123884ba57eadccf093d26297b38f9962a080e9a0dfab2019f85cad",
+        "changed": 4
+      },
+      {
+        "name": "esbuild-css",
+        "size": 28,
+        "reference": "4ea370e5fc24c6be1c18c0ec9ea026ae251b395c04a130d6acde12d26717e9e5",
+        "observed": "4ea370e5fc24c6be1c18c0ec9ea026ae251b395c04a130d6acde12d26717e9e5",
+        "changed": 0
+      },
+      {
+        "name": "notices",
+        "size": 64,
+        "reference": "ef0a99a7fe08ef658c1b1582140474b5967feb1062fd7837473ad81be309000d",
+        "observed": "72fec92ab1820d6612c58d23e446afbb659d15c930be9333c10e7f12b93dc7ca",
+        "changed": 8
+      },
+      {
+        "name": "inline-notices",
+        "size": 144,
+        "reference": "98d5a67766fbd04d15ef4c05afef2b19d8fb2f123880a435d90f7f0250802585",
+        "observed": "98d5a67766fbd04d15ef4c05afef2b19d8fb2f123880a435d90f7f0250802585",
+        "changed": 0
+      },
+      {
+        "name": "comment-positions",
+        "size": 2343,
+        "reference": "653109b6ef244e984c809fe08f8ab87bc86dfe3ed74eb7eb35a6f97546c9c2aa",
+        "observed": "653109b6ef244e984c809fe08f8ab87bc86dfe3ed74eb7eb35a6f97546c9c2aa",
+        "changed": 0
+      },
+      {
+        "name": "map-links",
+        "size": 4216,
+        "reference": "6a2f7b3c3cc569abb7b1ca151748aeef6148f562ef54a04655df925bbfae9f94",
+        "observed": "6a2f7b3c3cc569abb7b1ca151748aeef6148f562ef54a04655df925bbfae9f94",
+        "changed": 0
+      },
+      {
+        "name": "emitted-assets",
+        "size": 24,
+        "reference": "915cb954febd9686501918ab81620570e5a9f83dc500d5d5cd294a25b279ede8",
+        "observed": "915cb954febd9686501918ab81620570e5a9f83dc500d5d5cd294a25b279ede8",
+        "changed": 0
+      },
+      {
+        "name": "named-assets",
+        "size": 32,
+        "reference": "e715d96e6aa2004631f4372459e5d1d0df1fb4055e27839b9e48f28417d3987d",
+        "observed": "e715d96e6aa2004631f4372459e5d1d0df1fb4055e27839b9e48f28417d3987d",
+        "changed": 0
+      },
+      {
+        "name": "output-paths",
+        "size": 72,
+        "reference": "26214f5f20d3ee19e83a8cf951f7e552fe7afb82027a8fc23ae194a32e79299c",
+        "observed": "26214f5f20d3ee19e83a8cf951f7e552fe7afb82027a8fc23ae194a32e79299c",
+        "changed": 0
+      },
+      {
+        "name": "resource-assets",
+        "size": 72,
+        "reference": "d2a1a48f27328792cff506ec874526964d27159b2f9afb74d2f40c9b3d862aa3",
+        "observed": "d2a1a48f27328792cff506ec874526964d27159b2f9afb74d2f40c9b3d862aa3",
+        "changed": 0
+      },
+      {
+        "name": "resource-loaders",
+        "size": 48,
+        "reference": "3228cd63b591098f1eed1cff6334a1ea178a9f678f25b60e9ac3fb20d14e4aa5",
+        "observed": "3228cd63b591098f1eed1cff6334a1ea178a9f678f25b60e9ac3fb20d14e4aa5",
+        "changed": 0
+      }
+    ]
+  },
+  "workloads": [
+    {
+      "reference": "final-current",
+      "started": "2026-12-28T09:26:33.375Z",
+      "finished": "2026-12-28T09:26:38.679Z",
+      "script": "346a1a5f9c7d6b384f8b31044409a9bda3f764d10f30fbe691bdfe8e5e60d0de",
+      "runs": 5,
+      "output": "1f682ed6b7d28055ae865c372e9b6c4de2ff5f9ce1d74b92e6426a3e2ef536a7",
+      "tasks": 10
+    },
+    {
+      "reference": "spdx-current",
+      "started": "2026-12-28T09:26:43.398Z",
+      "finished": "2026-12-28T09:26:44.646Z",
+      "script": "346a1a5f9c7d6b384f8b31044409a9bda3f764d10f30fbe691bdfe8e5e60d0de",
+      "runs": 5,
+      "output": "b00677996f02b5d42bdaa31f5795bbf0148f4f664cf304127dfab16bce302f23",
+      "tasks": 3
+    },
+    {
+      "reference": "workspaces-repeat-after",
+      "started": "2026-12-28T09:26:44.754Z",
+      "finished": "2026-12-28T09:26:50.178Z",
+      "script": "346a1a5f9c7d6b384f8b31044409a9bda3f764d10f30fbe691bdfe8e5e60d0de",
+      "runs": 5,
+      "output": "16377bbe88ad14fd34e7a6005dca0bc5ef81d80ea2eada160ce02b62345d1d2a",
+      "tasks": 8
+    }
+  ]
+}

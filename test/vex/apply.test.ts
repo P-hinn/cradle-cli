@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { applyVex, expiringSoon } from '../../src/core/vex/apply.js'
+import { parseDocument } from '../../src/core/vex/document.js'
 import type { Finding, VexDocument, VexStatement } from '../../src/types/index.js'
 
 const NOW = new Date('2026-08-28T00:00:00.000Z')
@@ -46,6 +47,65 @@ const notAffected = (overrides: Partial<VexStatement> = {}): VexStatement => ({
 })
 
 describe('applyVex — matching', () => {
+  it('respects document order across aliases, product scopes and duplicate statements', () => {
+    const first = notAffected({
+      vulnerability: { name: 'cve-2020-8203' },
+      status: 'under_investigation',
+      products: [],
+    })
+    const other = notAffected({ products: [{ '@id': 'pkg:npm/other' }] })
+    const exact = notAffected()
+    const duplicate = notAffected()
+    const result = applyVex([finding()], document(other, first, exact, duplicate), NOW)
+    expect(result.suppressed).toHaveLength(0)
+    expect(result.active[0]?.suppression?.status).toBe('under_investigation')
+    expect(result.unmatched).toEqual([other, exact, duplicate])
+    const reversed = applyVex([finding()], document(exact, duplicate, first), NOW)
+    expect(reversed.suppressed).toHaveLength(1)
+    expect(reversed.unmatched).toEqual([duplicate, first])
+  })
+
+  it('matches OpenVEX product and subcomponent identifiers without assuming an @id is a purl', () => {
+    const identifiers = { purl: 'pkg:npm/lodash@4.17.15' }
+    for (const product of [
+      { identifiers },
+      { '@id': 'urn:example:lodash', identifiers },
+      {
+        identifiers: { cpe23: 'cpe:2.3:a:acme:widget:*:*:*:*:*:*:*:*' },
+        subcomponents: [{ identifiers }],
+      },
+    ]) {
+      const raw = JSON.stringify({
+        author: 'Someone',
+        statements: [{ ...notAffected(), products: [product] }],
+      })
+      const parsed = parseDocument(raw, 'supplier.vex.json')
+      expect(applyVex([finding()], parsed, NOW).suppressed).toHaveLength(1)
+    }
+  })
+
+  it('normalizes scoped npm purls for exact and versionless matches', () => {
+    const scoped = finding()
+    scoped.component.purl = 'pkg:npm/%40acme/example@1.2.3'
+    for (const id of [
+      'pkg:npm/@acme/example',
+      'pkg:npm/@acme/example@1.2.3',
+      'pkg://NPM/@acme/example@1.2.3',
+      'pkg:Npm/%40acme/example',
+    ]) {
+      const vex = document(notAffected({ products: [{ '@id': id }] }))
+      expect(applyVex([scoped], vex, NOW).suppressed).toHaveLength(1)
+    }
+    for (const id of [
+      'pkg:npm/@acme/example@1.2.4',
+      'pkg:NPM/@Acme/example',
+      'pkg://npm/@acme/Example@1.2.3',
+    ]) {
+      const other = document(notAffected({ products: [{ '@id': id }] }))
+      expect(applyVex([scoped], other, NOW).active).toHaveLength(1)
+    }
+  })
+
   it('moves a matched finding out of the active count but keeps it', () => {
     const result = applyVex([finding()], document(notAffected()), NOW)
     expect(result.active).toHaveLength(0)
@@ -172,6 +232,11 @@ describe('applyVex — statuses', () => {
 })
 
 describe('applyVex — expiry', () => {
+  it('fails closed on impossible calendar dates even when the API receives an unparsed document', () => {
+    const invalid = document(notAffected({ 'cradle:expires': '2027-02-29' }))
+    expect(applyVex([finding()], invalid, NOW).suppressed).toEqual([])
+    expect(expiringSoon(invalid, NOW, 365)).toEqual([])
+  })
   it('stops suppressing once the date has passed', () => {
     // The entire point of an expiry: a decision made two years ago about a
     // dependency has to be renewed, not quietly outlive its reasoning.
@@ -221,6 +286,16 @@ describe('applyVex — no document', () => {
 })
 
 describe('expiringSoon', () => {
+  it('excludes the exact expiry instant and earlier times on the same day', () => {
+    const sameDay = document(
+      notAffected({ 'cradle:expires': '2026-08-28' }),
+      notAffected({ 'cradle:expires': '2026-08-28T14:00:00+02:00' }),
+      notAffected({ 'cradle:expires': '2026-08-28T12:00:01Z' }),
+    )
+    const now = new Date('2026-08-28T12:00:00Z')
+    expect(expiringSoon(sameDay, now)).toEqual([{ statement: sameDay.statements[2], inDays: 1 }])
+    expect(applyVex([finding()], sameDay, now).active[0]?.suppression?.expired).toBe(true)
+  })
   it('lists statements lapsing inside the window, soonest first', () => {
     const soon = expiringSoon(
       document(

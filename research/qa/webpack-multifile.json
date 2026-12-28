@@ -1,0 +1,492 @@
+{
+  "started": "2026-12-28T02:05:20.200Z",
+  "node": "v26.15.1",
+  "platform": "darwin",
+  "arch": "arm64",
+  "webpack": "5.114.4",
+  "engine": "0aeca38d6454d9cb77e644a13e258146841844aa42531b105de0be8a724d3dec",
+  "script": "e0773cd86263261923d30820418bba25a0975accd4d144f0850058031e0866e2",
+  "lock": "71b838410c2fa8feabbf1f9c93a37f846fac7861f4d9c79fc28ffd952407dd30",
+  "cases": [
+    {
+      "minimize": false,
+      "concatenateModules": false,
+      "maps": false,
+      "files": [
+        {
+          "path": "359.css",
+          "sha256": "3cc79a886eb0fd124c0e566c541d459cd69a60ee6e85951e92a5b0dc8cf671a3",
+          "expected": "lazy-theme",
+          "confirmed": [],
+          "buildOnly": [],
+          "unresolved": [
+            "lazy-js",
+            "lazy-theme"
+          ]
+        },
+        {
+          "path": "359.js",
+          "sha256": "59c0b2c971af0d15d97076c9a9a27f9a91cdf0d3c82ba0556715f9693591effa",
+          "expected": "lazy-js",
+          "confirmed": [],
+          "buildOnly": [],
+          "unresolved": [
+            "lazy-js",
+            "lazy-theme"
+          ]
+        },
+        {
+          "path": "main.css",
+          "sha256": "c7fe225bb019e825a8a1cf736087889ba4486a2fd21c182838820a0af13da598",
+          "expected": "widget-theme",
+          "confirmed": [],
+          "buildOnly": [],
+          "unresolved": [
+            "widget-js",
+            "widget-theme"
+          ]
+        },
+        {
+          "path": "main.js",
+          "sha256": "ec759510064eeabb53aec1b998a46534a20f33e9fc9178714491eeba458b6207",
+          "expected": "widget-js",
+          "confirmed": [],
+          "buildOnly": [],
+          "unresolved": [
+            "widget-js",
+            "widget-theme"
+          ]
+        }
+      ],
+      "included": [
+        "lazy-js",
+        "lazy-theme",
+        "widget-js",
+        "widget-theme"
+      ],
+      "issues": []
+    },
+    {
+      "minimize": false,
+      "concatenateModules": false,
+      "maps": true,
+      "files": [
+        {
+          "path": "359.css",
+          "sha256": "326b9c6ef2203b982d945aa0265e6fda3d372bc9d9cd9085170e31baa89ac7f3",
+          "expected": "lazy-theme",
+          "confirmed": [
+            "lazy-theme"
+          ],
+          "buildOnly": [],
+          "unresolved": [
+            "lazy-js"
+          ]
+        },
+        {
+          "path": "359.js",
+          "sha256": "324a968543ed2a130f214d049067a1d72b050a47ee391794a5f9d48be1c019d8",
+          "expected": "lazy-js",
+          "confirmed": [
+            "lazy-js"
+          ],
+          "buildOnly": [],
+          "unresolved": [
+            "lazy-theme"
+          ]
+        },
+        {
+          "path": "main.css",
+          "sha256": "5783bb3b82a37006988bfbec95548a88d7d956ed01d6e6fd9787b858516bc7a6",
+          "expected": "widget-theme",
+          "confirmed": [
+            "widget-theme"
+          ],
+          "buildOnly": [],
+          "unresolved": [
+            "widget-js"
+          ]
+        },
+        {
+          "path": "main.js",
+          "sha256": "6d7b097f5229c3e8273745e0f0350a3c4b2003f4d4b9497a9dcd7a6ec42e8953",
+          "expected": "widget-js",
+          "confirmed": [
+            "widget-js"
+          ],
+          "buildOnly": [],
+          "unresolved": [
+            "widget-theme"
+          ]
+        }
+      ],
+      "included": [
+        "lazy-js",
+        "lazy-theme",
+        "widget-js",
+        "widget-theme"
+      ],
+      "issues": []
+    },
+    {
+      "minimize": false,
+      "concatenateModules": true,
+      "maps": false,
+      "files": [
+        {
+          "path": "775.css",
+          "sha256": "3cc79a886eb0fd124c0e566c541d459cd69a60ee6e85951e92a5b0dc8cf671a3",
+          "expected": "lazy-theme",
+          "confirmed": [],
+          "buildOnly": [],
+          "unresolved": [
+            "lazy-js",
+            "lazy-theme"
+          ]
+        },
+        {
+          "path": "775.js",
+          "sha256": "79dbc16be114745f3e3d905af3081bc8d439f78e19df55841c4bcb963e9ca748",
+          "expected": "lazy-js",
+          "confirmed": [],
+          "buildOnly": [],
+          "unresolved": [
+            "lazy-js",
+            "lazy-theme"
+          ]
+        },
+        {
+          "path": "main.css",
+          "sha256": "c7fe225bb019e825a8a1cf736087889ba4486a2fd21c182838820a0af13da598",
+          "expected": "widget-theme",
+          "confirmed": [],
+          "buildOnly": [],
+          "unresolved": [
+            "widget-js",
+            "widget-theme"
+          ]
+        },
+        {
+          "path": "main.js",
+          "sha256": "ac61c552eff67b8fbc9c83b19bce9ab3f769c6462631c437047a6204d2d066dc",
+          "expected": "widget-js",
+          "confirmed": [],
+          "buildOnly": [],
+          "unresolved": [
+            "widget-js",
+            "widget-theme"
+          ]
+        }
+      ],
+      "included": [
+        "lazy-js",
+        "lazy-theme",
+        "widget-js",
+        "widget-theme"
+      ],
+      "issues": []
+    },
+    {
+      "minimize": false,
+      "concatenateModules": true,
+      "maps": true,
+      "files": [
+        {
+          "path": "775.css",
+          "sha256": "ca549b1f6a1ce593cb37775ebc7d064ed28ac97a1eafc7ec594acd8c1254be5c",
+          "expected": "lazy-theme",
+          "confirmed": [
+            "lazy-theme"
+          ],
+          "buildOnly": [],
+          "unresolved": [
+            "lazy-js"
+          ]
+        },
+        {
+          "path": "775.js",
+          "sha256": "efa9c6338a6dd32fb9ec50964a399f6936f2e7674f50c50da85417260954dc21",
+          "expected": "lazy-js",
+          "confirmed": [
+            "lazy-js"
+          ],
+          "buildOnly": [],
+          "unresolved": [
+            "lazy-theme"
+          ]
+        },
+        {
+          "path": "main.css",
+          "sha256": "5783bb3b82a37006988bfbec95548a88d7d956ed01d6e6fd9787b858516bc7a6",
+          "expected": "widget-theme",
+          "confirmed": [
+            "widget-theme"
+          ],
+          "buildOnly": [],
+          "unresolved": [
+            "widget-js"
+          ]
+        },
+        {
+          "path": "main.js",
+          "sha256": "22c88b42e5e241c64e204a1a4955e2e636017639be98374ab1eabc945503ab2e",
+          "expected": "widget-js",
+          "confirmed": [
+            "widget-js"
+          ],
+          "buildOnly": [],
+          "unresolved": [
+            "widget-theme"
+          ]
+        }
+      ],
+      "included": [
+        "lazy-js",
+        "lazy-theme",
+        "widget-js",
+        "widget-theme"
+      ],
+      "issues": []
+    },
+    {
+      "minimize": true,
+      "concatenateModules": false,
+      "maps": false,
+      "files": [
+        {
+          "path": "359.css",
+          "sha256": "f0e9be0861937e19bd3e10b88e420bca24d2694f06d7e69a9a5ff81f55f40e67",
+          "expected": "lazy-theme",
+          "confirmed": [],
+          "buildOnly": [],
+          "unresolved": [
+            "lazy-js",
+            "lazy-theme"
+          ]
+        },
+        {
+          "path": "359.js",
+          "sha256": "df010b81f860e38d08f9aac1b0159930a9920bd6b1c8b5afe0cd1268c40efd5f",
+          "expected": "lazy-js",
+          "confirmed": [],
+          "buildOnly": [],
+          "unresolved": [
+            "lazy-js",
+            "lazy-theme"
+          ]
+        },
+        {
+          "path": "main.css",
+          "sha256": "edfca40448119e26f957777b123006526e84f884aeecae92568e72378f4401cf",
+          "expected": "widget-theme",
+          "confirmed": [],
+          "buildOnly": [],
+          "unresolved": [
+            "widget-js",
+            "widget-theme"
+          ]
+        },
+        {
+          "path": "main.js",
+          "sha256": "7068ac471f41e3339f069dcb9a1a195130c9b35b59b2962f5aff847f637a056c",
+          "expected": "widget-js",
+          "confirmed": [],
+          "buildOnly": [],
+          "unresolved": [
+            "widget-js",
+            "widget-theme"
+          ]
+        }
+      ],
+      "included": [
+        "lazy-js",
+        "lazy-theme",
+        "widget-js",
+        "widget-theme"
+      ],
+      "issues": []
+    },
+    {
+      "minimize": true,
+      "concatenateModules": false,
+      "maps": true,
+      "files": [
+        {
+          "path": "359.css",
+          "sha256": "f24ce92e11c5e1062f6d6c5a6924f49b34dac88d1aef4f2fa461476e96eee7a6",
+          "expected": "lazy-theme",
+          "confirmed": [
+            "lazy-theme"
+          ],
+          "buildOnly": [],
+          "unresolved": [
+            "lazy-js"
+          ]
+        },
+        {
+          "path": "359.js",
+          "sha256": "76c120e63e83979250818b8cfa7e1bc5fdc9b717b3e358e95b74bfcd32160687",
+          "expected": "lazy-js",
+          "confirmed": [
+            "lazy-js"
+          ],
+          "buildOnly": [],
+          "unresolved": [
+            "lazy-theme"
+          ]
+        },
+        {
+          "path": "main.css",
+          "sha256": "11130b5ecdd5137d02d920b3a136543371a4d831b3b7ce2500bde9b5adfc3be7",
+          "expected": "widget-theme",
+          "confirmed": [
+            "widget-theme"
+          ],
+          "buildOnly": [],
+          "unresolved": [
+            "widget-js"
+          ]
+        },
+        {
+          "path": "main.js",
+          "sha256": "40265e571771b3acafea1db40916ac0ac5fb83b5734d131839f445485c54d6d6",
+          "expected": "widget-js",
+          "confirmed": [
+            "widget-js"
+          ],
+          "buildOnly": [],
+          "unresolved": [
+            "widget-theme"
+          ]
+        }
+      ],
+      "included": [
+        "lazy-js",
+        "lazy-theme",
+        "widget-js",
+        "widget-theme"
+      ],
+      "issues": []
+    },
+    {
+      "minimize": true,
+      "concatenateModules": true,
+      "maps": false,
+      "files": [
+        {
+          "path": "775.css",
+          "sha256": "f0e9be0861937e19bd3e10b88e420bca24d2694f06d7e69a9a5ff81f55f40e67",
+          "expected": "lazy-theme",
+          "confirmed": [],
+          "buildOnly": [],
+          "unresolved": [
+            "lazy-js",
+            "lazy-theme"
+          ]
+        },
+        {
+          "path": "775.js",
+          "sha256": "b5fcb41788d24417bd7ee0a69900e097314e211bf1ce7f53be4422e89e9bc221",
+          "expected": "lazy-js",
+          "confirmed": [],
+          "buildOnly": [],
+          "unresolved": [
+            "lazy-js",
+            "lazy-theme"
+          ]
+        },
+        {
+          "path": "main.css",
+          "sha256": "edfca40448119e26f957777b123006526e84f884aeecae92568e72378f4401cf",
+          "expected": "widget-theme",
+          "confirmed": [],
+          "buildOnly": [],
+          "unresolved": [
+            "widget-js",
+            "widget-theme"
+          ]
+        },
+        {
+          "path": "main.js",
+          "sha256": "37bb99aa657b9778690d553f3ff01a36dd1c5d4bbc63e2c7a1299f3d1f8d355a",
+          "expected": "widget-js",
+          "confirmed": [],
+          "buildOnly": [],
+          "unresolved": [
+            "widget-js",
+            "widget-theme"
+          ]
+        }
+      ],
+      "included": [
+        "lazy-js",
+        "lazy-theme",
+        "widget-js",
+        "widget-theme"
+      ],
+      "issues": []
+    },
+    {
+      "minimize": true,
+      "concatenateModules": true,
+      "maps": true,
+      "files": [
+        {
+          "path": "775.css",
+          "sha256": "4fbccda1f284b9420c189fedfc4fd336d036ff65187b2ed72c8436e325970e18",
+          "expected": "lazy-theme",
+          "confirmed": [
+            "lazy-theme"
+          ],
+          "buildOnly": [],
+          "unresolved": [
+            "lazy-js"
+          ]
+        },
+        {
+          "path": "775.js",
+          "sha256": "a6ae0192447cb051970803c87a8fb990abd2e003fa736d48e0c466e45d2d2e0b",
+          "expected": "lazy-js",
+          "confirmed": [
+            "lazy-js"
+          ],
+          "buildOnly": [],
+          "unresolved": [
+            "lazy-theme"
+          ]
+        },
+        {
+          "path": "main.css",
+          "sha256": "11130b5ecdd5137d02d920b3a136543371a4d831b3b7ce2500bde9b5adfc3be7",
+          "expected": "widget-theme",
+          "confirmed": [
+            "widget-theme"
+          ],
+          "buildOnly": [],
+          "unresolved": [
+            "widget-js"
+          ]
+        },
+        {
+          "path": "main.js",
+          "sha256": "32e81ac976326fab51d4798c05bf35eb391ce1f78d843188d1a8f5c9b5fbe74a",
+          "expected": "widget-js",
+          "confirmed": [
+            "widget-js"
+          ],
+          "buildOnly": [],
+          "unresolved": [
+            "widget-theme"
+          ]
+        }
+      ],
+      "included": [
+        "lazy-js",
+        "lazy-theme",
+        "widget-js",
+        "widget-theme"
+      ],
+      "issues": []
+    }
+  ]
+}

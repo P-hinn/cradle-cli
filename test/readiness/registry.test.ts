@@ -46,6 +46,96 @@ function fakeRegistry(
 }
 
 describe('fetchPackageFacts', () => {
+  it('requests a manifest once per version and history once per name even without a cache', async () => {
+    const registry = fakeRegistry({
+      'lodash/4.17.15': { deprecated: 'upgrade' },
+      'lodash/4.17.20': { name: 'lodash', version: '4.17.20' },
+      lodash: { time: { '4.17.20': '2026-04-03T02:00:00Z' } },
+    })
+    const copies = Array.from({ length: 64 }, (_, i) =>
+      component({
+        location: `node_modules/parent-${i}/node_modules/lodash`,
+        direct: i >= 62,
+        version: i % 2 === 0 ? '4.17.15' : '4.17.20',
+      }),
+    )
+    const facts = await fetchPackageFacts(copies, { fetch: registry.fetch, cache: NULL_CACHE })
+    expect(registry.calls).toHaveLength(3)
+    expect(facts.get('pkg:npm/lodash@4.17.15')).toMatchObject({
+      deprecated: 'upgrade',
+      lastPublish: '2026-04-03T02:00:00Z',
+    })
+    expect(facts.get('pkg:npm/lodash@4.17.20')).toMatchObject({
+      deprecationChecked: true,
+      lastPublish: '2026-04-03T02:00:00Z',
+    })
+  })
+
+  it('refreshes mutable facts on the next UTC day without caching a full package document', async () => {
+    const written: string[] = []
+    const memory = new MemoryCache()
+    const cache = {
+      get: memory.get.bind(memory),
+      set: async (k: string, v: string) => {
+        written.push(v)
+        await memory.set(k, v)
+      },
+    }
+    const registry = fakeRegistry({
+      'lodash/4.17.15': { name: 'lodash', version: '4.17.15', readme: 'x'.repeat(100_000) },
+      lodash: {
+        versions: { '4.17.15': 'x'.repeat(100_000) },
+        time: { '4.17.15': '2020-01-01T00:00:00Z' },
+      },
+    })
+    const first = { cache, fetch: registry.fetch, today: '2026-07-12' }
+    await fetchPackageFacts([component()], first)
+    await fetchPackageFacts([component()], first)
+    expect(registry.calls).toHaveLength(2)
+    expect(written.join('').length).toBeLessThan(256)
+    const later = fakeRegistry({
+      'lodash/4.17.15': { deprecated: 'withdrawn' },
+      lodash: { time: { '4.17.21': '2026-07-13T01:00:00Z' } },
+    })
+    const next = { ...first, today: '2026-07-13', fetch: later.fetch }
+    const facts = await fetchPackageFacts([component()], next)
+    expect(later.calls).toHaveLength(2)
+    expect(memory.size).toBe(2)
+    expect(facts.get('pkg:npm/lodash@4.17.15')).toMatchObject({
+      deprecated: 'withdrawn',
+      lastPublish: '2026-07-13T01:00:00Z',
+    })
+  })
+
+  it.each([
+    [null, { time: null }],
+    [
+      { name: 'other', deprecated: 'not this package' },
+      { name: 'other', time: { '1.0.0': '2026-01-01' } },
+    ],
+    [{ version: '4.16.0' }, { time: { '1.0.0': 'not a date' } }],
+    [{ deprecated: 42 }, { time: [] }],
+  ])('ignores malformed or unrelated registry documents %j', async (manifest, history) => {
+    const registry = fakeRegistry({ 'lodash/4.17.15': manifest, lodash: history })
+    const cache = new MemoryCache()
+    const facts = await fetchPackageFacts([component()], { fetch: registry.fetch, cache })
+    expect(facts.size).toBe(0)
+    expect(cache.size).toBe(0)
+  })
+
+  it('leaves local directory copies and versionless packages out of registry requests', async () => {
+    const registry = fakeRegistry({})
+    await fetchPackageFacts(
+      [
+        component({ version: '' }),
+        component({ localDirectory: 'lib' }),
+        component({ localLinks: ['node_modules/linked'] }),
+      ],
+      { fetch: registry.fetch, cache: NULL_CACHE },
+    )
+    expect(registry.calls).toEqual([])
+  })
+
   it('reads deprecation from the single-version manifest', () => {
     const registry = fakeRegistry({
       'lodash/4.17.15': { deprecated: 'no longer maintained' },

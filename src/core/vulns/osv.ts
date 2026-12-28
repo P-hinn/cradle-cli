@@ -1,4 +1,9 @@
+import { forEachLimited } from '../concurrency.js'
 import { CradleError } from '../errors.js'
+import { parseJson } from '../json.js'
+import { readResponseText } from '../utf8.js'
+import { isoTimestamp, isRecord } from '../validation.js'
+import { rangeEvent } from './affected.js'
 import type { VulnCache } from './cache.js'
 import type { OsvBatchResponse, OsvVulnerability } from './osv-types.js'
 
@@ -35,6 +40,67 @@ export function packageKey(name: string, version: string): string {
   return `${name}@${version}`
 }
 
+function optionalList(input: unknown, valid: (item: unknown) => boolean): boolean {
+  return input === undefined || (Array.isArray(input) && input.every(valid))
+}
+
+function severity(value: unknown): boolean {
+  return isRecord(value) && typeof value.score === 'string' && typeof value.type === 'string'
+}
+
+// Batch and detail responses may have different sub-millisecond precision.
+function sameRevision(stamp: string, entry: OsvVulnerability) {
+  return (
+    entry.modified === undefined ||
+    entry.modified === stamp ||
+    Date.parse(entry.modified) === Date.parse(stamp)
+  )
+}
+
+// Check fields used by the scanner at both input boundaries. A non-date
+// withdrawal flag would otherwise silently remove a finding on every cache hit.
+function advisory(value: unknown, id: string): value is OsvVulnerability {
+  if (!isRecord(value) || value.id !== id) return false
+  for (const key of ['published', 'modified', 'summary', 'details']) {
+    if (value[key] !== undefined && typeof value[key] !== 'string') return false
+  }
+  const { withdrawn } = value
+  if (
+    withdrawn !== undefined &&
+    (typeof withdrawn !== 'string' ||
+      !/T(?:[01]\d|2[0-3]):\d\d:\d\d(?:\.\d+)?Z$/.test(withdrawn) ||
+      !Number.isFinite(isoTimestamp(withdrawn)))
+  )
+    return false
+  return (
+    optionalList(value.aliases, (a) => typeof a === 'string') &&
+    optionalList(
+      value.references,
+      (ref) => isRecord(ref) && typeof ref.url === 'string' && typeof ref.type === 'string',
+    ) &&
+    optionalList(value.severity, severity) &&
+    optionalList(
+      value.affected,
+      (item) =>
+        isRecord(item) &&
+        (item.package === undefined ||
+          (isRecord(item.package) &&
+            (item.package.name === undefined || typeof item.package.name === 'string') &&
+            (item.package.ecosystem === undefined ||
+              typeof item.package.ecosystem === 'string'))) &&
+        optionalList(item.versions, (version) => typeof version === 'string') &&
+        optionalList(item.severity, severity) &&
+        optionalList(
+          item.ranges,
+          (range) =>
+            isRecord(range) &&
+            typeof range.type === 'string' &&
+            optionalList(range.events, (event) => rangeEvent(event) !== undefined),
+        ),
+    )
+  )
+}
+
 /**
  * Look up vulnerabilities for a set of packages.
  *
@@ -47,11 +113,17 @@ export async function queryOsv(
   queries: readonly OsvQuery[],
   options: OsvClientOptions,
 ): Promise<OsvResult> {
-  const batchSize = Math.min(options.batchSize ?? MAX_BATCH, MAX_BATCH)
+  const requested = options.batchSize ?? MAX_BATCH
   const concurrency = options.concurrency ?? 8
-  if (![batchSize, concurrency].every((n) => Number.isSafeInteger(n) && n > 0)) {
+  if (![requested, concurrency].every((n) => Number.isSafeInteger(n) && n > 0)) {
     throw new CradleError('Invalid OSV batch size or concurrency.', 'Use positive integers.')
   }
+  if (
+    options.maxRetries !== undefined &&
+    (!Number.isSafeInteger(options.maxRetries) || options.maxRetries < 0)
+  )
+    throw new CradleError('Invalid OSV retry limit.', 'Use a non-negative integer.')
+  const batchSize = Math.min(requested, MAX_BATCH)
   const result: OsvResult = { byPackage: new Map(), requests: 0, cacheHits: 0 }
   if (queries.length === 0) return result
 
@@ -115,7 +187,9 @@ export async function queryOsv(
             (v.modified !== undefined && typeof v.modified !== 'string')
           )
             throw incomplete()
-          wanted.set(v.id, v.modified ?? '')
+          // A changed (or absent) stamp on another page makes cache reuse unsafe.
+          const stamp = v.modified?.trim() ?? ''
+          wanted.set(v.id, wanted.has(v.id) && wanted.get(v.id) !== stamp ? '' : stamp)
           ids.add(v.id)
         }
         if (ids.size) idsByPackage.set(key, ids)
@@ -133,11 +207,11 @@ export async function queryOsv(
   const details = new Map<string, OsvVulnerability>()
   await forEachLimited([...wanted.entries()], concurrency, async ([id, modified]) => {
     const cacheKey = `osv/v1/${id}@${modified}`
-    const cached = await options.cache.get(cacheKey)
+    const cached = modified ? await options.cache.get(cacheKey) : undefined
     if (cached !== undefined) {
       try {
-        const entry = JSON.parse(cached) as OsvVulnerability
-        if (entry?.id === id) {
+        const entry: unknown = parseJson(cached)
+        if (advisory(entry, id) && sameRevision(modified, entry)) {
           details.set(id, entry)
           result.cacheHits += 1
           return
@@ -149,15 +223,16 @@ export async function queryOsv(
 
     // The id comes from OSV's own response, but it still goes into a URL path;
     // encoding it keeps a malformed one from reshaping the request.
-    const vulnerability = await request<OsvVulnerability>(
+    const vulnerability = await request<unknown>(
       `${API}/vulns/${encodeURIComponent(id)}`,
       {},
       options,
     )
     result.requests += 1
-    if (vulnerability?.id !== id) throw incomplete()
+    if (!advisory(vulnerability, id)) throw incomplete()
     details.set(id, vulnerability)
-    await options.cache.set(cacheKey, JSON.stringify(vulnerability))
+    if (modified && sameRevision(modified, vulnerability))
+      await options.cache.set(cacheKey, JSON.stringify(vulnerability))
   })
 
   for (const [key, ids] of idsByPackage) {
@@ -197,7 +272,17 @@ async function request<T>(url: string, init: RequestInit, options: OsvClientOpti
       continue
     }
 
-    if (response.ok) return (await response.json()) as T
+    if (response.ok) {
+      try {
+        return parseJson(await readResponseText(response)) as T
+      } catch (cause) {
+        throw new CradleError(
+          'OSV returned invalid JSON.',
+          'Retry the lookup before using this result.',
+          { cause },
+        )
+      }
+    }
 
     // 429 and 5xx are worth retrying; a 400 means we sent something wrong.
     if (response.status !== 429 && response.status < 500) {
@@ -230,21 +315,4 @@ function retryAfter(response: Response): number | undefined {
   if (header === null) return undefined
   const seconds = Number.parseInt(header, 10)
   return Number.isFinite(seconds) ? Math.min(seconds, 30) * 1000 : undefined
-}
-
-/** Run `worker` over every item, at most `limit` at a time. */
-async function forEachLimited<T>(
-  items: readonly T[],
-  limit: number,
-  worker: (item: T) => Promise<void>,
-): Promise<void> {
-  let cursor = 0
-  const runners = Array.from({ length: Math.min(limit, items.length) }, async () => {
-    while (cursor < items.length) {
-      const item = items[cursor]
-      cursor += 1
-      if (item !== undefined) await worker(item)
-    }
-  })
-  await Promise.all(runners)
 }

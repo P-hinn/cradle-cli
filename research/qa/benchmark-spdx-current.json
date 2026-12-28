@@ -1,0 +1,106 @@
+{
+  "started": "2026-12-28T08:17:24.304Z",
+  "suite": "spdx",
+  "finished": "2026-12-28T08:17:25.908Z",
+  "node": "v26.15.1",
+  "platform": "darwin",
+  "arch": "arm64",
+  "cpu": "Apple M4 Pro",
+  "script": "346a1a5f9c7d6b384f8b31044409a9bda3f764d10f30fbe691bdfe8e5e60d0de",
+  "bundles": {
+    "cli/index.js": "f1103c9051060766cc3abdbb2194033c0e6a38cce6187998df96e1ccc1614f23",
+    "index.js": "f6524252fe5bc85c7fc916dfcbd4a26ad551ebd7abf9b690dbbc7a2f28bbeb3e",
+    "sarif-qWoHhHjO.js": "68bac5d164834405b02600632292187512908d3e79751a8b5d2cfef3684ec84c"
+  },
+  "runs": 5,
+  "largeFileBytes": 33554432,
+  "results": [
+    {
+      "id": "spdx-unique",
+      "size": 4000,
+      "msMedian": 4.892500000000005,
+      "rssMiBMedian": 89.921875,
+      "sha256": "263bf8fbf2e1996cbce09ff714b0d4eda111a30e1fee1efd3a846a97ee2ba0e0",
+      "samples": [
+        {
+          "ms": 42.96420800000001,
+          "maxRssKiB": 92064
+        },
+        {
+          "ms": 5.010332999999989,
+          "maxRssKiB": 91552
+        },
+        {
+          "ms": 4.892500000000005,
+          "maxRssKiB": 92080
+        },
+        {
+          "ms": 3.992958999999999,
+          "maxRssKiB": 92384
+        },
+        {
+          "ms": 4.593083,
+          "maxRssKiB": 92736
+        }
+      ]
+    },
+    {
+      "id": "spdx-four",
+      "size": 4000,
+      "msMedian": 4.859166000000002,
+      "rssMiBMedian": 92.375,
+      "sha256": "1c1f1c91b243ebf22ac97a7825ab233234d47d77f7e2f0f857eb33a2b6b7c5ea",
+      "samples": [
+        {
+          "ms": 4.859166000000002,
+          "maxRssKiB": 94112
+        },
+        {
+          "ms": 4.615542000000005,
+          "maxRssKiB": 94032
+        },
+        {
+          "ms": 4.550583000000003,
+          "maxRssKiB": 94880
+        },
+        {
+          "ms": 5.708541000000004,
+          "maxRssKiB": 94592
+        },
+        {
+          "ms": 4.967291000000003,
+          "maxRssKiB": 95520
+        }
+      ]
+    },
+    {
+      "id": "spdx-identical",
+      "size": 4000,
+      "msMedian": 5.2463340000000045,
+      "rssMiBMedian": 92.15625,
+      "sha256": "1f8ddf7730e515f59012467a08c1b41c06acd46baf6913fb95ecee62f611b5ae",
+      "samples": [
+        {
+          "ms": 5.2463340000000045,
+          "maxRssKiB": 94496
+        },
+        {
+          "ms": 5.239833000000004,
+          "maxRssKiB": 94144
+        },
+        {
+          "ms": 5.500500000000017,
+          "maxRssKiB": 93728
+        },
+        {
+          "ms": 4.491415999999987,
+          "maxRssKiB": 94416
+        },
+        {
+          "ms": 5.463500000000003,
+          "maxRssKiB": 94368
+        }
+      ]
+    }
+  ]
+}

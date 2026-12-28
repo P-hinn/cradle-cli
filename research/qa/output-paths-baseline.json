@@ -1,0 +1,731 @@
+{
+  "started": "2026-12-28T05:13:18.182Z",
+  "node": "v26.15.1",
+  "platform": "darwin",
+  "arch": "arm64",
+  "engine": "01fb53c383cafdae58a41068e03c11c6592a84cea454f4a01583812b30b39204",
+  "script": "b177a815220ac7d4513f6306502e591c2b83ca12b9202284474c794035e8b151",
+  "lock": "71b838410c2fa8feabbf1f9c93a37f846fac7861f4d9c79fc28ffd952407dd30",
+  "cases": [
+    {
+      "bundler": "esbuild",
+      "requested": "app.js",
+      "maps": false,
+      "emitted": "app.js",
+      "artifactHash": "176a4603eb4531cbf90daf2a4eca4b95465e0c58a9b03a20e6a5b9271c999f2b",
+      "state": "BUILD_INCLUDED",
+      "issues": []
+    },
+    {
+      "bundler": "esbuild",
+      "requested": "app.js",
+      "maps": true,
+      "emitted": "app.js",
+      "artifactHash": "c69f52c92801f665f1693ba2fae6d6125845eb03ad54890c600a0ca3a922164d",
+      "state": "ARTIFACT_CONFIRMED",
+      "issues": []
+    },
+    {
+      "bundler": "esbuild",
+      "requested": "a b.js",
+      "maps": false,
+      "emitted": "a b.js",
+      "artifactHash": "cd706443713fa1edadcbf0eb5f19a5928d6b8c28eb985b7bd4a546495a4aaf13",
+      "state": "BUILD_INCLUDED",
+      "issues": []
+    },
+    {
+      "bundler": "esbuild",
+      "requested": "a b.js",
+      "maps": true,
+      "emitted": "a b.js",
+      "artifactHash": "b105dd7222344ea3c387421ca02d4d2a7b926b748a0a6019af9b0b36b92f7d61",
+      "state": "ARTIFACT_CONFIRMED",
+      "issues": []
+    },
+    {
+      "bundler": "esbuild",
+      "requested": "a!b.js",
+      "maps": false,
+      "emitted": "a!b.js",
+      "artifactHash": "2144d6f747ea9ce16f5853b1b6fc7c0755f1dc15b1ebe75c507329c5df6c2cb0",
+      "state": "UNKNOWN",
+      "issues": [
+        "missing-output"
+      ]
+    },
+    {
+      "bundler": "esbuild",
+      "requested": "a!b.js",
+      "maps": true,
+      "emitted": "a!b.js",
+      "artifactHash": "55c3ecaa30aa557fe64ead870494d9dcc4ca9abacf8749166f2a6a1567be37c2",
+      "state": "ARTIFACT_CONFIRMED",
+      "issues": [
+        "missing-output"
+      ]
+    },
+    {
+      "bundler": "esbuild",
+      "requested": "a#b.js",
+      "maps": false,
+      "emitted": "a#b.js",
+      "artifactHash": "4ae05e14878bd38eb9f1a84395d50604038effb19116a60d2b8c73c4aed0b90f",
+      "state": "UNKNOWN",
+      "issues": [
+        "missing-output"
+      ]
+    },
+    {
+      "bundler": "esbuild",
+      "requested": "a#b.js",
+      "maps": true,
+      "emitted": "a#b.js",
+      "artifactHash": "ec32efa793d7f92937a0b241352ccf3800b661fbf05a7e5457c1817c66ce2c3a",
+      "state": "ARTIFACT_CONFIRMED",
+      "issues": [
+        "missing-output"
+      ]
+    },
+    {
+      "bundler": "esbuild",
+      "requested": "app.js?tag.js",
+      "maps": false,
+      "emitted": "app.js?tag.js",
+      "artifactHash": "4bc62ec4821eaa122f0836fa986a39f5d8dfea7952d25680432ef5794ec95296",
+      "state": "UNKNOWN",
+      "issues": [
+        "missing-output"
+      ]
+    },
+    {
+      "bundler": "esbuild",
+      "requested": "app.js?tag.js",
+      "maps": true,
+      "emitted": "app.js?tag.js",
+      "artifactHash": "555cfe16720a657c2cc50215789f3e6ac6999c33ace76f0474670c26b49db5c4",
+      "state": "ARTIFACT_CONFIRMED",
+      "issues": [
+        "missing-output"
+      ]
+    },
+    {
+      "bundler": "esbuild",
+      "requested": "%61pp.js",
+      "maps": false,
+      "emitted": "%61pp.js",
+      "artifactHash": "e6806e68453971837613fca4a93d08acfb2bacfe546b18329e3532fa8943d78f",
+      "state": "UNKNOWN",
+      "issues": [
+        "missing-output"
+      ]
+    },
+    {
+      "bundler": "esbuild",
+      "requested": "%61pp.js",
+      "maps": true,
+      "emitted": "%61pp.js",
+      "artifactHash": "660210bc8827d200a0996f545a43e9ea0055a1c39f99b97e1f6afd5385ee515e",
+      "state": "ARTIFACT_CONFIRMED",
+      "issues": [
+        "missing-output"
+      ]
+    },
+    {
+      "bundler": "esbuild",
+      "requested": "a%20b.js",
+      "maps": false,
+      "emitted": "a%20b.js",
+      "artifactHash": "ba3d38fa7b7ce3f2a5817b60fba7472be5db5919b683976a432083ff500f3ac6",
+      "state": "UNKNOWN",
+      "issues": [
+        "missing-output"
+      ]
+    },
+    {
+      "bundler": "esbuild",
+      "requested": "a%20b.js",
+      "maps": true,
+      "emitted": "a%20b.js",
+      "artifactHash": "665d2a3e7d4504d695eceb06ea7c1ea2479afcb6ba3c95efad4118cdd959284c",
+      "state": "ARTIFACT_CONFIRMED",
+      "issues": [
+        "missing-output"
+      ]
+    },
+    {
+      "bundler": "esbuild",
+      "requested": "ßüä.js",
+      "maps": false,
+      "emitted": "ßüä.js",
+      "artifactHash": "3715a40e0b4e902d0b39251824bab4f9a195a01f6b3f06dd68ee320c6291c0d9",
+      "state": "BUILD_INCLUDED",
+      "issues": []
+    },
+    {
+      "bundler": "esbuild",
+      "requested": "ßüä.js",
+      "maps": true,
+      "emitted": "ßüä.js",
+      "artifactHash": "82cbf5ac4459589cee87d5a245dc2c6be6a9cf025939cbbf768745bc435003b3",
+      "state": "ARTIFACT_CONFIRMED",
+      "issues": []
+    },
+    {
+      "bundler": "esbuild",
+      "requested": "sub/app.js",
+      "maps": false,
+      "emitted": "sub/app.js",
+      "artifactHash": "b9a4c6e2a528e550d60215463de11dc2a5afd05aaace8567e94bc54d867abc5f",
+      "state": "BUILD_INCLUDED",
+      "issues": []
+    },
+    {
+      "bundler": "esbuild",
+      "requested": "sub/app.js",
+      "maps": true,
+      "emitted": "sub/app.js",
+      "artifactHash": "2e270bd9df80a7d0e96f6c85d14c3e5da8f61ee5330b9c6a447f1f7be7c7a40a",
+      "state": "ARTIFACT_CONFIRMED",
+      "issues": []
+    },
+    {
+      "bundler": "rollup",
+      "requested": "app.js",
+      "maps": false,
+      "emitted": "app.js",
+      "artifactHash": "b87642a30b64f6ef030e8b828986a2da22cc7b208e33e3105d41da7cfe0e0400",
+      "state": "BUILD_INCLUDED",
+      "issues": []
+    },
+    {
+      "bundler": "rollup",
+      "requested": "app.js",
+      "maps": true,
+      "emitted": "app.js",
+      "artifactHash": "ebe1964c8b375641be445e087ea1c7610bc6027e2d5459f5cdffa132662c16c7",
+      "state": "ARTIFACT_CONFIRMED",
+      "issues": []
+    },
+    {
+      "bundler": "rollup",
+      "requested": "a b.js",
+      "maps": false,
+      "emitted": "a b.js",
+      "artifactHash": "b8af8c60fd46f41d8c15915b22d73113e883c94e00ac77e2d481d248193bdff9",
+      "state": "BUILD_INCLUDED",
+      "issues": []
+    },
+    {
+      "bundler": "rollup",
+      "requested": "a b.js",
+      "maps": true,
+      "emitted": "a b.js",
+      "artifactHash": "3437123b8a639cb183d1720b346f7006a9beb5f9c54ce90df93c4797a4a3cde3",
+      "state": "ARTIFACT_CONFIRMED",
+      "issues": []
+    },
+    {
+      "bundler": "rollup",
+      "requested": "a!b.js",
+      "maps": false,
+      "emitted": "a!b.js",
+      "artifactHash": "acfa837cde27d34aa1f8df882074f3a403cb46fce450dae80d2f3739207e1fb9",
+      "state": "UNKNOWN",
+      "issues": [
+        "missing-output"
+      ]
+    },
+    {
+      "bundler": "rollup",
+      "requested": "a!b.js",
+      "maps": true,
+      "emitted": "a!b.js",
+      "artifactHash": "fed226c84435636ecfeabd09bed6d867a2bcdfb1adc7699574f9cd539af5184d",
+      "state": "ARTIFACT_CONFIRMED",
+      "issues": [
+        "missing-output"
+      ]
+    },
+    {
+      "bundler": "rollup",
+      "requested": "a#b.js",
+      "maps": false,
+      "emitted": "a#b.js",
+      "artifactHash": "8340e21ce3071f49483866f894356de4d7a5b4bb9e712ec9b25e1c7b1a27100a",
+      "state": "UNKNOWN",
+      "issues": [
+        "missing-output"
+      ]
+    },
+    {
+      "bundler": "rollup",
+      "requested": "a#b.js",
+      "maps": true,
+      "emitted": "a#b.js",
+      "artifactHash": "c342c88820fefb7c4945fb2f87031b241ab39ddb59f5473d2e82b32ef88aeb19",
+      "state": "UNKNOWN",
+      "issues": [
+        "missing-output",
+        "missing-map",
+        "orphan-map"
+      ]
+    },
+    {
+      "bundler": "rollup",
+      "requested": "app.js?tag.js",
+      "maps": false,
+      "emitted": "app.js?tag.js",
+      "artifactHash": "c92772dff81c8e3a65e9e65e9870ac52e7167ec5274cd7c8b6327bf6434da849",
+      "state": "UNKNOWN",
+      "issues": [
+        "missing-output"
+      ]
+    },
+    {
+      "bundler": "rollup",
+      "requested": "app.js?tag.js",
+      "maps": true,
+      "emitted": "app.js?tag.js",
+      "artifactHash": "ac2c65be872ca58201caf8132f8614c990906ebb7640083c55bc18fc8958a3f3",
+      "state": "UNKNOWN",
+      "issues": [
+        "missing-output",
+        "missing-map",
+        "orphan-map"
+      ]
+    },
+    {
+      "bundler": "rollup",
+      "requested": "%61pp.js",
+      "maps": false,
+      "emitted": "%61pp.js",
+      "artifactHash": "b2a00835ac8d8d520406707fe5e89cfc64726fd642f81864807623f9b5842217",
+      "state": "UNKNOWN",
+      "issues": [
+        "missing-output"
+      ]
+    },
+    {
+      "bundler": "rollup",
+      "requested": "%61pp.js",
+      "maps": true,
+      "emitted": "%61pp.js",
+      "artifactHash": "d4b3ab7c944de7634a5e91a9df3efa8430446f47bcede6cae5d5ef4ba7bbb767",
+      "state": "UNKNOWN",
+      "issues": [
+        "missing-output",
+        "missing-map",
+        "orphan-map"
+      ]
+    },
+    {
+      "bundler": "rollup",
+      "requested": "a%20b.js",
+      "maps": false,
+      "emitted": "a%20b.js",
+      "artifactHash": "74c94519c9e8bb40bf2d4571bcfa7ba8d81559013acd4b1a7819cc2aae86716a",
+      "state": "UNKNOWN",
+      "issues": [
+        "missing-output"
+      ]
+    },
+    {
+      "bundler": "rollup",
+      "requested": "a%20b.js",
+      "maps": true,
+      "emitted": "a%20b.js",
+      "artifactHash": "f3092a995758e200367c997810c22cb8b028e802966c6d2cca9ed09fddcfe468",
+      "state": "UNKNOWN",
+      "issues": [
+        "missing-output",
+        "missing-map",
+        "orphan-map"
+      ]
+    },
+    {
+      "bundler": "rollup",
+      "requested": "ßüä.js",
+      "maps": false,
+      "emitted": "ßüä.js",
+      "artifactHash": "6092c1855ce0761b96710b0707eff9cf9b894bc216074f9d20eb488e550ca2e4",
+      "state": "BUILD_INCLUDED",
+      "issues": []
+    },
+    {
+      "bundler": "rollup",
+      "requested": "ßüä.js",
+      "maps": true,
+      "emitted": "ßüä.js",
+      "artifactHash": "3773db100676a108d2ad698e73184ec197600286474438e8970488b77ddf2776",
+      "state": "ARTIFACT_CONFIRMED",
+      "issues": []
+    },
+    {
+      "bundler": "rollup",
+      "requested": "sub/app.js",
+      "maps": false,
+      "emitted": "sub/app.js",
+      "artifactHash": "e8ba106c84bb10f47a72405544aa931f19eb624a3cae6b6de22288cf4d0a78e7",
+      "state": "BUILD_INCLUDED",
+      "issues": []
+    },
+    {
+      "bundler": "rollup",
+      "requested": "sub/app.js",
+      "maps": true,
+      "emitted": "sub/app.js",
+      "artifactHash": "65bb300f96732f1336f9e40bcc1101fcd0aa69466c3682ec31f450cf794e202c",
+      "state": "ARTIFACT_CONFIRMED",
+      "issues": []
+    },
+    {
+      "bundler": "webpack",
+      "requested": "app.js",
+      "maps": false,
+      "emitted": "app.js",
+      "artifactHash": "f90be362d25aa3771410fbd1ae19fe54b0a1a23f7485120766d2fe611da90ee3",
+      "state": "BUILD_INCLUDED",
+      "issues": []
+    },
+    {
+      "bundler": "webpack",
+      "requested": "app.js",
+      "maps": true,
+      "emitted": "app.js",
+      "artifactHash": "d8f77b0b99b27682d170a881864baef820ba94c6ff185ee0f9af92371b0aeb9d",
+      "state": "ARTIFACT_CONFIRMED",
+      "issues": []
+    },
+    {
+      "bundler": "webpack",
+      "requested": "a b.js",
+      "maps": false,
+      "emitted": "a b.js",
+      "artifactHash": "6d0a31304066bb203e6982b3c8983cb5e094c9bf82918099e9522c9db3c941ae",
+      "state": "BUILD_INCLUDED",
+      "issues": []
+    },
+    {
+      "bundler": "webpack",
+      "requested": "a b.js",
+      "maps": true,
+      "emitted": "a b.js",
+      "artifactHash": "22003e4b52999c56ec7e321e4d4084e93927fcfb6883fc35489dbc58cd4e9107",
+      "state": "ARTIFACT_CONFIRMED",
+      "issues": []
+    },
+    {
+      "bundler": "webpack",
+      "requested": "a!b.js",
+      "maps": false,
+      "skipped": "Webpack rejects exclamation marks in output.filename"
+    },
+    {
+      "bundler": "webpack",
+      "requested": "a!b.js",
+      "maps": true,
+      "skipped": "Webpack rejects exclamation marks in output.filename"
+    },
+    {
+      "bundler": "webpack",
+      "requested": "a#b.js",
+      "maps": false,
+      "emitted": "a",
+      "artifactHash": "b428809cb9de4f0061b1067ad49783bdedc34006642809fbbfa101c284952fe5",
+      "state": "BUILD_INCLUDED",
+      "issues": []
+    },
+    {
+      "bundler": "webpack",
+      "requested": "a#b.js",
+      "maps": true,
+      "emitted": "a",
+      "artifactHash": "093e08d48c602e4370ba0ceb8362b3dfe4bbd1944b2f7bce4f1971f248608e54",
+      "state": "BUILD_INCLUDED",
+      "issues": [
+        "orphan-map"
+      ]
+    },
+    {
+      "bundler": "webpack",
+      "requested": "app.js?tag.js",
+      "maps": false,
+      "emitted": "app.js",
+      "artifactHash": "f90be362d25aa3771410fbd1ae19fe54b0a1a23f7485120766d2fe611da90ee3",
+      "state": "BUILD_INCLUDED",
+      "issues": []
+    },
+    {
+      "bundler": "webpack",
+      "requested": "app.js?tag.js",
+      "maps": true,
+      "emitted": "app.js",
+      "artifactHash": "94543c91cac326abee2008c63660087357400212aa6f2eebed239a284c9bfc5f",
+      "state": "ARTIFACT_CONFIRMED",
+      "issues": []
+    },
+    {
+      "bundler": "webpack",
+      "requested": "%61pp.js",
+      "maps": false,
+      "emitted": "%61pp.js",
+      "artifactHash": "f3ed41867915ce7de286f5bdec84386b0003e88bb6f3179d58ebf529512cda9b",
+      "state": "UNKNOWN",
+      "issues": [
+        "missing-output"
+      ]
+    },
+    {
+      "bundler": "webpack",
+      "requested": "%61pp.js",
+      "maps": true,
+      "emitted": "%61pp.js",
+      "artifactHash": "5a913541a7ee92120a512f5e5b52fb994cb8a7d731468d18382667f2831d9294",
+      "state": "ARTIFACT_CONFIRMED",
+      "issues": [
+        "missing-output"
+      ]
+    },
+    {
+      "bundler": "webpack",
+      "requested": "a%20b.js",
+      "maps": false,
+      "emitted": "a%20b.js",
+      "artifactHash": "6760bda7dda8ee7485de6225b4a34d42353a59ab04ae1383e7e8d6cba917b593",
+      "state": "UNKNOWN",
+      "issues": [
+        "missing-output"
+      ]
+    },
+    {
+      "bundler": "webpack",
+      "requested": "a%20b.js",
+      "maps": true,
+      "emitted": "a%20b.js",
+      "artifactHash": "72dec1430ce16d2a969a40b1cc5d213e96c2a33e6141842c52c7f59c8303bda8",
+      "state": "ARTIFACT_CONFIRMED",
+      "issues": [
+        "missing-output"
+      ]
+    },
+    {
+      "bundler": "webpack",
+      "requested": "ßüä.js",
+      "maps": false,
+      "emitted": "ßüä.js",
+      "artifactHash": "8dc7fd09ec38a5f982f1dfc971545f75afe9b6c95b8e9af1562d597ca1d4d0a9",
+      "state": "BUILD_INCLUDED",
+      "issues": []
+    },
+    {
+      "bundler": "webpack",
+      "requested": "ßüä.js",
+      "maps": true,
+      "emitted": "ßüä.js",
+      "artifactHash": "a90ad4ccad208b232ca6aea126364d35aab5ba0a68ac31e7e4cd9a9e0aefa8f4",
+      "state": "ARTIFACT_CONFIRMED",
+      "issues": []
+    },
+    {
+      "bundler": "webpack",
+      "requested": "sub/app.js",
+      "maps": false,
+      "emitted": "sub/app.js",
+      "artifactHash": "27035f66a76d5d186dda6f542cfd4f562e3ef5b447034ffb01280266acf97b2e",
+      "state": "BUILD_INCLUDED",
+      "issues": []
+    },
+    {
+      "bundler": "webpack",
+      "requested": "sub/app.js",
+      "maps": true,
+      "emitted": "sub/app.js",
+      "artifactHash": "00c7911ed928965d57d2e0dda619227e40352ef7fe1e1b370491437608c56ab0",
+      "state": "ARTIFACT_CONFIRMED",
+      "issues": []
+    },
+    {
+      "bundler": "vite",
+      "requested": "app.js",
+      "maps": false,
+      "emitted": "app.js",
+      "artifactHash": "5075988a1e57e4ba9f2c53077dfcfc490314e1a5408cb50692d9de4feb6a4f51",
+      "state": "RESOLVED",
+      "issues": []
+    },
+    {
+      "bundler": "vite",
+      "requested": "app.js",
+      "maps": true,
+      "emitted": "app.js",
+      "artifactHash": "569c30822988849d0740cc067b692919abd8d45762cbe680c12e9cfef6fd1337",
+      "state": "UNKNOWN",
+      "issues": []
+    },
+    {
+      "bundler": "vite",
+      "requested": "a b.js",
+      "maps": false,
+      "emitted": "a b.js",
+      "artifactHash": "36172242842096180d5456662058cd6e3f0c25f5afd02279afc29d5cb21a2211",
+      "state": "RESOLVED",
+      "issues": []
+    },
+    {
+      "bundler": "vite",
+      "requested": "a b.js",
+      "maps": true,
+      "emitted": "a b.js",
+      "artifactHash": "8679c9c1c75e188f1d6a325c8cb5ad1db7b97c6cd05df5f496748b6bf0ba9d84",
+      "state": "UNKNOWN",
+      "issues": []
+    },
+    {
+      "bundler": "vite",
+      "requested": "a!b.js",
+      "maps": false,
+      "emitted": "a!b.js",
+      "artifactHash": "7229a52ee79ed3ad8d8f26048c12dffe222725a4ea8659d3be511d0f2f8146f0",
+      "state": "RESOLVED",
+      "issues": [
+        "missing-output"
+      ]
+    },
+    {
+      "bundler": "vite",
+      "requested": "a!b.js",
+      "maps": true,
+      "emitted": "a!b.js",
+      "artifactHash": "c9b289622212ba9b9bde438273150067bae69bd660efc28c69d74b5cfe50d9c1",
+      "state": "UNKNOWN",
+      "issues": [
+        "missing-output"
+      ]
+    },
+    {
+      "bundler": "vite",
+      "requested": "a#b.js",
+      "maps": false,
+      "emitted": "a#b.js",
+      "artifactHash": "258725f1c3795b7772dfc6db98478ff8f392d4ab6940acaec608344776d51aa8",
+      "state": "RESOLVED",
+      "issues": [
+        "missing-output"
+      ]
+    },
+    {
+      "bundler": "vite",
+      "requested": "a#b.js",
+      "maps": true,
+      "emitted": "a#b.js",
+      "artifactHash": "07d249b62ccfeb8fcf873cf227e2d0d696179941182f181d6604ad5f07e4ab83",
+      "state": "UNKNOWN",
+      "issues": [
+        "missing-output"
+      ]
+    },
+    {
+      "bundler": "vite",
+      "requested": "app.js?tag.js",
+      "maps": false,
+      "emitted": "app.js?tag.js",
+      "artifactHash": "22db61bf5eff98f00e82f0c42278e103fb2b3e56fd4c576eea0f17db2919566f",
+      "state": "RESOLVED",
+      "issues": [
+        "missing-output"
+      ]
+    },
+    {
+      "bundler": "vite",
+      "requested": "app.js?tag.js",
+      "maps": true,
+      "emitted": "app.js?tag.js",
+      "artifactHash": "7c22b3750e19888325f7f7bca233bd9b3162712e2639768f8c7ee54f05189019",
+      "state": "UNKNOWN",
+      "issues": [
+        "missing-output"
+      ]
+    },
+    {
+      "bundler": "vite",
+      "requested": "%61pp.js",
+      "maps": false,
+      "emitted": "%61pp.js",
+      "artifactHash": "bb151973531d9a4e279b4ab4917491888af9294bd3f0944535380e54b9c023bf",
+      "state": "RESOLVED",
+      "issues": [
+        "missing-output"
+      ]
+    },
+    {
+      "bundler": "vite",
+      "requested": "%61pp.js",
+      "maps": true,
+      "emitted": "%61pp.js",
+      "artifactHash": "2fc4e3ac487fa9f395fae38c0b01e2a932a7dd3c03adc610f80567be4270446a",
+      "state": "UNKNOWN",
+      "issues": [
+        "missing-output"
+      ]
+    },
+    {
+      "bundler": "vite",
+      "requested": "a%20b.js",
+      "maps": false,
+      "emitted": "a%20b.js",
+      "artifactHash": "70d60b613a7d2c2cdc377bbe531c5d918ea0237a33d61af71a7a1afff141959f",
+      "state": "RESOLVED",
+      "issues": [
+        "missing-output"
+      ]
+    },
+    {
+      "bundler": "vite",
+      "requested": "a%20b.js",
+      "maps": true,
+      "emitted": "a%20b.js",
+      "artifactHash": "72ad6114ae1c6bac0c6737433352c0f1d8bad2f21414066566c14ab6bb4541b3",
+      "state": "UNKNOWN",
+      "issues": [
+        "missing-output"
+      ]
+    },
+    {
+      "bundler": "vite",
+      "requested": "ßüä.js",
+      "maps": false,
+      "emitted": "ßüä.js",
+      "artifactHash": "510105fa435fa639ce81a8f4f7e268f31f05fc7993b17f398211d1eebbebb90b",
+      "state": "RESOLVED",
+      "issues": []
+    },
+    {
+      "bundler": "vite",
+      "requested": "ßüä.js",
+      "maps": true,
+      "emitted": "ßüä.js",
+      "artifactHash": "690de1a1c03f4c82a525546e6be2cf663216c37331b0d675aabff7ce194c7d90",
+      "state": "UNKNOWN",
+      "issues": []
+    },
+    {
+      "bundler": "vite",
+      "requested": "sub/app.js",
+      "maps": false,
+      "emitted": "sub/app.js",
+      "artifactHash": "403fc72445cd1a98ef402c92ba0bcb5ee74ae14ebc191bde139b91ec0ed7ac8f",
+      "state": "RESOLVED",
+      "issues": []
+    },
+    {
+      "bundler": "vite",
+      "requested": "sub/app.js",
+      "maps": true,
+      "emitted": "sub/app.js",
+      "artifactHash": "e89ab2ae6a72739060d4f67eca02fdd0fdcc274b83b5f02561b391b107ff7c31",
+      "state": "UNKNOWN",
+      "issues": []
+    }
+  ]
+}

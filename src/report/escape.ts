@@ -8,17 +8,11 @@
  * file:// origin. Escaping happens here and nowhere else.
  */
 
-const HTML_ENTITIES: Record<string, string> = {
-  '&': '&amp;',
-  '<': '&lt;',
-  '>': '&gt;',
-  '"': '&quot;',
-  "'": '&#39;',
-}
+export { escapeHtml } from '../core/text.js'
 
-/** Escape text for use in element content or a quoted attribute value. */
-export function escapeHtml(value: unknown): string {
-  return String(value).replace(/[&<>"']/g, (character) => HTML_ENTITIES[character] ?? character)
+/** Escape a message body for GitHub Actions workflow commands. */
+export function escapeMessage(value: string): string {
+  return value.replace(/%/g, '%25').replace(/\r/g, '%0D').replace(/\n/g, '%0A')
 }
 
 /**

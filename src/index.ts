@@ -20,6 +20,7 @@ export {
   type BuildChange,
   type BuildComparison,
   type BuildInputDelta,
+  type BuildOutputChange,
   buildFailures,
   compareBuilds,
 } from './core/build/compare.js'
@@ -31,6 +32,7 @@ export {
   type SbomQuality,
   sbomQuality,
 } from './core/build/quality.js'
+export type { ArtifactRequirementResult, ArtifactRequirements } from './core/build/requirements.js'
 export type {
   ArtifactRecord,
   BuildAnalysis,
@@ -43,6 +45,7 @@ export type {
   BuildSignal,
   BuildState,
   Bundler,
+  DetachedSourceMap,
   MetadataDocument,
   Reliability,
 } from './core/build/types.js'
@@ -53,6 +56,7 @@ export {
   artifactCoverage,
   type FileAttribution,
   type FileDelta,
+  type OutputAttribution,
   verifyArtifact,
 } from './core/build/verify.js'
 export { CradleError } from './core/errors.js'
@@ -97,7 +101,7 @@ export {
   type LicenseReport,
   parseLicensePolicy,
 } from './core/sbom/policy.js'
-export { npmPurl } from './core/sbom/purl.js'
+export { exactNpmPurl, npmPurl } from './core/sbom/purl.js'
 export { type ReadSbomOptions, readCycloneDx, readSbom } from './core/sbom/read.js'
 export { type BuildSpdxOptions, buildSpdx, type SpdxDocument } from './core/sbom/spdx.js'
 export { applyVex, expiringSoon, type VexApplication } from './core/vex/apply.js'

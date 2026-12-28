@@ -1,0 +1,1392 @@
+{
+  "started": "2026-12-28T00:22:57.871Z",
+  "node": "v26.15.1",
+  "managers": [
+    "npm",
+    "pnpm",
+    "yarn-classic",
+    "yarn-berry"
+  ],
+  "bundlers": [
+    "vite",
+    "esbuild",
+    "rollup",
+    "webpack"
+  ],
+  "design": "03214774956fecc7ae957568a7d8fd937c026edd57b52bf6f847efc9e67008cb",
+  "protocol": "f46415527622be39fbf4036a1c673b5240d5fb1d14bea6913f39b201babe90ad",
+  "implementation": "cf2d559a8600836c44ceaa5fd2c1a01fbe136fd4da0ec561b6087ebefd04899b",
+  "cases": [
+    {
+      "manager": "npm",
+      "bundler": "vite",
+      "lock": "9193af383d154d9b7adb6576625769f72c08f6aaaf03729fea391a56c9d41223",
+      "chunks": 2,
+      "maps": 2,
+      "attached": {
+        "confirmed": [
+          "@sample/ink@2.0.0",
+          "@sample/paint@1.2.3"
+        ],
+        "excluded": [],
+        "unresolved": 5,
+        "issues": [],
+        "checks": 4
+      },
+      "missing": {
+        "confirmed": [],
+        "excluded": [],
+        "unresolved": 7,
+        "issues": [
+          "missing-map",
+          "missing-map"
+        ],
+        "checks": 4
+      },
+      "private": {
+        "confirmed": [
+          "@sample/ink@2.0.0",
+          "@sample/paint@1.2.3"
+        ],
+        "excluded": [],
+        "unresolved": 5,
+        "issues": [],
+        "checks": 4
+      },
+      "matched": {
+        "confirmed": [
+          "@sample/ink@2.0.0",
+          "@sample/paint@1.2.3"
+        ],
+        "excluded": [],
+        "unresolved": 5,
+        "issues": [],
+        "checks": 4
+      },
+      "incomplete": {
+        "confirmed": [
+          "@sample/ink@2.0.0",
+          "@sample/paint@1.2.3"
+        ],
+        "excluded": [],
+        "unresolved": 5,
+        "issues": [],
+        "checks": 4
+      },
+      "substitutions": 1,
+      "swapped": {
+        "confirmed": [
+          "@sample/ink@2.0.0",
+          "@sample/paint@1.2.3"
+        ],
+        "excluded": [],
+        "unresolved": 5,
+        "issues": [],
+        "checks": 4
+      }
+    },
+    {
+      "manager": "npm",
+      "bundler": "esbuild",
+      "lock": "9193af383d154d9b7adb6576625769f72c08f6aaaf03729fea391a56c9d41223",
+      "chunks": 2,
+      "maps": 2,
+      "attached": {
+        "confirmed": [
+          "@sample/ink@1.4.0",
+          "@sample/ink@2.0.0",
+          "@sample/ink@3.1.0",
+          "@sample/paint@1.2.3"
+        ],
+        "excluded": [],
+        "unresolved": 3,
+        "issues": [],
+        "checks": 4
+      },
+      "missing": {
+        "confirmed": [],
+        "excluded": [],
+        "unresolved": 7,
+        "issues": [
+          "missing-map",
+          "missing-map"
+        ],
+        "checks": 4
+      },
+      "private": {
+        "confirmed": [
+          "@sample/ink@1.4.0",
+          "@sample/ink@2.0.0",
+          "@sample/ink@3.1.0",
+          "@sample/paint@1.2.3"
+        ],
+        "excluded": [],
+        "unresolved": 3,
+        "issues": [],
+        "checks": 4
+      },
+      "matched": {
+        "confirmed": [
+          "@sample/ink@1.4.0",
+          "@sample/ink@2.0.0",
+          "@sample/ink@3.1.0",
+          "@sample/paint@1.2.3"
+        ],
+        "excluded": [],
+        "unresolved": 3,
+        "issues": [],
+        "checks": 4
+      },
+      "incomplete": {
+        "confirmed": [
+          "@sample/ink@1.4.0",
+          "@sample/ink@2.0.0",
+          "@sample/ink@3.1.0",
+          "@sample/paint@1.2.3"
+        ],
+        "excluded": [],
+        "unresolved": 3,
+        "issues": [],
+        "checks": 4
+      },
+      "substitutions": 1,
+      "swapped": {
+        "confirmed": [
+          "@sample/ink@1.4.0",
+          "@sample/ink@2.0.0",
+          "@sample/paint@1.2.3"
+        ],
+        "excluded": [],
+        "unresolved": 4,
+        "issues": [
+          "source-version-conflict"
+        ],
+        "checks": 4
+      }
+    },
+    {
+      "manager": "npm",
+      "bundler": "rollup",
+      "lock": "9193af383d154d9b7adb6576625769f72c08f6aaaf03729fea391a56c9d41223",
+      "chunks": 2,
+      "maps": 2,
+      "attached": {
+        "confirmed": [
+          "@sample/ink@1.4.0",
+          "@sample/ink@2.0.0",
+          "@sample/ink@3.1.0",
+          "@sample/paint@1.2.3"
+        ],
+        "excluded": [],
+        "unresolved": 3,
+        "issues": [],
+        "checks": 4
+      },
+      "missing": {
+        "confirmed": [],
+        "excluded": [],
+        "unresolved": 7,
+        "issues": [
+          "missing-map",
+          "missing-map"
+        ],
+        "checks": 4
+      },
+      "private": {
+        "confirmed": [
+          "@sample/ink@1.4.0",
+          "@sample/ink@2.0.0",
+          "@sample/ink@3.1.0",
+          "@sample/paint@1.2.3"
+        ],
+        "excluded": [],
+        "unresolved": 3,
+        "issues": [],
+        "checks": 4
+      },
+      "matched": {
+        "confirmed": [
+          "@sample/ink@1.4.0",
+          "@sample/ink@2.0.0",
+          "@sample/ink@3.1.0",
+          "@sample/paint@1.2.3"
+        ],
+        "excluded": [],
+        "unresolved": 3,
+        "issues": [],
+        "checks": 4
+      },
+      "incomplete": {
+        "confirmed": [
+          "@sample/ink@1.4.0",
+          "@sample/ink@2.0.0",
+          "@sample/ink@3.1.0",
+          "@sample/paint@1.2.3"
+        ],
+        "excluded": [],
+        "unresolved": 3,
+        "issues": [],
+        "checks": 4
+      },
+      "substitutions": 1,
+      "swapped": {
+        "confirmed": [
+          "@sample/ink@1.4.0",
+          "@sample/ink@2.0.0",
+          "@sample/paint@1.2.3"
+        ],
+        "excluded": [],
+        "unresolved": 4,
+        "issues": [
+          "source-version-conflict"
+        ],
+        "checks": 4
+      }
+    },
+    {
+      "manager": "npm",
+      "bundler": "webpack",
+      "lock": "9193af383d154d9b7adb6576625769f72c08f6aaaf03729fea391a56c9d41223",
+      "chunks": 2,
+      "maps": 2,
+      "attached": {
+        "confirmed": [
+          "@sample/ink@1.4.0",
+          "@sample/ink@2.0.0",
+          "@sample/paint@1.2.3"
+        ],
+        "excluded": [],
+        "unresolved": 4,
+        "issues": [],
+        "checks": 4
+      },
+      "missing": {
+        "confirmed": [],
+        "excluded": [],
+        "unresolved": 7,
+        "issues": [
+          "missing-map",
+          "missing-map"
+        ],
+        "checks": 4
+      },
+      "private": {
+        "confirmed": [
+          "@sample/ink@1.4.0",
+          "@sample/ink@2.0.0",
+          "@sample/paint@1.2.3"
+        ],
+        "excluded": [],
+        "unresolved": 4,
+        "issues": [],
+        "checks": 4
+      },
+      "matched": {
+        "confirmed": [
+          "@sample/ink@1.4.0",
+          "@sample/ink@2.0.0",
+          "@sample/paint@1.2.3"
+        ],
+        "excluded": [],
+        "unresolved": 4,
+        "issues": [],
+        "checks": 4
+      },
+      "incomplete": {
+        "confirmed": [
+          "@sample/ink@1.4.0",
+          "@sample/ink@2.0.0",
+          "@sample/paint@1.2.3"
+        ],
+        "excluded": [],
+        "unresolved": 4,
+        "issues": [],
+        "checks": 4
+      },
+      "substitutions": 0,
+      "swapped": {
+        "confirmed": [
+          "@sample/ink@1.4.0",
+          "@sample/ink@2.0.0",
+          "@sample/paint@1.2.3"
+        ],
+        "excluded": [],
+        "unresolved": 4,
+        "issues": [],
+        "checks": 4
+      }
+    },
+    {
+      "manager": "pnpm",
+      "bundler": "vite",
+      "lock": "eb0848b3d4efe5c582e9f03ef9da6ad86c08a98bb5eeb0608f4fbda06bcc96d7",
+      "chunks": 2,
+      "maps": 2,
+      "attached": {
+        "confirmed": [
+          "@sample/ink@2.0.0",
+          "@sample/paint@1.2.3"
+        ],
+        "excluded": [],
+        "unresolved": 5,
+        "issues": [
+          "ambiguous-installation"
+        ],
+        "checks": 4
+      },
+      "missing": {
+        "confirmed": [],
+        "excluded": [],
+        "unresolved": 7,
+        "issues": [
+          "missing-map",
+          "missing-map"
+        ],
+        "checks": 4
+      },
+      "private": {
+        "confirmed": [
+          "@sample/ink@2.0.0",
+          "@sample/paint@1.2.3"
+        ],
+        "excluded": [],
+        "unresolved": 5,
+        "issues": [
+          "ambiguous-installation"
+        ],
+        "checks": 4
+      },
+      "matched": {
+        "confirmed": [
+          "@sample/ink@2.0.0",
+          "@sample/paint@1.2.3"
+        ],
+        "excluded": [],
+        "unresolved": 5,
+        "issues": [
+          "ambiguous-installation"
+        ],
+        "checks": 4
+      },
+      "incomplete": {
+        "confirmed": [
+          "@sample/ink@2.0.0",
+          "@sample/paint@1.2.3"
+        ],
+        "excluded": [],
+        "unresolved": 5,
+        "issues": [
+          "ambiguous-installation"
+        ],
+        "checks": 4
+      },
+      "substitutions": 1,
+      "swapped": {
+        "confirmed": [
+          "@sample/ink@2.0.0",
+          "@sample/paint@1.2.3"
+        ],
+        "excluded": [],
+        "unresolved": 5,
+        "issues": [
+          "ambiguous-installation"
+        ],
+        "checks": 4
+      }
+    },
+    {
+      "manager": "pnpm",
+      "bundler": "esbuild",
+      "lock": "eb0848b3d4efe5c582e9f03ef9da6ad86c08a98bb5eeb0608f4fbda06bcc96d7",
+      "chunks": 2,
+      "maps": 2,
+      "attached": {
+        "confirmed": [
+          "@sample/ink@1.4.0",
+          "@sample/ink@2.0.0",
+          "@sample/paint@1.2.3"
+        ],
+        "excluded": [],
+        "unresolved": 4,
+        "issues": [
+          "ambiguous-installation",
+          "ambiguous-installation",
+          "ambiguous-installation"
+        ],
+        "checks": 4
+      },
+      "missing": {
+        "confirmed": [],
+        "excluded": [],
+        "unresolved": 7,
+        "issues": [
+          "ambiguous-installation",
+          "ambiguous-installation",
+          "missing-map",
+          "missing-map"
+        ],
+        "checks": 4
+      },
+      "private": {
+        "confirmed": [
+          "@sample/ink@1.4.0",
+          "@sample/ink@2.0.0",
+          "@sample/paint@1.2.3"
+        ],
+        "excluded": [],
+        "unresolved": 4,
+        "issues": [
+          "ambiguous-installation",
+          "ambiguous-installation",
+          "ambiguous-installation"
+        ],
+        "checks": 4
+      },
+      "matched": {
+        "confirmed": [
+          "@sample/ink@1.4.0",
+          "@sample/ink@2.0.0",
+          "@sample/ink@3.1.0",
+          "@sample/paint@1.2.3"
+        ],
+        "excluded": [],
+        "unresolved": 3,
+        "issues": [
+          "ambiguous-installation",
+          "ambiguous-installation"
+        ],
+        "checks": 4
+      },
+      "incomplete": {
+        "confirmed": [
+          "@sample/ink@1.4.0",
+          "@sample/ink@2.0.0",
+          "@sample/paint@1.2.3"
+        ],
+        "excluded": [],
+        "unresolved": 4,
+        "issues": [
+          "ambiguous-installation",
+          "ambiguous-installation",
+          "ambiguous-installation"
+        ],
+        "checks": 4
+      },
+      "substitutions": 1,
+      "swapped": {
+        "confirmed": [
+          "@sample/ink@1.4.0",
+          "@sample/ink@2.0.0",
+          "@sample/paint@1.2.3"
+        ],
+        "excluded": [],
+        "unresolved": 4,
+        "issues": [
+          "ambiguous-installation",
+          "ambiguous-installation",
+          "source-version-conflict"
+        ],
+        "checks": 4
+      }
+    },
+    {
+      "manager": "pnpm",
+      "bundler": "rollup",
+      "lock": "eb0848b3d4efe5c582e9f03ef9da6ad86c08a98bb5eeb0608f4fbda06bcc96d7",
+      "chunks": 2,
+      "maps": 2,
+      "attached": {
+        "confirmed": [
+          "@sample/ink@1.4.0",
+          "@sample/ink@2.0.0",
+          "@sample/paint@1.2.3"
+        ],
+        "excluded": [],
+        "unresolved": 4,
+        "issues": [
+          "ambiguous-installation",
+          "ambiguous-installation"
+        ],
+        "checks": 4
+      },
+      "missing": {
+        "confirmed": [],
+        "excluded": [],
+        "unresolved": 7,
+        "issues": [
+          "ambiguous-installation",
+          "missing-map",
+          "missing-map"
+        ],
+        "checks": 4
+      },
+      "private": {
+        "confirmed": [
+          "@sample/ink@1.4.0",
+          "@sample/ink@2.0.0",
+          "@sample/paint@1.2.3"
+        ],
+        "excluded": [],
+        "unresolved": 4,
+        "issues": [
+          "ambiguous-installation",
+          "ambiguous-installation"
+        ],
+        "checks": 4
+      },
+      "matched": {
+        "confirmed": [
+          "@sample/ink@1.4.0",
+          "@sample/ink@2.0.0",
+          "@sample/ink@3.1.0",
+          "@sample/paint@1.2.3"
+        ],
+        "excluded": [],
+        "unresolved": 3,
+        "issues": [
+          "ambiguous-installation"
+        ],
+        "checks": 4
+      },
+      "incomplete": {
+        "confirmed": [
+          "@sample/ink@1.4.0",
+          "@sample/ink@2.0.0",
+          "@sample/paint@1.2.3"
+        ],
+        "excluded": [],
+        "unresolved": 4,
+        "issues": [
+          "ambiguous-installation",
+          "ambiguous-installation"
+        ],
+        "checks": 4
+      },
+      "substitutions": 1,
+      "swapped": {
+        "confirmed": [
+          "@sample/ink@1.4.0",
+          "@sample/ink@2.0.0",
+          "@sample/paint@1.2.3"
+        ],
+        "excluded": [],
+        "unresolved": 4,
+        "issues": [
+          "ambiguous-installation",
+          "source-version-conflict"
+        ],
+        "checks": 4
+      }
+    },
+    {
+      "manager": "pnpm",
+      "bundler": "webpack",
+      "lock": "eb0848b3d4efe5c582e9f03ef9da6ad86c08a98bb5eeb0608f4fbda06bcc96d7",
+      "chunks": 2,
+      "maps": 2,
+      "attached": {
+        "confirmed": [
+          "@sample/ink@1.4.0",
+          "@sample/ink@2.0.0",
+          "@sample/paint@1.2.3"
+        ],
+        "excluded": [],
+        "unresolved": 4,
+        "issues": [
+          "ambiguous-installation",
+          "ambiguous-installation"
+        ],
+        "checks": 4
+      },
+      "missing": {
+        "confirmed": [],
+        "excluded": [],
+        "unresolved": 7,
+        "issues": [
+          "ambiguous-installation",
+          "ambiguous-installation",
+          "missing-map",
+          "missing-map"
+        ],
+        "checks": 4
+      },
+      "private": {
+        "confirmed": [
+          "@sample/ink@1.4.0",
+          "@sample/ink@2.0.0",
+          "@sample/paint@1.2.3"
+        ],
+        "excluded": [],
+        "unresolved": 4,
+        "issues": [
+          "ambiguous-installation",
+          "ambiguous-installation"
+        ],
+        "checks": 4
+      },
+      "matched": {
+        "confirmed": [
+          "@sample/ink@1.4.0",
+          "@sample/ink@2.0.0",
+          "@sample/paint@1.2.3"
+        ],
+        "excluded": [],
+        "unresolved": 4,
+        "issues": [
+          "ambiguous-installation",
+          "ambiguous-installation"
+        ],
+        "checks": 4
+      },
+      "incomplete": {
+        "confirmed": [
+          "@sample/ink@1.4.0",
+          "@sample/ink@2.0.0",
+          "@sample/paint@1.2.3"
+        ],
+        "excluded": [],
+        "unresolved": 4,
+        "issues": [
+          "ambiguous-installation",
+          "ambiguous-installation"
+        ],
+        "checks": 4
+      },
+      "substitutions": 0,
+      "swapped": {
+        "confirmed": [
+          "@sample/ink@1.4.0",
+          "@sample/ink@2.0.0",
+          "@sample/paint@1.2.3"
+        ],
+        "excluded": [],
+        "unresolved": 4,
+        "issues": [
+          "ambiguous-installation",
+          "ambiguous-installation"
+        ],
+        "checks": 4
+      }
+    },
+    {
+      "manager": "yarn-classic",
+      "bundler": "vite",
+      "lock": "6dc806f200e4b88def74c3e1b4ba8f4b1d7f882bcb13ec85ee3e4c2581a196d9",
+      "chunks": 2,
+      "maps": 2,
+      "attached": {
+        "confirmed": [
+          "@sample/ink@2.0.0",
+          "@sample/paint@1.2.3"
+        ],
+        "excluded": [],
+        "unresolved": 5,
+        "issues": [
+          "ambiguous-installation"
+        ],
+        "checks": 4
+      },
+      "missing": {
+        "confirmed": [],
+        "excluded": [],
+        "unresolved": 7,
+        "issues": [
+          "missing-map",
+          "missing-map"
+        ],
+        "checks": 4
+      },
+      "private": {
+        "confirmed": [
+          "@sample/ink@2.0.0",
+          "@sample/paint@1.2.3"
+        ],
+        "excluded": [],
+        "unresolved": 5,
+        "issues": [
+          "ambiguous-installation"
+        ],
+        "checks": 4
+      },
+      "matched": {
+        "confirmed": [
+          "@sample/ink@2.0.0",
+          "@sample/paint@1.2.3"
+        ],
+        "excluded": [],
+        "unresolved": 5,
+        "issues": [
+          "ambiguous-installation"
+        ],
+        "checks": 4
+      },
+      "incomplete": {
+        "confirmed": [
+          "@sample/ink@2.0.0",
+          "@sample/paint@1.2.3"
+        ],
+        "excluded": [],
+        "unresolved": 5,
+        "issues": [
+          "ambiguous-installation"
+        ],
+        "checks": 4
+      },
+      "substitutions": 1,
+      "swapped": {
+        "confirmed": [
+          "@sample/ink@2.0.0",
+          "@sample/paint@1.2.3"
+        ],
+        "excluded": [],
+        "unresolved": 5,
+        "issues": [
+          "ambiguous-installation"
+        ],
+        "checks": 4
+      }
+    },
+    {
+      "manager": "yarn-classic",
+      "bundler": "esbuild",
+      "lock": "6dc806f200e4b88def74c3e1b4ba8f4b1d7f882bcb13ec85ee3e4c2581a196d9",
+      "chunks": 2,
+      "maps": 2,
+      "attached": {
+        "confirmed": [
+          "@sample/ink@1.4.0",
+          "@sample/ink@2.0.0",
+          "@sample/paint@1.2.3"
+        ],
+        "excluded": [],
+        "unresolved": 4,
+        "issues": [
+          "ambiguous-installation",
+          "ambiguous-installation",
+          "ambiguous-installation"
+        ],
+        "checks": 4
+      },
+      "missing": {
+        "confirmed": [],
+        "excluded": [],
+        "unresolved": 7,
+        "issues": [
+          "ambiguous-installation",
+          "ambiguous-installation",
+          "missing-map",
+          "missing-map"
+        ],
+        "checks": 4
+      },
+      "private": {
+        "confirmed": [
+          "@sample/ink@1.4.0",
+          "@sample/ink@2.0.0",
+          "@sample/paint@1.2.3"
+        ],
+        "excluded": [],
+        "unresolved": 4,
+        "issues": [
+          "ambiguous-installation",
+          "ambiguous-installation",
+          "ambiguous-installation"
+        ],
+        "checks": 4
+      },
+      "matched": {
+        "confirmed": [
+          "@sample/ink@1.4.0",
+          "@sample/ink@2.0.0",
+          "@sample/ink@3.1.0",
+          "@sample/paint@1.2.3"
+        ],
+        "excluded": [],
+        "unresolved": 3,
+        "issues": [
+          "ambiguous-installation",
+          "ambiguous-installation"
+        ],
+        "checks": 4
+      },
+      "incomplete": {
+        "confirmed": [
+          "@sample/ink@1.4.0",
+          "@sample/ink@2.0.0",
+          "@sample/paint@1.2.3"
+        ],
+        "excluded": [],
+        "unresolved": 4,
+        "issues": [
+          "ambiguous-installation",
+          "ambiguous-installation",
+          "ambiguous-installation"
+        ],
+        "checks": 4
+      },
+      "substitutions": 1,
+      "swapped": {
+        "confirmed": [
+          "@sample/ink@1.4.0",
+          "@sample/ink@2.0.0",
+          "@sample/paint@1.2.3"
+        ],
+        "excluded": [],
+        "unresolved": 4,
+        "issues": [
+          "ambiguous-installation",
+          "ambiguous-installation",
+          "source-version-conflict"
+        ],
+        "checks": 4
+      }
+    },
+    {
+      "manager": "yarn-classic",
+      "bundler": "rollup",
+      "lock": "6dc806f200e4b88def74c3e1b4ba8f4b1d7f882bcb13ec85ee3e4c2581a196d9",
+      "chunks": 2,
+      "maps": 2,
+      "attached": {
+        "confirmed": [
+          "@sample/ink@1.4.0",
+          "@sample/ink@2.0.0",
+          "@sample/paint@1.2.3"
+        ],
+        "excluded": [],
+        "unresolved": 4,
+        "issues": [
+          "ambiguous-installation",
+          "ambiguous-installation"
+        ],
+        "checks": 4
+      },
+      "missing": {
+        "confirmed": [],
+        "excluded": [],
+        "unresolved": 7,
+        "issues": [
+          "ambiguous-installation",
+          "missing-map",
+          "missing-map"
+        ],
+        "checks": 4
+      },
+      "private": {
+        "confirmed": [
+          "@sample/ink@1.4.0",
+          "@sample/ink@2.0.0",
+          "@sample/paint@1.2.3"
+        ],
+        "excluded": [],
+        "unresolved": 4,
+        "issues": [
+          "ambiguous-installation",
+          "ambiguous-installation"
+        ],
+        "checks": 4
+      },
+      "matched": {
+        "confirmed": [
+          "@sample/ink@1.4.0",
+          "@sample/ink@2.0.0",
+          "@sample/ink@3.1.0",
+          "@sample/paint@1.2.3"
+        ],
+        "excluded": [],
+        "unresolved": 3,
+        "issues": [
+          "ambiguous-installation"
+        ],
+        "checks": 4
+      },
+      "incomplete": {
+        "confirmed": [
+          "@sample/ink@1.4.0",
+          "@sample/ink@2.0.0",
+          "@sample/paint@1.2.3"
+        ],
+        "excluded": [],
+        "unresolved": 4,
+        "issues": [
+          "ambiguous-installation",
+          "ambiguous-installation"
+        ],
+        "checks": 4
+      },
+      "substitutions": 1,
+      "swapped": {
+        "confirmed": [
+          "@sample/ink@1.4.0",
+          "@sample/ink@2.0.0",
+          "@sample/paint@1.2.3"
+        ],
+        "excluded": [],
+        "unresolved": 4,
+        "issues": [
+          "ambiguous-installation",
+          "source-version-conflict"
+        ],
+        "checks": 4
+      }
+    },
+    {
+      "manager": "yarn-classic",
+      "bundler": "webpack",
+      "lock": "6dc806f200e4b88def74c3e1b4ba8f4b1d7f882bcb13ec85ee3e4c2581a196d9",
+      "chunks": 2,
+      "maps": 2,
+      "attached": {
+        "confirmed": [
+          "@sample/ink@1.4.0",
+          "@sample/ink@2.0.0",
+          "@sample/paint@1.2.3"
+        ],
+        "excluded": [],
+        "unresolved": 4,
+        "issues": [
+          "ambiguous-installation",
+          "ambiguous-installation"
+        ],
+        "checks": 4
+      },
+      "missing": {
+        "confirmed": [],
+        "excluded": [],
+        "unresolved": 7,
+        "issues": [
+          "ambiguous-installation",
+          "ambiguous-installation",
+          "missing-map",
+          "missing-map"
+        ],
+        "checks": 4
+      },
+      "private": {
+        "confirmed": [
+          "@sample/ink@1.4.0",
+          "@sample/ink@2.0.0",
+          "@sample/paint@1.2.3"
+        ],
+        "excluded": [],
+        "unresolved": 4,
+        "issues": [
+          "ambiguous-installation",
+          "ambiguous-installation"
+        ],
+        "checks": 4
+      },
+      "matched": {
+        "confirmed": [
+          "@sample/ink@1.4.0",
+          "@sample/ink@2.0.0",
+          "@sample/paint@1.2.3"
+        ],
+        "excluded": [],
+        "unresolved": 4,
+        "issues": [
+          "ambiguous-installation",
+          "ambiguous-installation"
+        ],
+        "checks": 4
+      },
+      "incomplete": {
+        "confirmed": [
+          "@sample/ink@1.4.0",
+          "@sample/ink@2.0.0",
+          "@sample/paint@1.2.3"
+        ],
+        "excluded": [],
+        "unresolved": 4,
+        "issues": [
+          "ambiguous-installation",
+          "ambiguous-installation"
+        ],
+        "checks": 4
+      },
+      "substitutions": 0,
+      "swapped": {
+        "confirmed": [
+          "@sample/ink@1.4.0",
+          "@sample/ink@2.0.0",
+          "@sample/paint@1.2.3"
+        ],
+        "excluded": [],
+        "unresolved": 4,
+        "issues": [
+          "ambiguous-installation",
+          "ambiguous-installation"
+        ],
+        "checks": 4
+      }
+    },
+    {
+      "manager": "yarn-berry",
+      "bundler": "vite",
+      "lock": "2720f3164c1daab4fee73cbdcd1f67fa76c6a8fb7e86236e38617c57eb858a10",
+      "chunks": 2,
+      "maps": 2,
+      "attached": {
+        "confirmed": [
+          "@sample/ink@2.0.0",
+          "@sample/paint@1.2.3"
+        ],
+        "excluded": [],
+        "unresolved": 5,
+        "issues": [
+          "ambiguous-installation"
+        ],
+        "checks": 4
+      },
+      "missing": {
+        "confirmed": [],
+        "excluded": [],
+        "unresolved": 7,
+        "issues": [
+          "missing-map",
+          "missing-map"
+        ],
+        "checks": 4
+      },
+      "private": {
+        "confirmed": [
+          "@sample/ink@2.0.0",
+          "@sample/paint@1.2.3"
+        ],
+        "excluded": [],
+        "unresolved": 5,
+        "issues": [
+          "ambiguous-installation"
+        ],
+        "checks": 4
+      },
+      "matched": {
+        "confirmed": [
+          "@sample/ink@2.0.0",
+          "@sample/paint@1.2.3"
+        ],
+        "excluded": [],
+        "unresolved": 5,
+        "issues": [
+          "ambiguous-installation"
+        ],
+        "checks": 4
+      },
+      "incomplete": {
+        "confirmed": [
+          "@sample/ink@2.0.0",
+          "@sample/paint@1.2.3"
+        ],
+        "excluded": [],
+        "unresolved": 5,
+        "issues": [
+          "ambiguous-installation"
+        ],
+        "checks": 4
+      },
+      "substitutions": 1,
+      "swapped": {
+        "confirmed": [
+          "@sample/ink@2.0.0",
+          "@sample/paint@1.2.3"
+        ],
+        "excluded": [],
+        "unresolved": 5,
+        "issues": [
+          "ambiguous-installation"
+        ],
+        "checks": 4
+      }
+    },
+    {
+      "manager": "yarn-berry",
+      "bundler": "esbuild",
+      "lock": "2720f3164c1daab4fee73cbdcd1f67fa76c6a8fb7e86236e38617c57eb858a10",
+      "chunks": 2,
+      "maps": 2,
+      "attached": {
+        "confirmed": [
+          "@sample/ink@1.4.0",
+          "@sample/ink@2.0.0",
+          "@sample/paint@1.2.3"
+        ],
+        "excluded": [],
+        "unresolved": 4,
+        "issues": [
+          "ambiguous-installation",
+          "ambiguous-installation",
+          "ambiguous-installation"
+        ],
+        "checks": 4
+      },
+      "missing": {
+        "confirmed": [],
+        "excluded": [],
+        "unresolved": 7,
+        "issues": [
+          "ambiguous-installation",
+          "ambiguous-installation",
+          "missing-map",
+          "missing-map"
+        ],
+        "checks": 4
+      },
+      "private": {
+        "confirmed": [
+          "@sample/ink@1.4.0",
+          "@sample/ink@2.0.0",
+          "@sample/paint@1.2.3"
+        ],
+        "excluded": [],
+        "unresolved": 4,
+        "issues": [
+          "ambiguous-installation",
+          "ambiguous-installation",
+          "ambiguous-installation"
+        ],
+        "checks": 4
+      },
+      "matched": {
+        "confirmed": [
+          "@sample/ink@1.4.0",
+          "@sample/ink@2.0.0",
+          "@sample/ink@3.1.0",
+          "@sample/paint@1.2.3"
+        ],
+        "excluded": [],
+        "unresolved": 3,
+        "issues": [
+          "ambiguous-installation",
+          "ambiguous-installation"
+        ],
+        "checks": 4
+      },
+      "incomplete": {
+        "confirmed": [
+          "@sample/ink@1.4.0",
+          "@sample/ink@2.0.0",
+          "@sample/paint@1.2.3"
+        ],
+        "excluded": [],
+        "unresolved": 4,
+        "issues": [
+          "ambiguous-installation",
+          "ambiguous-installation",
+          "ambiguous-installation"
+        ],
+        "checks": 4
+      },
+      "substitutions": 1,
+      "swapped": {
+        "confirmed": [
+          "@sample/ink@1.4.0",
+          "@sample/ink@2.0.0",
+          "@sample/paint@1.2.3"
+        ],
+        "excluded": [],
+        "unresolved": 4,
+        "issues": [
+          "ambiguous-installation",
+          "ambiguous-installation",
+          "source-version-conflict"
+        ],
+        "checks": 4
+      }
+    },
+    {
+      "manager": "yarn-berry",
+      "bundler": "rollup",
+      "lock": "2720f3164c1daab4fee73cbdcd1f67fa76c6a8fb7e86236e38617c57eb858a10",
+      "chunks": 2,
+      "maps": 2,
+      "attached": {
+        "confirmed": [
+          "@sample/ink@1.4.0",
+          "@sample/ink@2.0.0",
+          "@sample/paint@1.2.3"
+        ],
+        "excluded": [],
+        "unresolved": 4,
+        "issues": [
+          "ambiguous-installation",
+          "ambiguous-installation"
+        ],
+        "checks": 4
+      },
+      "missing": {
+        "confirmed": [],
+        "excluded": [],
+        "unresolved": 7,
+        "issues": [
+          "ambiguous-installation",
+          "missing-map",
+          "missing-map"
+        ],
+        "checks": 4
+      },
+      "private": {
+        "confirmed": [
+          "@sample/ink@1.4.0",
+          "@sample/ink@2.0.0",
+          "@sample/paint@1.2.3"
+        ],
+        "excluded": [],
+        "unresolved": 4,
+        "issues": [
+          "ambiguous-installation",
+          "ambiguous-installation"
+        ],
+        "checks": 4
+      },
+      "matched": {
+        "confirmed": [
+          "@sample/ink@1.4.0",
+          "@sample/ink@2.0.0",
+          "@sample/ink@3.1.0",
+          "@sample/paint@1.2.3"
+        ],
+        "excluded": [],
+        "unresolved": 3,
+        "issues": [
+          "ambiguous-installation"
+        ],
+        "checks": 4
+      },
+      "incomplete": {
+        "confirmed": [
+          "@sample/ink@1.4.0",
+          "@sample/ink@2.0.0",
+          "@sample/paint@1.2.3"
+        ],
+        "excluded": [],
+        "unresolved": 4,
+        "issues": [
+          "ambiguous-installation",
+          "ambiguous-installation"
+        ],
+        "checks": 4
+      },
+      "substitutions": 1,
+      "swapped": {
+        "confirmed": [
+          "@sample/ink@1.4.0",
+          "@sample/ink@2.0.0",
+          "@sample/paint@1.2.3"
+        ],
+        "excluded": [],
+        "unresolved": 4,
+        "issues": [
+          "ambiguous-installation",
+          "source-version-conflict"
+        ],
+        "checks": 4
+      }
+    },
+    {
+      "manager": "yarn-berry",
+      "bundler": "webpack",
+      "lock": "2720f3164c1daab4fee73cbdcd1f67fa76c6a8fb7e86236e38617c57eb858a10",
+      "chunks": 2,
+      "maps": 2,
+      "attached": {
+        "confirmed": [
+          "@sample/ink@1.4.0",
+          "@sample/ink@2.0.0",
+          "@sample/paint@1.2.3"
+        ],
+        "excluded": [],
+        "unresolved": 4,
+        "issues": [
+          "ambiguous-installation",
+          "ambiguous-installation"
+        ],
+        "checks": 4
+      },
+      "missing": {
+        "confirmed": [],
+        "excluded": [],
+        "unresolved": 7,
+        "issues": [
+          "ambiguous-installation",
+          "ambiguous-installation",
+          "missing-map",
+          "missing-map"
+        ],
+        "checks": 4
+      },
+      "private": {
+        "confirmed": [
+          "@sample/ink@1.4.0",
+          "@sample/ink@2.0.0",
+          "@sample/paint@1.2.3"
+        ],
+        "excluded": [],
+        "unresolved": 4,
+        "issues": [
+          "ambiguous-installation",
+          "ambiguous-installation"
+        ],
+        "checks": 4
+      },
+      "matched": {
+        "confirmed": [
+          "@sample/ink@1.4.0",
+          "@sample/ink@2.0.0",
+          "@sample/paint@1.2.3"
+        ],
+        "excluded": [],
+        "unresolved": 4,
+        "issues": [
+          "ambiguous-installation",
+          "ambiguous-installation"
+        ],
+        "checks": 4
+      },
+      "incomplete": {
+        "confirmed": [
+          "@sample/ink@1.4.0",
+          "@sample/ink@2.0.0",
+          "@sample/paint@1.2.3"
+        ],
+        "excluded": [],
+        "unresolved": 4,
+        "issues": [
+          "ambiguous-installation",
+          "ambiguous-installation"
+        ],
+        "checks": 4
+      },
+      "substitutions": 0,
+      "swapped": {
+        "confirmed": [
+          "@sample/ink@1.4.0",
+          "@sample/ink@2.0.0",
+          "@sample/paint@1.2.3"
+        ],
+        "excluded": [],
+        "unresolved": 4,
+        "issues": [
+          "ambiguous-installation",
+          "ambiguous-installation"
+        ],
+        "checks": 4
+      }
+    }
+  ],
+  "truth": [
+    "@sample/ink@1.4.0",
+    "@sample/ink@2.0.0",
+    "@sample/ink@3.1.0",
+    "@sample/paint@1.2.3"
+  ],
+  "candidates": [
+    "@sample/api@6.0.0",
+    "@sample/format@7.0.0",
+    "@sample/ink@0.9.0",
+    "@sample/ink@1.4.0",
+    "@sample/ink@2.0.0",
+    "@sample/ink@3.1.0",
+    "@sample/paint@1.2.3"
+  ],
+  "finished": "2026-12-28T00:23:30.598Z"
+}

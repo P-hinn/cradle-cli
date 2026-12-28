@@ -1,44 +1,65 @@
 import { createHash } from 'node:crypto'
 import { posix } from 'node:path'
 import { CradleError } from '../errors.js'
+import { parseJson } from '../json.js'
 import { record, size } from './adapters/common.js'
+import { copyAsset, possibleDataEntry } from './copies.js'
 import { decide, summarizeBuild } from './decision.js'
-import { localPath } from './identity.js'
+import { artifactKind, conflictingDigest, copiedTree, localPath } from './identity.js'
+import { copyLocation, MAX_SOURCE_BYTES } from './installed.js'
 import { type BuildProvenance, provenanceSummary } from './provenance.js'
-import { BUILD_STATES, type BuildAnalysis } from './types.js'
+import { BUILD_STATES, type BuildAnalysis, type BuildEvidence, type BuildSignal } from './types.js'
 
-const providers = new Set([
-  'sourcemap',
-  'artifact',
-  'installation',
-  'lockfile',
-  'manifest',
-  'vite',
-  'rollup',
-  'esbuild',
-  'webpack',
-])
-const signals = new Set([
-  'declared',
-  'resolved',
-  'input',
-  'facade',
-  'rendered',
-  'zero',
-  'external',
-  'mapped',
-  'listed',
-  'copied',
-  'discarded',
-  'unbound',
-])
+const channels: Record<BuildEvidence['provider'], readonly BuildSignal[]> = {
+  lockfile: ['resolved'],
+  manifest: ['declared'],
+  artifact: ['copied', 'unbound'],
+  sourcemap: ['mapped', 'listed', 'facade', 'unbound'],
+  installation: [], // A local file may corroborate a mapping, never prove delivery on its own.
+  esbuild: ['input', 'rendered', 'zero', 'external', 'unbound', 'copied'],
+  rollup: ['input', 'rendered', 'zero', 'external', 'facade', 'unbound', 'copied'],
+  webpack: ['input', 'rendered', 'discarded', 'external', 'facade', 'unbound', 'copied'],
+  vite: ['facade', 'unbound', 'copied'],
+}
+const providers = new Set(Object.keys(channels))
+const bundlers = new Set(['esbuild', 'rollup', 'webpack', 'vite'])
+
+/** Match a stored loader copy to the export record on the same component.
+ * The manifest has no sizes. A metafile must account for the entire file. */
+function loaderKey(item: BuildEvidence) {
+  return JSON.stringify([
+    item.provider,
+    item.origin,
+    item.module,
+    item.artifact,
+    item.provider === 'esbuild' ? item.bytes : undefined,
+  ])
+}
 const sha = (v: unknown) => typeof v === 'string' && /^[a-f0-9]{64}$/.test(v)
 const strings = (v: unknown) => Array.isArray(v) && v.every((item) => typeof item === 'string')
-const canonical = (path: unknown) =>
+const canonical = (path: unknown, directory = false) =>
   typeof path === 'string' &&
   !path.includes('\\') &&
+  (directory || !path.endsWith('/')) &&
   localPath(path) &&
   posix.normalize(path) === path
+
+/** One physical input per provider. Repeated identical records in older
+ * snapshots are harmless, differing bytes or logical destinations are not. */
+export function indexInputs(inputs: BuildAnalysis['inputs']) {
+  const result = new Map<string, BuildAnalysis['inputs'][number]>()
+  for (const input of inputs) {
+    const key = JSON.stringify([input.path, input.provider])
+    const prior = result.get(key)
+    if (prior && (prior.sha256 !== input.sha256 || prior.artifactPath !== input.artifactPath))
+      throw new CradleError(
+        'Conflicting records for one evidence file.',
+        'Supply each input once per provider.',
+      )
+    result.set(key, input)
+  }
+  return result
+}
 
 /** Decode an untrusted snapshot. Validation is not authentication. */
 export function parseBuildAnalysis(raw: string, source = 'analysis.json'): BuildAnalysis {
@@ -48,8 +69,9 @@ export function parseBuildAnalysis(raw: string, source = 'analysis.json'): Build
   )
   let document: BuildAnalysis
   try {
-    document = JSON.parse(raw) as BuildAnalysis
-  } catch {
+    document = parseJson(raw, source) as BuildAnalysis
+  } catch (cause) {
+    if (cause instanceof CradleError) throw cause
     throw error
   }
   const d = document
@@ -62,7 +84,9 @@ export function parseBuildAnalysis(raw: string, source = 'analysis.json'): Build
     typeof d.project.version !== 'string' ||
     !['all', 'production'].includes(d.scope) ||
     !['lockfile', 'metadata', 'sourcemap', 'combined'].includes(d.method) ||
-    (d.directory !== '.' && !canonical(d.directory)) ||
+    (d.reviewReexports !== undefined && d.reviewReexports !== true) ||
+    (d.reviewVersions !== undefined && d.reviewVersions !== true) ||
+    (d.directory !== '.' && !canonical(d.directory, true)) ||
     typeof d.completeMetadata !== 'boolean' ||
     !Array.isArray(d.artifacts) ||
     !Array.isArray(d.components) ||
@@ -74,25 +98,46 @@ export function parseBuildAnalysis(raw: string, source = 'analysis.json'): Build
     throw error
   if (d.completeMetadata && (d.issues.length || d.components.some((c) => c?.conflicts?.length)))
     throw error
-  const paths = new Set<string>()
+  const paths = new Map<string, BuildAnalysis['artifacts'][number]>()
   for (const item of d.artifacts) {
     if (
       !canonical(item?.path) ||
       paths.has(item.path) ||
       !size(item.bytes) ||
       !sha(item.sha256) ||
-      !['code', 'asset', 'map', 'metadata'].includes(item.kind)
+      (item.kind !== 'metadata' && item.kind !== artifactKind(item.path))
     )
       throw error
-    paths.add(item.path)
+    paths.set(item.path, item)
   }
   for (const i of d.inputs)
     if (
       !canonical(i?.path) ||
       !providers.has(i.provider) ||
+      (i.artifactPath !== undefined &&
+        (i.provider !== 'sourcemap' || !canonical(i.artifactPath))) ||
       (i.sha256 !== undefined && !sha(i.sha256))
     )
       throw error
+  const inputs = indexInputs(d.inputs)
+  const metadata = [...inputs.values()].filter((i) => bundlers.has(i.provider))
+  const available = new Set(metadata.map((i) => i.provider))
+  const withMaps = d.method === 'combined' || d.method === 'sourcemap'
+  if (metadata.length && d.method !== 'combined' && d.method !== 'metadata') throw error
+  if (
+    d.completeMetadata &&
+    (metadata.length !== 1 ||
+      available.has('vite') ||
+      !d.artifacts.some((f) => f.kind === 'code' || f.kind === 'asset'))
+  )
+    throw error
+
+  if (conflictingDigest(d.inputs, d.directory, paths)) throw error
+  const installations = new Map<string, string>()
+  for (const input of inputs.values()) {
+    if (input.provider === 'installation' && input.sha256)
+      installations.set(input.path, input.sha256)
+  }
   for (const issue of d.issues)
     if (
       typeof issue?.code !== 'string' ||
@@ -100,6 +145,8 @@ export function parseBuildAnalysis(raw: string, source = 'analysis.json'): Build
       typeof issue.detail !== 'string'
     )
       throw error
+  const tree = copiedTree(d.directory)
+  const hasFile = (path: string) => paths.has(path)
   const refs = new Set<string>()
   for (const c of d.components) {
     if (
@@ -120,34 +167,140 @@ export function parseBuildAnalysis(raw: string, source = 'analysis.json'): Build
     )
       throw error
     refs.add(c.ref)
+    let loaders: Set<string> | undefined
     for (const item of c.evidence) {
+      const forwarder = item?.signal === 'facade' && item.provider === 'sourcemap'
       if (
         !providers.has(item?.provider) ||
         typeof item.origin !== 'string' ||
+        !item.origin ||
         typeof item.detail !== 'string' ||
-        !signals.has(item.signal) ||
+        !channels[item.provider].includes(item.signal) ||
+        (bundlers.has(item.provider) && !available.has(item.provider)) ||
+        (item.provider === 'sourcemap' && !withMaps) ||
+        (item.provider === 'artifact' && d.method !== 'combined') ||
+        (item.signal === 'resolved' && (!c.location || item.module !== c.location)) ||
         (item.disputed !== undefined && item.disputed !== true) ||
         !['strong', 'moderate', 'weak'].includes(item.reliability) ||
         (item.module !== undefined && typeof item.module !== 'string') ||
+        (['mapped', 'zero', 'rendered', 'copied', 'discarded', 'external'].includes(item.signal) &&
+          !item.module) ||
         (item.sourceSha256 !== undefined && !sha(item.sourceSha256)) ||
         (item.matchedSource !== undefined &&
-          (!item.sourceSha256 || !canonical(item.matchedSource))) ||
+          (!item.sourceSha256 ||
+            !canonical(item.matchedSource) ||
+            installations.get(item.matchedSource) !== item.sourceSha256)) ||
         (item.sourceModule !== undefined &&
-          (!['mapped', 'unbound'].includes(item.signal) ||
+          ((!forwarder && !['mapped', 'unbound'].includes(item.signal)) ||
             typeof item.sourceModule !== 'string')) ||
         (item.artifact !== undefined && !paths.has(item.artifact)) ||
         (item.bytes !== undefined && !size(item.bytes)) ||
         (item.positions !== undefined && !size(item.positions))
       )
         throw error
+      const candidates = item.candidateArtifacts
       if (
-        (item.signal === 'mapped' &&
-          (!item.artifact || !item.positions || item.provider !== 'sourcemap')) ||
-        (item.signal === 'copied' &&
-          (!item.artifact || !item.bytes || item.provider !== 'artifact')) ||
-        (item.signal === 'rendered' && !item.artifact)
+        candidates !== undefined &&
+        (item.provider !== 'webpack' ||
+          !['rendered', 'input', 'unbound'].includes(item.signal) ||
+          item.artifact !== undefined ||
+          item.bytes !== undefined ||
+          item.positions !== undefined ||
+          !strings(candidates) ||
+          candidates.length < 2 ||
+          new Set(candidates).size !== candidates.length ||
+          candidates.some((path) => {
+            const candidate = paths.get(path)
+            return (
+              !candidate ||
+              (candidate.kind !== 'asset' && (candidate.kind !== 'code' || !candidate.bytes))
+            )
+          }))
       )
         throw error
+      const file = item.artifact ? paths.get(item.artifact) : undefined
+      if (
+        item.dataEntry !== undefined &&
+        (item.provider !== 'artifact' ||
+          !file ||
+          file.kind !== 'asset' ||
+          tree.manifest(file.path) !== item.origin ||
+          !paths.get(item.origin)?.bytes ||
+          copyAsset(file.path, file.bytes) !== 'json' ||
+          !possibleDataEntry(item.origin, file.path, item.dataEntry, hasFile))
+      )
+        throw error
+      if (item.signal === 'copied') {
+        if (
+          !file?.bytes ||
+          item.bytes !== file.bytes ||
+          !item.module ||
+          item.reliability !== 'strong' ||
+          item.positions !== undefined
+        )
+          throw error
+        if (item.provider === 'artifact') {
+          const asset = file.kind === 'asset' ? copyAsset(file.path, file.bytes) : undefined
+          if (
+            (file.kind !== 'code' && !asset) ||
+            (asset === 'json' && !item.dataEntry) ||
+            // Earlier snapshots always used artifact-relative module paths.
+            (item.module !== tree.module(file.path) && item.module !== file.path) ||
+            !paths.get(item.origin)?.bytes ||
+            tree.manifest(file.path) !== item.origin
+          )
+            throw error
+        } else {
+          const location = copyLocation(item.module, file.path)
+          if (
+            (file.kind !== 'code' && file.kind !== 'asset') ||
+            file.bytes > MAX_SOURCE_BYTES ||
+            (/\.wasm$/i.test(item.module) && file.bytes <= 8) ||
+            ((item.provider === 'esbuild' || item.provider === 'vite') &&
+              (file.kind !== 'asset' || !/\.wasm$/i.test(item.module))) ||
+            d.method !== 'combined' ||
+            (d.completeMetadata && item.provider !== 'esbuild') ||
+            !inputs.has(JSON.stringify([item.origin, item.provider])) ||
+            item.matchedSource !== item.module ||
+            item.sourceSha256 !== file.sha256 ||
+            !location ||
+            !installations.has(`${location}/package.json`)
+          )
+            throw error
+          if (item.provider === 'esbuild' || item.provider === 'vite') {
+            loaders ??= new Set()
+            loaders.add(loaderKey(item))
+          }
+        }
+      }
+      if (
+        (forwarder && (!d.reviewReexports || !item.sourceSha256 || item.reliability !== 'weak')) ||
+        ((item.signal === 'mapped' || forwarder) &&
+          (file?.kind !== 'code' || !file.bytes || !item.positions)) ||
+        (!candidates &&
+          (item.signal === 'rendered' || item.signal === 'zero') &&
+          (!file ||
+            file.kind === 'metadata' ||
+            file.kind === 'map' ||
+            (file.kind === 'code' && !file.bytes) ||
+            (item.provider === 'esbuild' && item.bytes === undefined) ||
+            (item.bytes !== undefined &&
+              (item.bytes > file.bytes || (item.bytes === 0) !== (item.signal === 'zero')))))
+      )
+        throw error
+    }
+    if (loaders) {
+      for (const item of c.evidence) {
+        // An ambiguous lockfile match can initially leave a loader
+        // record unbound. The manifest check can resolve the copy.
+        if (
+          item.signal === 'unbound' ||
+          (item.provider === 'vite' && item.signal === 'facade') ||
+          (item.provider === 'esbuild' && item.signal === 'rendered')
+        )
+          loaders.delete(loaderKey(item))
+      }
+      if (loaders.size) throw error
     }
     const recomputed = {
       ...c,
@@ -158,32 +311,10 @@ export function parseBuildAnalysis(raw: string, source = 'analysis.json'): Build
     decide(recomputed, d.completeMetadata)
     if (
       recomputed.state !== c.state ||
+      recomputed.delivery !== c.delivery ||
       recomputed.evidence.some((e, i) => e.disputed !== c.evidence[i]?.disputed) ||
       JSON.stringify(recomputed.stages) !== JSON.stringify(c.stages) ||
-      recomputed.conflicts.length !== c.conflicts.length
-    )
-      throw error
-    const has = (signal: string) => c.evidence.some((e) => e.signal === signal)
-    const expected =
-      c.state === 'ARTIFACT_CONFIRMED'
-        ? 'confirmed'
-        : c.state === 'EXCLUDED'
-          ? 'excluded'
-          : 'unknown'
-    if (
-      c.delivery !== expected ||
-      (c.state !== 'UNKNOWN' && !c.stages.includes(c.state)) ||
-      (c.state === 'ARTIFACT_CONFIRMED' && (!c.version || !(has('mapped') || has('copied')))) ||
-      (c.state === 'EXCLUDED' &&
-        (!d.completeMetadata ||
-          !c.version ||
-          !(has('zero') || has('external') || has('discarded')) ||
-          has('mapped') ||
-          has('copied') ||
-          has('rendered'))) ||
-      (c.state === 'BUILD_INCLUDED' && !has('rendered')) ||
-      (c.state === 'DECLARED' && !has('declared')) ||
-      (c.state === 'RESOLVED' && !has('resolved'))
+      JSON.stringify(recomputed.conflicts) !== JSON.stringify(c.conflicts)
     )
       throw error
   }
@@ -201,8 +332,8 @@ export function parseBuildAnalysis(raw: string, source = 'analysis.json'): Build
 
 /** Bind a BOM to the entire evidence snapshot, including detached inputs.
  * JSON whitespace and object key order are immaterial. Array order is retained. */
-export function analysisDigest(analysis: BuildAnalysis) {
-  const serialized = JSON.stringify(analysis, (_key, value: unknown) =>
+export function evidenceDigest(data: object) {
+  const serialized = JSON.stringify(data, (_key, value: unknown) =>
     record(value)
       ? Object.fromEntries(
           Object.keys(value)
@@ -217,6 +348,6 @@ export function analysisDigest(analysis: BuildAnalysis) {
 export function serializeInventory(build: BuildProvenance) {
   return JSON.stringify({
     ...provenanceSummary(build),
-    analysisSha256: analysisDigest(build.analysis),
+    analysisSha256: evidenceDigest(build.analysis),
   })
 }

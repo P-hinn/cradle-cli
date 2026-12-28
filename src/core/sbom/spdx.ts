@@ -2,6 +2,9 @@ import type { DependencyGraph, ResolvedComponent, ResolvedLicense } from '../../
 import { TOOL_NAME, TOOL_VERSION } from '../../version.generated.js'
 import { serializeInventory } from '../build/document.js'
 import { type BuildProvenance, componentProvenance, evidenceIndex } from '../build/provenance.js'
+import { LICENSE_OBSERVATIONS, serializeObservations } from './license.js'
+import { OPTIONAL_COMMENT, optionalParents, standaloneOptionals } from './optional.js'
+import { RESOLUTION_NOTES, serializeNotes } from './resolution-notes.js'
 
 /**
  * SPDX 2.3 (JSON) from the same graph the CycloneDX output comes from.
@@ -59,10 +62,13 @@ export interface SpdxRelationship {
   spdxElementId: string
   relationshipType: 'DESCRIBES' | 'DEPENDS_ON' | 'DEV_DEPENDENCY_OF'
   relatedSpdxElement: string
+  comment?: string
 }
 
 export interface BuildSpdxOptions {
   build?: BuildProvenance
+  /** Preserve compact source inventory warnings on re-import. The CLI enables this. */
+  includeResolutionNotes?: boolean
   /** ISO 8601. Shared with the CycloneDX document so the two describe one scan. */
   timestamp: string
   /** A document namespace must be unique per document; derived from the serial number. */
@@ -80,8 +86,8 @@ const NOASSERTION = 'NOASSERTION'
 
 export function buildSpdx(source: DependencyGraph, options: BuildSpdxOptions): SpdxDocument {
   const { graph, entries } = evidenceIndex(source, options.build)
-  const ids = assignSpdxIds(graph)
-  const rootId = ids.get(graph.root.bomRef) ?? 'SPDXRef-Package-root'
+  const { ids, assign } = spdxIds()
+  const rootId = assign(graph.root)
 
   const packages: SpdxPackage[] = [
     {
@@ -91,7 +97,7 @@ export function buildSpdx(source: DependencyGraph, options: BuildSpdxOptions): S
       downloadLocation: NOASSERTION,
       filesAnalyzed: false,
       licenseConcluded: NOASSERTION,
-      licenseDeclared: licenseExpression(graph.root.licenses),
+      ...licenseFields(graph.root.licenses),
       copyrightText: NOASSERTION,
       ...(graph.root.purl === undefined
         ? {}
@@ -109,10 +115,18 @@ export function buildSpdx(source: DependencyGraph, options: BuildSpdxOptions): S
 
   if (options.build && packages[0])
     packages[0].comment = `cradle:build:inventory=${serializeInventory(options.build)}`
+  if (options.includeResolutionNotes && graph.notes.length && packages[0]) {
+    const note = `${RESOLUTION_NOTES}=${serializeNotes(graph.notes)}`
+    packages[0].comment = [packages[0].comment, note].filter(Boolean).join('\n')
+  }
+  const optional = optionalParents(graph)
+  const standalone = standaloneOptionals(graph, optional)
+  const development = new Map<string, Set<string>>()
   for (const component of graph.components) {
-    const id = ids.get(component.bomRef)
-    if (id === undefined) continue
-    const pkg = toPackage(component, id)
+    const id = assign(component)
+    if (component.devDependencies?.length)
+      development.set(component.bomRef, new Set(component.devDependencies))
+    const pkg = toPackage(component, id, standalone.has(component.bomRef))
     const row = entries.get(component.bomRef)
     if (row)
       pkg.comment = [
@@ -131,23 +145,23 @@ export function buildSpdx(source: DependencyGraph, options: BuildSpdxOptions): S
       relatedSpdxElement: rootId,
     },
   ]
-  const development = new Map(
-    graph.components
-      .filter((pkg) => pkg.devDependencies?.length)
-      .map((pkg) => [pkg.bomRef, new Set(pkg.devDependencies)]),
-  )
   for (const [from, targets] of graph.edges) {
     const fromId = ids.get(from)
     if (fromId === undefined) continue
+    const tools = development.get(from)
     for (const target of targets) {
       const toId = ids.get(target)
       if (toId === undefined) continue
-      const dev = development.get(from)?.has(target)
-      relationships.push({
+      const dev = tools?.has(target)
+      const parents = optional.get(target)
+      const relation: SpdxRelationship = {
         spdxElementId: dev ? toId : fromId,
         relationshipType: dev ? 'DEV_DEPENDENCY_OF' : 'DEPENDS_ON',
         relatedSpdxElement: dev ? fromId : toId,
-      })
+      }
+      // Keep v1's outgoing DEPENDS_ON edges and relationship type union.
+      if (!dev && (parents === true || parents?.has(from))) relation.comment = OPTIONAL_COMMENT
+      relationships.push(relation)
     }
   }
   relationships.sort(
@@ -160,7 +174,7 @@ export function buildSpdx(source: DependencyGraph, options: BuildSpdxOptions): S
     spdxVersion: 'SPDX-2.3',
     dataLicense: 'CC0-1.0',
     SPDXID: 'SPDXRef-DOCUMENT',
-    name: `${graph.root.name}-${graph.root.version}`,
+    name: graph.root.version ? `${graph.root.name}-${graph.root.version}` : graph.root.name,
     // The namespace has to be unique per document. The CycloneDX serialNumber is
     // already a UUID URN for this scan, so reusing it ties the two files to one
     // run rather than inventing a second identity for the same thing.
@@ -177,61 +191,75 @@ export function buildSpdx(source: DependencyGraph, options: BuildSpdxOptions): S
 }
 
 /**
- * SPDX identifiers are restricted to letters, digits, `.` and `-`, which a purl
- * is not. So they are derived from the bom-ref and then made unique by index
- * where sanitising collapsed two refs into one — an SPDXID that is not unique
- * breaks the relationship graph exactly as a duplicate bom-ref does
- * (SPEC.md §5c).
+ * Keep the v1 spelling of SPDXIDs, including internal runs of hyphens.
+ * Walk back from the end once, even for long runs inside a name.
  */
-function assignSpdxIds(graph: DependencyGraph): Map<string, string> {
-  const ids = new Map<string, string>()
-  const used = new Set<string>()
-
-  const assign = (ref: string, hint: string): void => {
-    const base = `SPDXRef-Package-${hint.replace(/[^a-zA-Z0-9.-]+/g, '-').replace(/^-+|-+$/g, '')}`
-    let candidate = base === 'SPDXRef-Package-' ? 'SPDXRef-Package-unnamed' : base
-    let counter = 2
-    while (used.has(candidate)) {
-      candidate = `${base}-${counter}`
-      counter += 1
-    }
-    used.add(candidate)
-    ids.set(ref, candidate)
-  }
-
-  assign(graph.root.bomRef, `${graph.root.name}-${graph.root.version}`)
-  for (const component of graph.components) {
-    assign(component.bomRef, `${component.name}-${component.version}`)
-  }
-  return ids
+function spdxIdBase(hint: string) {
+  const text = hint.replace(/[^a-zA-Z0-9.-]+/g, '-')
+  let start = 0
+  let end = text.length
+  while (text.charAt(start) === '-') start++
+  while (end > start && text.charAt(end - 1) === '-') end--
+  return `SPDXRef-Package-${text.slice(start, end)}`
 }
 
-function toPackage(component: ResolvedComponent, id: string): SpdxPackage {
+/** Multiple installations and different names can yield the same ID.
+ * Remember the next suffix for each collision. Always check the global
+ * namespace too, as a version like 1.0.0-2 can occupy a suffix directly. */
+function spdxIds() {
+  const ids = new Map<string, string>()
+  // Every assigned ID also acts as a reserved base for future suffixes.
+  const next = new Map<string, number>()
+
+  function assign({
+    bomRef,
+    name,
+    version,
+  }: Pick<ResolvedComponent, 'bomRef' | 'name' | 'version'>) {
+    const base = spdxIdBase(`${name}-${version}`)
+    let candidate = base === 'SPDXRef-Package-' ? 'SPDXRef-Package-unnamed' : base
+    if (next.has(candidate)) {
+      let counter = next.get(base) ?? 2
+      do {
+        candidate = `${base}-${counter}`
+        counter++
+      } while (next.has(candidate))
+      next.set(base, counter)
+    }
+    next.set(candidate, 2)
+    ids.set(bomRef, candidate)
+    return candidate
+  }
+
+  return { ids, assign }
+}
+
+function toPackage(component: ResolvedComponent, id: string, optional: boolean): SpdxPackage {
   const pkg: SpdxPackage = {
     SPDXID: id,
     name: component.name,
     versionInfo: component.version,
     downloadLocation: component.resolvedUrl ?? NOASSERTION,
-    // False, and honestly so: cradle reads a lockfile, never the files inside a
-    // package. Claiming otherwise would imply a file-level inventory that does
-    // not exist, and SPDX requires packageVerificationCode when it is true.
+    // Even when individual files support provenance, this package record
+    // has no complete file inventory or SPDX packageVerificationCode.
     filesAnalyzed: false,
     licenseConcluded: NOASSERTION,
-    licenseDeclared: licenseExpression(component.licenses),
+    ...licenseFields(component.licenses),
     copyrightText: NOASSERTION,
   }
+  if (!component.version) delete pkg.versionInfo
+  if (component.licenseObservations?.length)
+    pkg.licenseComments = `${LICENSE_OBSERVATIONS}=${serializeObservations(component)}`
 
   // Standard comments preserve distinctions the relationship vocabulary loses.
-  const flags = [
-    component.direct && 'direct',
-    component.dev && 'dev',
-    component.workspace && 'workspace',
-  ].filter(Boolean)
-  if (flags.length) pkg.comment = `cradle:flags=${flags.join(',')}`
-  const names = component.licenses.flatMap((license) =>
-    license.kind === 'name' ? [license.name] : [],
-  )
-  if (names.length) pkg.licenseComments = `cradle:names=${JSON.stringify(names)}`
+  if (component.direct || component.dev || component.workspace || optional) {
+    const flags = []
+    if (component.direct) flags.push('direct')
+    if (component.dev) flags.push('dev')
+    if (component.workspace) flags.push('workspace')
+    if (optional) flags.push('optional')
+    pkg.comment = `cradle:flags=${flags.join(',')}`
+  }
   if (component.hashes.length > 0) {
     pkg.checksums = component.hashes.map((hash) => ({
       // SPDX spells them without the hyphen CycloneDX uses.
@@ -250,6 +278,17 @@ function toPackage(component: ResolvedComponent, id: string): SpdxPackage {
   return pkg
 }
 
+function licenseFields(licenses: readonly ResolvedLicense[]) {
+  if (!licenses.length) return { licenseDeclared: NOASSERTION }
+  if (licenses.length === 1 && licenses[0]?.kind === 'id')
+    return { licenseDeclared: licenses[0].id }
+  const names = licenses.flatMap((license) => (license.kind === 'name' ? [license.name] : []))
+  return {
+    licenseDeclared: licenseExpression(licenses),
+    ...(names.length ? { licenseComments: `cradle:names=${JSON.stringify(names)}` } : {}),
+  }
+}
+
 /**
  * A single SPDX licence expression, or NOASSERTION.
  *
@@ -260,13 +299,18 @@ function toPackage(component: ResolvedComponent, id: string): SpdxPackage {
  * that validates and misleads.
  */
 export function licenseExpression(licenses: readonly ResolvedLicense[]): string {
-  const parts: string[] = []
-  for (const license of licenses) {
-    if (license.kind === 'id') parts.push(license.id)
-    else if (license.kind === 'expression') parts.push(`(${license.expression})`)
-  }
-  if (parts.length === 0) return NOASSERTION
-  return parts.length === 1 ? (parts[0] ?? NOASSERTION) : parts.join(' AND ')
+  const terms = licenses.filter((item) => item.kind !== 'name')
+  if (!terms.length) return NOASSERTION
+  return terms
+    .map((term) => {
+      if (term.kind === 'id') return term.id
+      // Re-importing a single expression must not grow another pair of
+      // parentheses on every export. Group every expression in a conjunction.
+      const text = term.expression
+      if (terms.length === 1 && text.startsWith('(') && text.endsWith(')')) return text
+      return `(${text})`
+    })
+    .join(' AND ')
 }
 
 function creators(creator: BuildSpdxOptions['creator']): string[] {

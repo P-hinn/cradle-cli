@@ -1,0 +1,434 @@
+{
+  "source": {
+    "engine": "4169e241768045ae78220b724e11a28ff6ad319643983d0381b17e4dd99bc8b5",
+    "implementation": "2dd61c03490ee7b380cc08a63bdbf69872cfe71ef2280ddde2206ca8b6cbdc1f",
+    "procedure": "283f397caac85edfccfd974d5266d1cb468a45cf138bdef9ceae30e0ec8523c1",
+    "design": "487e47eac53dbd4881edcfec5778ca3dbd5ca95d1d790e04d5a204fea1c2ccc2"
+  },
+  "procedure": "7388717aea88c99f08ae2ec6ec39244942b52d0d3ab37cc3655536f9ea3b1e80",
+  "release": {
+    "index.js": "319eabd299529c67d06e7854b3239701072d311f0e4e4d87f663d02152d2c948",
+    "sarif-D85jGizN.js": "eb4f37ff0593614b01a03af31bfe2acb2e10c3beb8f1773d61a418fb2b6cba78"
+  },
+  "bundles": {
+    "index.js": "d6b30855612784cd94ca7039d086e0a0734d94db0f0f8953d1e89584692828a1",
+    "sarif-B6BvN6RX.js": "6258ee2569ef0e4eb84fc269cf9299173d6d02dd54d3e34700138f4a2fa33761"
+  },
+  "validator": "2749f161183cbbb0dd31a5f64bd2f9ac7a1f90e3e540980562c974a3f6fb9dc5",
+  "comparisons": [
+    {
+      "started": "2026-12-28T08:46:58.098Z",
+      "finished": "2026-12-28T08:47:07.735Z",
+      "node": "v26.15.1",
+      "platform": "darwin",
+      "arch": "arm64",
+      "splits": {
+        "development": {
+          "cases": 44,
+          "inputsChanged": [],
+          "groups": 228,
+          "identical": 157,
+          "snapshots": 456,
+          "documents": 2736,
+          "sha256": "825c874b88c2e4e3f046cb00ac19d5b363e29255364491875d9a3ba5f6480306",
+          "sameDriftAsEarlierComparison": true
+        },
+        "validation": {
+          "cases": 100,
+          "inputsChanged": [
+            "validation-interop/rollup/full",
+            "validation-interop/rollup/readable",
+            "validation-interop/rollup/no-maps",
+            "validation-interop/rollup/partial",
+            "validation-interop/rollup/conflict"
+          ],
+          "groups": 524,
+          "identical": 393,
+          "snapshots": 1048,
+          "documents": 6288,
+          "sha256": "e58aa232783e3a308d4cec218d3fa103c87f97b92b7fe8655cada35dc4bf05d5",
+          "sameDriftAsEarlierComparison": true
+        }
+      }
+    },
+    {
+      "started": "2026-12-28T08:46:59.376Z",
+      "finished": "2026-12-28T08:47:15.926Z",
+      "node": "v22.23.2",
+      "platform": "linux",
+      "arch": "arm64",
+      "splits": {
+        "development": {
+          "cases": 44,
+          "inputsChanged": [],
+          "groups": 228,
+          "identical": 157,
+          "snapshots": 456,
+          "documents": 2736,
+          "sha256": "825c874b88c2e4e3f046cb00ac19d5b363e29255364491875d9a3ba5f6480306",
+          "sameDriftAsEarlierComparison": true
+        },
+        "validation": {
+          "cases": 100,
+          "inputsChanged": [
+            "validation-workspaces/webpack/full",
+            "validation-workspaces/webpack/no-maps",
+            "validation-workspaces/webpack/conflict",
+            "validation-interop/rollup/full",
+            "validation-interop/rollup/readable",
+            "validation-interop/rollup/no-maps",
+            "validation-interop/rollup/partial",
+            "validation-interop/rollup/conflict"
+          ],
+          "groups": 524,
+          "identical": 393,
+          "snapshots": 1048,
+          "documents": 6288,
+          "sha256": "f3d17ce07d67d535474c5cb1a0bca819de9e3d01626b81db95e6dd918c3bc854",
+          "sameDriftAsEarlierComparison": true
+        }
+      }
+    },
+    {
+      "started": "2026-12-28T08:47:25.796Z",
+      "finished": "2026-12-28T08:47:44.686Z",
+      "node": "v24.21.0",
+      "platform": "linux",
+      "arch": "arm64",
+      "splits": {
+        "development": {
+          "cases": 44,
+          "inputsChanged": [],
+          "groups": 228,
+          "identical": 157,
+          "snapshots": 456,
+          "documents": 2736,
+          "sha256": "825c874b88c2e4e3f046cb00ac19d5b363e29255364491875d9a3ba5f6480306",
+          "sameDriftAsEarlierComparison": true
+        },
+        "validation": {
+          "cases": 100,
+          "inputsChanged": [
+            "validation-workspaces/webpack/readable",
+            "validation-interop/rollup/full",
+            "validation-interop/rollup/readable",
+            "validation-interop/rollup/no-maps",
+            "validation-interop/rollup/partial",
+            "validation-interop/rollup/conflict"
+          ],
+          "groups": 524,
+          "identical": 393,
+          "snapshots": 1048,
+          "documents": 6288,
+          "sha256": "2982d38b62f6e68895c0cf620278324ab6336e8e0555d31f2c6e5022b7fed21e",
+          "sameDriftAsEarlierComparison": true
+        }
+      }
+    }
+  ],
+  "regression": {
+    "compared": "2026-12-28T08:51:34.924Z",
+    "splits": {
+      "development": {
+        "started": "2026-12-28T08:47:50.608Z",
+        "finished": "2026-12-28T08:48:45.758Z",
+        "platform": {
+          "node": "v26.15.1",
+          "platform": "darwin",
+          "release": "27.0.0",
+          "arch": "arm64",
+          "cpu": "Apple M4 Pro"
+        },
+        "dataset": "5fe47d96622201c722853e29711e033368c90216fc718e637879bc00c19f17f4",
+        "engine": "4169e241768045ae78220b724e11a28ff6ad319643983d0381b17e4dd99bc8b5",
+        "initialEngine": "166d28b1d3f34eea5b3e3075d265793b94f61f2624f9a175141efa9fbb37e8bc",
+        "repetitions": 3,
+        "initialProtocol": "393cec83f21391c168e17b2dbeabbe270d558d942872dad0f3da628c1c0da58d",
+        "repeatedProtocol": "f63dd6a48674d6378ee0612d9e623642b54d8f5efdd3ca68dc96d78afd67ab4f",
+        "initialSamplesSha256": "9b5a03b130b762be89ceca702253fa305482aaf2092adaf6d062c8e1c6f899bf",
+        "repeatedSamplesSha256": "19382cf4326ba6a273c230c2e7f63c2bf1d4a49d03d41ab18982d9628ac66965",
+        "cases": 44,
+        "equalInputs": 44,
+        "groups": 228,
+        "identicalDecisions": 228,
+        "stableWithinRepeat": 228,
+        "identicalAnalysisHashes": 157,
+        "differences": [],
+        "disagreements": [],
+        "changedInputs": []
+      },
+      "validation": {
+        "started": "2026-12-28T08:48:45.862Z",
+        "finished": "2026-12-28T08:51:34.784Z",
+        "platform": {
+          "node": "v26.15.1",
+          "platform": "darwin",
+          "release": "27.0.0",
+          "arch": "arm64",
+          "cpu": "Apple M4 Pro"
+        },
+        "dataset": "10facaf47f4bf6788b6b2b670d4ecee198ca6ac02cb4c0a43769fe86ea3be9fd",
+        "engine": "4169e241768045ae78220b724e11a28ff6ad319643983d0381b17e4dd99bc8b5",
+        "initialEngine": "166d28b1d3f34eea5b3e3075d265793b94f61f2624f9a175141efa9fbb37e8bc",
+        "repetitions": 3,
+        "initialProtocol": "393cec83f21391c168e17b2dbeabbe270d558d942872dad0f3da628c1c0da58d",
+        "repeatedProtocol": "f63dd6a48674d6378ee0612d9e623642b54d8f5efdd3ca68dc96d78afd67ab4f",
+        "initialSamplesSha256": "122e905e4a998b853a0aad90cb1302bf155a6305d6f24e9cfe50bf11f23993af",
+        "repeatedSamplesSha256": "bb01bcc2c0993c4ba6a1e0838dd77b26c6eb369f445fee6298b3bfeba2c03ff5",
+        "cases": 100,
+        "equalInputs": 95,
+        "groups": 524,
+        "identicalDecisions": 524,
+        "stableWithinRepeat": 524,
+        "identicalAnalysisHashes": 393,
+        "differences": [],
+        "disagreements": [],
+        "changedInputs": [
+          "validation-interop/rollup/full",
+          "validation-interop/rollup/readable",
+          "validation-interop/rollup/no-maps",
+          "validation-interop/rollup/partial",
+          "validation-interop/rollup/conflict"
+        ]
+      }
+    }
+  },
+  "controls": {
+    "started": "2026-12-28T08:46:53.880Z",
+    "finished": "2026-12-28T08:47:08.749Z",
+    "runs": [
+      {
+        "name": "webpack-multifile",
+        "size": 8,
+        "reference": "ade7a0076f6ab2bd45d3fef08d77229feebf5b7f872624289a0727bc352e910a",
+        "observed": "ade7a0076f6ab2bd45d3fef08d77229feebf5b7f872624289a0727bc352e910a",
+        "changedRows": []
+      },
+      {
+        "name": "output-loss",
+        "size": 16,
+        "reference": "32adf9d60ca1065681ff8cd213e92ba73b558fbdba9999bf8c11d3d5d58bcc2d",
+        "observed": "543e03ac5f0aaf442096982ddfa27f2607093a0f12458d1722bca0992d0ec535",
+        "changedRows": [
+          0,
+          1,
+          2,
+          3
+        ]
+      },
+      {
+        "name": "esbuild-css",
+        "size": 28,
+        "reference": "4ea370e5fc24c6be1c18c0ec9ea026ae251b395c04a130d6acde12d26717e9e5",
+        "observed": "4ea370e5fc24c6be1c18c0ec9ea026ae251b395c04a130d6acde12d26717e9e5",
+        "changedRows": []
+      },
+      {
+        "name": "notices",
+        "size": 64,
+        "reference": "ef0a99a7fe08ef658c1b1582140474b5967feb1062fd7837473ad81be309000d",
+        "observed": "c75979ac2cb5c82f92eb85dc6f1168a5a0ab196be45b7b7959084fa918a106aa",
+        "changedRows": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ]
+      },
+      {
+        "name": "inline-notices",
+        "size": 144,
+        "reference": "98d5a67766fbd04d15ef4c05afef2b19d8fb2f123880a435d90f7f0250802585",
+        "observed": "98d5a67766fbd04d15ef4c05afef2b19d8fb2f123880a435d90f7f0250802585",
+        "changedRows": []
+      },
+      {
+        "name": "comment-positions",
+        "size": 2343,
+        "reference": "653109b6ef244e984c809fe08f8ab87bc86dfe3ed74eb7eb35a6f97546c9c2aa",
+        "observed": "653109b6ef244e984c809fe08f8ab87bc86dfe3ed74eb7eb35a6f97546c9c2aa",
+        "changedRows": []
+      },
+      {
+        "name": "map-links",
+        "size": 4216,
+        "reference": "6a2f7b3c3cc569abb7b1ca151748aeef6148f562ef54a04655df925bbfae9f94",
+        "observed": "6a2f7b3c3cc569abb7b1ca151748aeef6148f562ef54a04655df925bbfae9f94",
+        "changedRows": []
+      },
+      {
+        "name": "emitted-assets",
+        "size": 24,
+        "reference": "915cb954febd9686501918ab81620570e5a9f83dc500d5d5cd294a25b279ede8",
+        "observed": "915cb954febd9686501918ab81620570e5a9f83dc500d5d5cd294a25b279ede8",
+        "changedRows": []
+      },
+      {
+        "name": "named-assets",
+        "size": 32,
+        "reference": "e715d96e6aa2004631f4372459e5d1d0df1fb4055e27839b9e48f28417d3987d",
+        "observed": "e715d96e6aa2004631f4372459e5d1d0df1fb4055e27839b9e48f28417d3987d",
+        "changedRows": []
+      },
+      {
+        "name": "output-paths",
+        "size": 72,
+        "reference": "26214f5f20d3ee19e83a8cf951f7e552fe7afb82027a8fc23ae194a32e79299c",
+        "observed": "26214f5f20d3ee19e83a8cf951f7e552fe7afb82027a8fc23ae194a32e79299c",
+        "changedRows": []
+      },
+      {
+        "name": "resource-assets",
+        "size": 72,
+        "reference": "d2a1a48f27328792cff506ec874526964d27159b2f9afb74d2f40c9b3d862aa3",
+        "observed": "d2a1a48f27328792cff506ec874526964d27159b2f9afb74d2f40c9b3d862aa3",
+        "changedRows": []
+      },
+      {
+        "name": "resource-loaders",
+        "size": 48,
+        "reference": "3228cd63b591098f1eed1cff6334a1ea178a9f678f25b60e9ac3fb20d14e4aa5",
+        "observed": "3228cd63b591098f1eed1cff6334a1ea178a9f678f25b60e9ac3fb20d14e4aa5",
+        "changedRows": []
+      }
+    ]
+  },
+  "workloads": [
+    {
+      "reference": "benchmark-final-current",
+      "started": "2026-12-28T08:46:05.431Z",
+      "finished": "2026-12-28T08:46:10.555Z",
+      "script": "346a1a5f9c7d6b384f8b31044409a9bda3f764d10f30fbe691bdfe8e5e60d0de",
+      "runs": 5,
+      "results": [
+        {
+          "id": "maps",
+          "size": 1500,
+          "sha256": "e0149b029ea59af0af072a85c0eb5913288b2108785ca3b62e3eaafe15b95389"
+        },
+        {
+          "id": "segments",
+          "size": 350000,
+          "sha256": "691c0247748f859fd55b2508d1745989d8eafc5f09278dbefc6ae6dc5f877c9c"
+        },
+        {
+          "id": "modules",
+          "size": 16384,
+          "sha256": "a0445c5daca190d2c8e3d4a93c148ba5a4a560dfeeb54108deb8a3ad9d86dd68"
+        },
+        {
+          "id": "graph",
+          "size": 3000,
+          "sha256": "9af21932c918d4838955bdaeae81a3d17e3bfefc21695ac35c0604c87e246603"
+        },
+        {
+          "id": "vex",
+          "size": 1600,
+          "sha256": "acec9275de274011f1637cc73c7507ad9cbb67314878b5647050635337b38509"
+        },
+        {
+          "id": "production",
+          "size": 6000,
+          "sha256": "925a809d9e62d15216ae3d18458aa9a3203faac1fbc6fa4972778222c1dd9fb0"
+        },
+        {
+          "id": "tiny/analyze-build",
+          "size": 2000,
+          "sha256": "362088e1311cc398a946e847aa6f91194ee270356f3bf12a16969577fdd521c0"
+        },
+        {
+          "id": "tiny/verify-artifact",
+          "size": 2000,
+          "sha256": "8b0fd127eb5b7a45ba582031aded300538b8c735b3552866ccf685dea427cf7b"
+        },
+        {
+          "id": "large/analyze-build",
+          "size": 6,
+          "sha256": "cda4cea8c1b048e3fe09d2404b593b5d4d7987add8ea0331551286e08d5782e8"
+        },
+        {
+          "id": "large/verify-artifact",
+          "size": 6,
+          "sha256": "7117c89220a9a0b3d5cd57f654cde2b163dd70209417882644cfa8766618b830"
+        }
+      ]
+    },
+    {
+      "reference": "benchmark-spdx-current",
+      "started": "2026-12-28T08:46:20.139Z",
+      "finished": "2026-12-28T08:46:21.465Z",
+      "script": "346a1a5f9c7d6b384f8b31044409a9bda3f764d10f30fbe691bdfe8e5e60d0de",
+      "runs": 5,
+      "results": [
+        {
+          "id": "spdx-unique",
+          "size": 4000,
+          "sha256": "263bf8fbf2e1996cbce09ff714b0d4eda111a30e1fee1efd3a846a97ee2ba0e0"
+        },
+        {
+          "id": "spdx-four",
+          "size": 4000,
+          "sha256": "1c1f1c91b243ebf22ac97a7825ab233234d47d77f7e2f0f857eb33a2b6b7c5ea"
+        },
+        {
+          "id": "spdx-identical",
+          "size": 4000,
+          "sha256": "1f8ddf7730e515f59012467a08c1b41c06acd46baf6913fb95ecee62f611b5ae"
+        }
+      ]
+    },
+    {
+      "reference": "benchmark-workspaces-repeat-after",
+      "started": "2026-12-28T08:46:35.139Z",
+      "finished": "2026-12-28T08:46:40.413Z",
+      "script": "346a1a5f9c7d6b384f8b31044409a9bda3f764d10f30fbe691bdfe8e5e60d0de",
+      "runs": 5,
+      "results": [
+        {
+          "id": "npm/resolve",
+          "size": 512,
+          "sha256": "158dcb0f0e0a2694840500fe1d5027ca69bf63a3f4d7c791cc34d8f05c78f562"
+        },
+        {
+          "id": "npm/analyze-build",
+          "size": 512,
+          "sha256": "2c6a7d7704af08ce54763601808acc04718788ccf3939a1a00ffe748ec06dd4e"
+        },
+        {
+          "id": "pnpm/resolve",
+          "size": 512,
+          "sha256": "a949108c62a117b2e31b480b95e71ddc58c4d65586db1e8d6f66409dd8a4a4ab"
+        },
+        {
+          "id": "pnpm/analyze-build",
+          "size": 512,
+          "sha256": "e140c3b3a6e8b1e3d697698911ab6dfccf48942e24294ffeebf7118521e5d533"
+        },
+        {
+          "id": "yarn-classic/resolve",
+          "size": 512,
+          "sha256": "95ea874d9ee1f709d9e70ac7abdd8a7295a60e71cf23ded692fb1a6f33b99ebf"
+        },
+        {
+          "id": "yarn-classic/analyze-build",
+          "size": 512,
+          "sha256": "bbbd18b7387362bb337bb2f19c202e4d60a9f405a14e3900d7586cfcdbaafe2d"
+        },
+        {
+          "id": "yarn-berry/resolve",
+          "size": 512,
+          "sha256": "47eae97542433e0dd4635d9f0e260b170e9c20561116a39738dcaf34a1a63412"
+        },
+        {
+          "id": "yarn-berry/analyze-build",
+          "size": 512,
+          "sha256": "e89a0bb559c13305cb1819e60811f63a14aff01b02da3ba3e930bbe3ba0fe775"
+        }
+      ]
+    }
+  ]
+}

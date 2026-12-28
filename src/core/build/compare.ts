@@ -1,8 +1,14 @@
 import { isDeepStrictEqual } from 'node:util'
 import { CradleError } from '../errors.js'
 import { sortedUnique } from './decision.js'
+import { indexInputs } from './document.js'
 import type { BuildAnalysis, BuildComponent } from './types.js'
-import { type FileDelta, fileChanges } from './verify.js'
+import {
+  componentAttribution,
+  type FileDelta,
+  fileChanges,
+  type OutputAttribution,
+} from './verify.js'
 
 export const BUILD_CHANGES = [
   'added',
@@ -25,8 +31,20 @@ type Entry = Pick<
 > & { outputs: string[]; conflicts: string[] }
 export interface BuildInputDelta extends FileDelta {
   provider: BuildAnalysis['inputs'][number]['provider']
+  beforeArtifactPath?: string
+  afterArtifactPath?: string
 }
-type Settings = Pick<BuildAnalysis, 'directory' | 'method' | 'scope' | 'completeMetadata'>
+type Settings = Pick<
+  BuildAnalysis,
+  'directory' | 'method' | 'scope' | 'completeMetadata' | 'reviewReexports' | 'reviewVersions'
+>
+export interface BuildOutputChange {
+  path: string
+  /** Null means no package observation tied to this output. */
+  before: OutputAttribution | null
+  after: OutputAttribution | null
+}
+
 export interface BuildComparison {
   schemaVersion: 1
   before: BuildAnalysis['project']
@@ -37,7 +55,14 @@ export interface BuildComparison {
   inputs: BuildInputDelta[]
   settings: { before: Settings; after: Settings }
   graphChanged: boolean
-  components: { before: Entry | null; after: Entry | null; kinds: BuildChange[] }[]
+  /** Number of installation/file confirmations lost on retained paths, when nonzero. */
+  outputLosses?: number
+  components: {
+    before: Entry | null
+    after: Entry | null
+    kinds: BuildChange[]
+    outputChanges?: BuildOutputChange[]
+  }[]
   unchanged: number
   issues: { before: BuildAnalysis['issues']; after: BuildAnalysis['issues'] }
 }
@@ -55,39 +80,67 @@ function entry(c: BuildComponent | undefined): Entry | null {
   return { ref, name, version, location, state, delivery, conflicts, outputs }
 }
 
-function settings({ directory, method, scope, completeMetadata }: BuildAnalysis): Settings {
-  return { directory, method, scope, completeMetadata }
+function settings({
+  directory,
+  method,
+  scope,
+  completeMetadata,
+  reviewReexports,
+  reviewVersions,
+}: BuildAnalysis): Settings {
+  return {
+    directory,
+    method,
+    scope,
+    completeMetadata,
+    ...(reviewReexports ? { reviewReexports } : {}),
+    ...(reviewVersions ? { reviewVersions } : {}),
+  }
 }
 
 function inputChanges(before: BuildAnalysis, after: BuildAnalysis) {
-  function index(analysis: BuildAnalysis) {
-    const result = new Map<string, BuildAnalysis['inputs'][number]>()
-    for (const input of analysis.inputs) {
-      const key = JSON.stringify([input.path, input.provider])
-      if (result.has(key) && result.get(key)?.sha256 !== input.sha256)
-        throw new CradleError(
-          'Conflicting digests for one evidence file.',
-          'Supply each input once per provider.',
-        )
-      result.set(key, input)
-    }
-    return result
-  }
-  const left = index(before)
-  const right = index(after)
+  const left = indexInputs(before.inputs)
+  const right = indexInputs(after.inputs)
   const changes: BuildInputDelta[] = []
   for (const key of sortedUnique([...left.keys(), ...right.keys()])) {
     const a = left.get(key)
     const b = right.get(key)
     const item = a ?? b
-    if (!item || (a && b && a.sha256 === b.sha256)) continue
+    if (!item || (a && b && a.sha256 === b.sha256 && a.artifactPath === b.artifactPath)) continue
     changes.push({
       provider: item.provider,
       path: item.path,
       change: a ? (b ? 'changed' : 'removed') : 'added',
       before: a?.sha256 ?? null,
       after: b?.sha256 ?? null,
+      ...(a?.artifactPath ? { beforeArtifactPath: a.artifactPath } : {}),
+      ...(b?.artifactPath ? { afterArtifactPath: b.artifactPath } : {}),
     })
+  }
+  return changes
+}
+
+function payloadPaths(analysis: BuildAnalysis) {
+  const paths = new Set<string>()
+  for (const { path, kind } of analysis.artifacts)
+    if (kind === 'code' || kind === 'asset') paths.add(path)
+  return paths
+}
+
+function outputChanges(
+  a: BuildComponent | undefined,
+  b: BuildComponent | undefined,
+  retained: Set<string>,
+) {
+  const before = a && componentAttribution(a)
+  const after = b && componentAttribution(b)
+  const paths = sortedUnique([...(before?.keys() ?? []), ...(after?.keys() ?? [])])
+  const changes: BuildOutputChange[] = []
+  for (const path of paths) {
+    if (!retained.has(path)) continue
+    const from = before?.get(path) ?? null
+    const to = after?.get(path) ?? null
+    if (from !== to) changes.push({ path, before: from, after: to })
   }
   return changes
 }
@@ -108,6 +161,12 @@ export function compareBuilds(before: BuildAnalysis, after: BuildAnalysis): Buil
   const graphChanged = before.graphSha256 !== after.graphSha256
   if (graphChanged || inputs.length) kinds.add('evidence')
   const components: BuildComparison['components'] = []
+  // Compare only files that exist as payload in both snapshots. File
+  // additions and removals are separate, without guessing chunk renames.
+  const previous = payloadPaths(before)
+  const retained = payloadPaths(after)
+  for (const path of retained) if (!previous.has(path)) retained.delete(path)
+  let outputLosses = 0
   let unchanged = 0
   function compare(a: BuildComponent | undefined, b: BuildComponent | undefined) {
     const flags: BuildChange[] = []
@@ -132,7 +191,14 @@ export function compareBuilds(before: BuildAnalysis, after: BuildAnalysis): Buil
       return
     }
     for (const flag of flags) kinds.add(flag)
-    components.push({ before: entry(a), after: entry(b), kinds: flags })
+    const changes = outputChanges(a, b, retained)
+    for (const change of changes) if (change.before === 'confirmed') outputLosses++
+    components.push({
+      before: entry(a),
+      after: entry(b),
+      kinds: flags,
+      ...(changes.length ? { outputChanges: changes } : {}),
+    })
   }
   // Match by physical installation first. Pair relocations only when a
   // single old and a single new candidate remain, never by list order.
@@ -181,6 +247,7 @@ export function compareBuilds(before: BuildAnalysis, after: BuildAnalysis): Buil
     inputs,
     settings: config,
     graphChanged,
+    ...(outputLosses ? { outputLosses } : {}),
     components,
     unchanged,
     issues: { before: before.issues, after: after.issues },
@@ -190,7 +257,7 @@ export function compareBuilds(before: BuildAnalysis, after: BuildAnalysis): Buil
 export function buildFailures(diff: BuildComparison, gate = 'never') {
   if (gate === 'never') return []
   if (gate === 'any') return diff.kinds
-  const requested = gate.split(',')
+  const requested = gate.split(',').map((kind) => kind.trim())
   if (!requested.every((k) => BUILD_CHANGES.includes(k as BuildChange)))
     throw new CradleError(
       'Unknown build change rule.',

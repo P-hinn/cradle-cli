@@ -1,4 +1,7 @@
+import { escapeMessage } from '../report/escape.js'
 import type { Finding } from '../types/index.js'
+
+export { escapeMessage }
 
 /**
  * GitHub Actions workflow-command annotations.
@@ -8,11 +11,6 @@ import type { Finding } from '../types/index.js'
  * the line: an annotation on the dependency you can actually change is read, one
  * on line 1 of the repository is scrolled past.
  */
-
-/** Escaping required by the workflow-command format itself. */
-export function escapeMessage(value: string): string {
-  return value.replace(/%/g, '%25').replace(/\r/g, '%0D').replace(/\n/g, '%0A')
-}
 
 function escapeProperty(value: string): string {
   return escapeMessage(value).replace(/:/g, '%3A').replace(/,/g, '%2C')

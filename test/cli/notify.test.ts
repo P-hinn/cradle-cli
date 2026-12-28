@@ -1,4 +1,4 @@
-import { cp, mkdtemp, readFile, rm } from 'node:fs/promises'
+import { mkdtemp, readFile, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { Writable } from 'node:stream'
@@ -6,7 +6,7 @@ import { afterEach, describe, expect, it } from 'vitest'
 import { main } from '../../src/cli/main.js'
 import { NOTIFY_STAGES } from '../../src/core/notify/article14.js'
 import { MemoryCache } from '../../src/core/vulns/cache.js'
-import { fixture } from '../support/fixtures.js'
+import { copyProject, fixture } from '../support/fixtures.js'
 import { fakeOsv } from '../support/osv.js'
 
 function capture(): { stream: NodeJS.WritableStream; text: () => string } {
@@ -26,7 +26,7 @@ async function scannedProject(): Promise<string> {
   const dir = await mkdtemp(join(tmpdir(), 'cradle-notify-'))
   temporaries.push(dir)
   const project = join(dir, 'project')
-  await cp(fixture('npm-vulnerable'), project, { recursive: true })
+  await copyProject(fixture('npm-vulnerable'), project)
   await run(['scan', project])
   return project
 }
@@ -162,7 +162,7 @@ describe('cradle notify', () => {
     const withoutConfig = (await run(['notify', ADVISORY, project, '--stage', 'early-warning'])).out
     expect(withoutConfig).toContain('name of the manufacturer')
 
-    await cp(fixture('npm-vulnerable'), project, { recursive: true })
+    await copyProject(fixture('npm-vulnerable'), project)
     const { writeFile, mkdir } = await import('node:fs/promises')
     await mkdir(join(project, '.cradle'), { recursive: true })
     await writeFile(
@@ -213,6 +213,33 @@ describe('cradle notify', () => {
 })
 
 describe('cradle notify, refusals', () => {
+  it.each(['.cradle/findings.json', 'package.json', 'package-lock.json'])(
+    'preserves %s when the notification output would replace it',
+    async (file) => {
+      const project = await scannedProject()
+      const path = join(project, file)
+      const before = await readFile(path, 'utf8')
+      const { code, err } = await run([
+        'notify',
+        ADVISORY,
+        project,
+        '--stage',
+        'final',
+        '--output',
+        path,
+      ])
+      expect(code).toBe(2)
+      expect(err).toContain('overwrite')
+      expect(await readFile(path, 'utf8')).toBe(before)
+    },
+  )
+  it('refuses extra project paths', async () => {
+    const project = await scannedProject()
+    const { code, err } = await run(['notify', ADVISORY, project, 'unexpected', '--stage', 'final'])
+    expect(code).toBe(2)
+    expect(err).toContain('project path')
+  })
+
   it('needs a stage, and says Article 14 is three obligations', async () => {
     const project = await scannedProject()
     const { code, err } = await run(['notify', ADVISORY, project])

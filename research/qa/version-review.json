@@ -1,0 +1,550 @@
+{
+  "started": "2026-12-28T09:20:28.060Z",
+  "finished": "2026-12-28T09:21:03.571Z",
+  "node": "v26.15.1",
+  "platform": "darwin",
+  "arch": "arm64",
+  "engine": "335ac9922c018323ec61270bfa0999a31dfa31b9813eb428d3cebbe98e012fea",
+  "protocol": "f63dd6a48674d6378ee0612d9e623642b54d8f5efdd3ca68dc96d78afd67ab4f",
+  "procedure": "c2b94a45509455e41610ca2ed80fea959231880a60f0cd38cf3bd444da34bc89",
+  "modes": {
+    "standard": {},
+    "versions": {
+      "reviewVersions": true
+    },
+    "reexports": {
+      "reviewReexports": true
+    },
+    "both": {
+      "reviewVersions": true,
+      "reviewReexports": true
+    }
+  },
+  "splits": {
+    "development": {
+      "fixtureSha256": "5fe47d96622201c722853e29711e033368c90216fc718e637879bc00c19f17f4",
+      "rowsSha256": "ddb8c536086a51b29d70fb7062a3e632852c730e87c3e98b04f0a801c07f2f68",
+      "totals": {
+        "standard": {
+          "cases": 44,
+          "candidates": 396,
+          "tp": 155,
+          "fp": 0,
+          "fn": 65,
+          "open": 241,
+          "deliveryUnknown": 269,
+          "versionErrors": 0,
+          "confirmed": 127,
+          "wrongConfirmed": 0,
+          "excluded": 0,
+          "wrongExcluded": 0,
+          "conflicts": 10,
+          "precision": 1,
+          "recall": 0.7045454545454546,
+          "f1": 0.8266666666666667,
+          "openRate": 0.6085858585858586,
+          "deliveryUnknownRate": 0.6792929292929293
+        },
+        "versions": {
+          "cases": 44,
+          "candidates": 396,
+          "tp": 155,
+          "fp": 0,
+          "fn": 65,
+          "open": 241,
+          "deliveryUnknown": 269,
+          "versionErrors": 0,
+          "confirmed": 127,
+          "wrongConfirmed": 0,
+          "excluded": 0,
+          "wrongExcluded": 0,
+          "conflicts": 10,
+          "precision": 1,
+          "recall": 0.7045454545454546,
+          "f1": 0.8266666666666667,
+          "openRate": 0.6085858585858586,
+          "deliveryUnknownRate": 0.6792929292929293
+        },
+        "reexports": {
+          "cases": 44,
+          "candidates": 396,
+          "tp": 155,
+          "fp": 0,
+          "fn": 65,
+          "open": 241,
+          "deliveryUnknown": 269,
+          "versionErrors": 0,
+          "confirmed": 127,
+          "wrongConfirmed": 0,
+          "excluded": 0,
+          "wrongExcluded": 0,
+          "conflicts": 10,
+          "precision": 1,
+          "recall": 0.7045454545454546,
+          "f1": 0.8266666666666667,
+          "openRate": 0.6085858585858586,
+          "deliveryUnknownRate": 0.6792929292929293
+        },
+        "both": {
+          "cases": 44,
+          "candidates": 396,
+          "tp": 155,
+          "fp": 0,
+          "fn": 65,
+          "open": 241,
+          "deliveryUnknown": 269,
+          "versionErrors": 0,
+          "confirmed": 127,
+          "wrongConfirmed": 0,
+          "excluded": 0,
+          "wrongExcluded": 0,
+          "conflicts": 10,
+          "precision": 1,
+          "recall": 0.7045454545454546,
+          "f1": 0.8266666666666667,
+          "openRate": 0.6085858585858586,
+          "deliveryUnknownRate": 0.6792929292929293
+        }
+      },
+      "changes": []
+    },
+    "validation": {
+      "fixtureSha256": "10facaf47f4bf6788b6b2b670d4ecee198ca6ac02cb4c0a43769fe86ea3be9fd",
+      "rowsSha256": "6f53ffda964a3722cd4bc76781711a5fc7a5431e624ce01b46dcb36cb92a9375",
+      "totals": {
+        "standard": {
+          "cases": 100,
+          "candidates": 772,
+          "tp": 322,
+          "fp": 6,
+          "fn": 106,
+          "open": 444,
+          "deliveryUnknown": 501,
+          "versionErrors": 0,
+          "confirmed": 271,
+          "wrongConfirmed": 4,
+          "excluded": 0,
+          "wrongExcluded": 0,
+          "conflicts": 20,
+          "precision": 0.9817073170731707,
+          "recall": 0.7523364485981309,
+          "f1": 0.8518518518518519,
+          "openRate": 0.5751295336787565,
+          "deliveryUnknownRate": 0.6489637305699482
+        },
+        "versions": {
+          "cases": 100,
+          "candidates": 772,
+          "tp": 322,
+          "fp": 6,
+          "fn": 106,
+          "open": 444,
+          "deliveryUnknown": 501,
+          "versionErrors": 0,
+          "confirmed": 271,
+          "wrongConfirmed": 4,
+          "excluded": 0,
+          "wrongExcluded": 0,
+          "conflicts": 20,
+          "precision": 0.9817073170731707,
+          "recall": 0.7523364485981309,
+          "f1": 0.8518518518518519,
+          "openRate": 0.5751295336787565,
+          "deliveryUnknownRate": 0.6489637305699482
+        },
+        "reexports": {
+          "cases": 100,
+          "candidates": 772,
+          "tp": 322,
+          "fp": 5,
+          "fn": 106,
+          "open": 445,
+          "deliveryUnknown": 505,
+          "versionErrors": 0,
+          "confirmed": 267,
+          "wrongConfirmed": 0,
+          "excluded": 0,
+          "wrongExcluded": 0,
+          "conflicts": 20,
+          "precision": 0.9847094801223242,
+          "recall": 0.7523364485981309,
+          "f1": 0.8529801324503311,
+          "openRate": 0.5764248704663213,
+          "deliveryUnknownRate": 0.6541450777202072
+        },
+        "both": {
+          "cases": 100,
+          "candidates": 772,
+          "tp": 322,
+          "fp": 5,
+          "fn": 106,
+          "open": 445,
+          "deliveryUnknown": 505,
+          "versionErrors": 0,
+          "confirmed": 267,
+          "wrongConfirmed": 0,
+          "excluded": 0,
+          "wrongExcluded": 0,
+          "conflicts": 20,
+          "precision": 0.9847094801223242,
+          "recall": 0.7523364485981309,
+          "f1": 0.8529801324503311,
+          "openRate": 0.5764248704663213,
+          "deliveryUnknownRate": 0.6541450777202072
+        }
+      },
+      "changes": [
+        {
+          "id": "validation-interop/esbuild/full",
+          "kind": "reexports",
+          "truth": [
+            "common-reader@2.9.0",
+            "format-table@1.0.9",
+            "late-records@4.8.3"
+          ],
+          "before": {
+            "predicted": [
+              "common-reader@2.9.0",
+              "facade-bridge@2.5.0",
+              "format-table@1.0.9",
+              "late-records@4.8.3"
+            ],
+            "confirmed": [
+              "common-reader@2.9.0",
+              "facade-bridge@2.5.0",
+              "format-table@1.0.9",
+              "late-records@4.8.3"
+            ],
+            "excluded": [],
+            "conflicts": [],
+            "issues": [],
+            "closed": false
+          },
+          "after": {
+            "predicted": [
+              "common-reader@2.9.0",
+              "facade-bridge@2.5.0",
+              "format-table@1.0.9",
+              "late-records@4.8.3"
+            ],
+            "confirmed": [
+              "common-reader@2.9.0",
+              "format-table@1.0.9",
+              "late-records@4.8.3"
+            ],
+            "excluded": [],
+            "conflicts": [],
+            "issues": [],
+            "closed": false
+          }
+        },
+        {
+          "id": "validation-interop/esbuild/full",
+          "kind": "both",
+          "truth": [
+            "common-reader@2.9.0",
+            "format-table@1.0.9",
+            "late-records@4.8.3"
+          ],
+          "before": {
+            "predicted": [
+              "common-reader@2.9.0",
+              "facade-bridge@2.5.0",
+              "format-table@1.0.9",
+              "late-records@4.8.3"
+            ],
+            "confirmed": [
+              "common-reader@2.9.0",
+              "facade-bridge@2.5.0",
+              "format-table@1.0.9",
+              "late-records@4.8.3"
+            ],
+            "excluded": [],
+            "conflicts": [],
+            "issues": [],
+            "closed": false
+          },
+          "after": {
+            "predicted": [
+              "common-reader@2.9.0",
+              "facade-bridge@2.5.0",
+              "format-table@1.0.9",
+              "late-records@4.8.3"
+            ],
+            "confirmed": [
+              "common-reader@2.9.0",
+              "format-table@1.0.9",
+              "late-records@4.8.3"
+            ],
+            "excluded": [],
+            "conflicts": [],
+            "issues": [],
+            "closed": false
+          }
+        },
+        {
+          "id": "validation-interop/esbuild/readable",
+          "kind": "reexports",
+          "truth": [
+            "common-reader@2.9.0",
+            "format-table@1.0.9",
+            "late-records@4.8.3"
+          ],
+          "before": {
+            "predicted": [
+              "common-reader@2.9.0",
+              "facade-bridge@2.5.0",
+              "format-table@1.0.9",
+              "late-records@4.8.3"
+            ],
+            "confirmed": [
+              "common-reader@2.9.0",
+              "facade-bridge@2.5.0",
+              "format-table@1.0.9",
+              "late-records@4.8.3"
+            ],
+            "excluded": [],
+            "conflicts": [],
+            "issues": [],
+            "closed": false
+          },
+          "after": {
+            "predicted": [
+              "common-reader@2.9.0",
+              "facade-bridge@2.5.0",
+              "format-table@1.0.9",
+              "late-records@4.8.3"
+            ],
+            "confirmed": [
+              "common-reader@2.9.0",
+              "format-table@1.0.9",
+              "late-records@4.8.3"
+            ],
+            "excluded": [],
+            "conflicts": [],
+            "issues": [],
+            "closed": false
+          }
+        },
+        {
+          "id": "validation-interop/esbuild/readable",
+          "kind": "both",
+          "truth": [
+            "common-reader@2.9.0",
+            "format-table@1.0.9",
+            "late-records@4.8.3"
+          ],
+          "before": {
+            "predicted": [
+              "common-reader@2.9.0",
+              "facade-bridge@2.5.0",
+              "format-table@1.0.9",
+              "late-records@4.8.3"
+            ],
+            "confirmed": [
+              "common-reader@2.9.0",
+              "facade-bridge@2.5.0",
+              "format-table@1.0.9",
+              "late-records@4.8.3"
+            ],
+            "excluded": [],
+            "conflicts": [],
+            "issues": [],
+            "closed": false
+          },
+          "after": {
+            "predicted": [
+              "common-reader@2.9.0",
+              "facade-bridge@2.5.0",
+              "format-table@1.0.9",
+              "late-records@4.8.3"
+            ],
+            "confirmed": [
+              "common-reader@2.9.0",
+              "format-table@1.0.9",
+              "late-records@4.8.3"
+            ],
+            "excluded": [],
+            "conflicts": [],
+            "issues": [],
+            "closed": false
+          }
+        },
+        {
+          "id": "validation-interop/esbuild/maps-only",
+          "kind": "reexports",
+          "truth": [
+            "common-reader@2.9.0",
+            "format-table@1.0.9",
+            "late-records@4.8.3"
+          ],
+          "before": {
+            "predicted": [
+              "common-reader@2.9.0",
+              "facade-bridge@2.5.0",
+              "format-table@1.0.9",
+              "late-records@4.8.3"
+            ],
+            "confirmed": [
+              "common-reader@2.9.0",
+              "facade-bridge@2.5.0",
+              "format-table@1.0.9",
+              "late-records@4.8.3"
+            ],
+            "excluded": [],
+            "conflicts": [],
+            "issues": [],
+            "closed": false
+          },
+          "after": {
+            "predicted": [
+              "common-reader@2.9.0",
+              "format-table@1.0.9",
+              "late-records@4.8.3"
+            ],
+            "confirmed": [
+              "common-reader@2.9.0",
+              "format-table@1.0.9",
+              "late-records@4.8.3"
+            ],
+            "excluded": [],
+            "conflicts": [],
+            "issues": [],
+            "closed": false
+          }
+        },
+        {
+          "id": "validation-interop/esbuild/maps-only",
+          "kind": "both",
+          "truth": [
+            "common-reader@2.9.0",
+            "format-table@1.0.9",
+            "late-records@4.8.3"
+          ],
+          "before": {
+            "predicted": [
+              "common-reader@2.9.0",
+              "facade-bridge@2.5.0",
+              "format-table@1.0.9",
+              "late-records@4.8.3"
+            ],
+            "confirmed": [
+              "common-reader@2.9.0",
+              "facade-bridge@2.5.0",
+              "format-table@1.0.9",
+              "late-records@4.8.3"
+            ],
+            "excluded": [],
+            "conflicts": [],
+            "issues": [],
+            "closed": false
+          },
+          "after": {
+            "predicted": [
+              "common-reader@2.9.0",
+              "format-table@1.0.9",
+              "late-records@4.8.3"
+            ],
+            "confirmed": [
+              "common-reader@2.9.0",
+              "format-table@1.0.9",
+              "late-records@4.8.3"
+            ],
+            "excluded": [],
+            "conflicts": [],
+            "issues": [],
+            "closed": false
+          }
+        },
+        {
+          "id": "validation-interop/esbuild/conflict",
+          "kind": "reexports",
+          "truth": [
+            "common-reader@2.9.0",
+            "format-table@1.0.9",
+            "late-records@4.8.3"
+          ],
+          "before": {
+            "predicted": [
+              "facade-bridge@2.5.0",
+              "format-table@1.0.9",
+              "late-records@4.8.3"
+            ],
+            "confirmed": [
+              "facade-bridge@2.5.0",
+              "format-table@1.0.9",
+              "late-records@4.8.3"
+            ],
+            "excluded": [],
+            "conflicts": [
+              "common-reader@2.9.0"
+            ],
+            "issues": [],
+            "closed": false
+          },
+          "after": {
+            "predicted": [
+              "facade-bridge@2.5.0",
+              "format-table@1.0.9",
+              "late-records@4.8.3"
+            ],
+            "confirmed": [
+              "format-table@1.0.9",
+              "late-records@4.8.3"
+            ],
+            "excluded": [],
+            "conflicts": [
+              "common-reader@2.9.0"
+            ],
+            "issues": [],
+            "closed": false
+          }
+        },
+        {
+          "id": "validation-interop/esbuild/conflict",
+          "kind": "both",
+          "truth": [
+            "common-reader@2.9.0",
+            "format-table@1.0.9",
+            "late-records@4.8.3"
+          ],
+          "before": {
+            "predicted": [
+              "facade-bridge@2.5.0",
+              "format-table@1.0.9",
+              "late-records@4.8.3"
+            ],
+            "confirmed": [
+              "facade-bridge@2.5.0",
+              "format-table@1.0.9",
+              "late-records@4.8.3"
+            ],
+            "excluded": [],
+            "conflicts": [
+              "common-reader@2.9.0"
+            ],
+            "issues": [],
+            "closed": false
+          },
+          "after": {
+            "predicted": [
+              "facade-bridge@2.5.0",
+              "format-table@1.0.9",
+              "late-records@4.8.3"
+            ],
+            "confirmed": [
+              "format-table@1.0.9",
+              "late-records@4.8.3"
+            ],
+            "excluded": [],
+            "conflicts": [
+              "common-reader@2.9.0"
+            ],
+            "issues": [],
+            "closed": false
+          }
+        }
+      ]
+    }
+  }
+}

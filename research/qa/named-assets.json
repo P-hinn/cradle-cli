@@ -1,0 +1,802 @@
+{
+  "started": "2026-12-28T05:06:19.762Z",
+  "node": "v26.15.1",
+  "platform": "darwin",
+  "arch": "arm64",
+  "rollup": "5.2.1",
+  "webpack": "5.114.4",
+  "esbuild": "0.28.2",
+  "engine": "17b803e9dd7bbdb252fc41181ba665681e2342f4c0f9b4ff3585f1defdce014f",
+  "script": "79a1f7bd54bc5df1f079949709b248d49f129dbd4b4ca30809a902ed7547a8f3",
+  "lock": "71b838410c2fa8feabbf1f9c93a37f846fac7861f4d9c79fc28ffd952407dd30",
+  "cases": [
+    {
+      "bundler": "rollup",
+      "scenario": "package-js",
+      "minify": false,
+      "present": true,
+      "state": "UNKNOWN",
+      "closed": false,
+      "issues": [
+        "opaque-output",
+        "open-inventory"
+      ],
+      "artifactHash": "4bd7809daa8a8056d68ae70fd6a85142add817265cd26a2c738ae5a9934ce355",
+      "comparison": {
+        "identical": true,
+        "localHash": "a1eea5df8accfae3073414dd9261d56786eeffb5633142e83466840a7ff9c7bd",
+        "shippedHash": "a1eea5df8accfae3073414dd9261d56786eeffb5633142e83466840a7ff9c7bd",
+        "state": "ARTIFACT_CONFIRMED",
+        "closed": false,
+        "issues": [
+          "opaque-output",
+          "open-inventory"
+        ]
+      }
+    },
+    {
+      "bundler": "rollup",
+      "scenario": "package-css",
+      "minify": false,
+      "present": true,
+      "state": "UNKNOWN",
+      "closed": false,
+      "issues": [
+        "opaque-output",
+        "open-inventory"
+      ],
+      "artifactHash": "f6dea47d94b11dfc31deed464d526a13daa6624c42347f6f925d7f585f6920e7",
+      "comparison": {
+        "identical": true,
+        "localHash": "75c7c5061c4412d5c89616aeefcd648d8388dc7c7302dd1ce547d0ff0ab60dcb",
+        "shippedHash": "75c7c5061c4412d5c89616aeefcd648d8388dc7c7302dd1ce547d0ff0ab60dcb",
+        "state": "ARTIFACT_CONFIRMED",
+        "closed": false,
+        "issues": [
+          "opaque-output",
+          "open-inventory"
+        ]
+      }
+    },
+    {
+      "bundler": "rollup",
+      "scenario": "app-js",
+      "minify": false,
+      "present": false,
+      "state": "UNKNOWN",
+      "closed": false,
+      "issues": [
+        "opaque-output",
+        "open-inventory"
+      ],
+      "artifactHash": "f030ccb2ead28c30d8475f1def4d5aec94824faa226599ecb6d052cd35605510",
+      "comparison": {
+        "identical": true,
+        "localHash": "f3c3391eeb212043ed2062fa5a73ecd8a2f52018bdc6f6f67e7ac4a82fc925f9",
+        "shippedHash": "f3c3391eeb212043ed2062fa5a73ecd8a2f52018bdc6f6f67e7ac4a82fc925f9",
+        "state": "UNKNOWN",
+        "closed": false,
+        "issues": [
+          "opaque-output",
+          "open-inventory"
+        ]
+      }
+    },
+    {
+      "bundler": "rollup",
+      "scenario": "app-css",
+      "minify": false,
+      "present": false,
+      "state": "UNKNOWN",
+      "closed": false,
+      "issues": [
+        "opaque-output",
+        "open-inventory"
+      ],
+      "artifactHash": "90f22537d1ca5cc28b99cd8fddf69351d8a08ed1db5642514163f08403d3fb14",
+      "comparison": {
+        "identical": true,
+        "localHash": "e33430f8a8eb1f06be07aef25d46c3bec359829d5d7a8221016a5bcbce5d14fc",
+        "shippedHash": "e33430f8a8eb1f06be07aef25d46c3bec359829d5d7a8221016a5bcbce5d14fc",
+        "state": "UNKNOWN",
+        "closed": false,
+        "issues": [
+          "opaque-output",
+          "open-inventory"
+        ]
+      }
+    },
+    {
+      "bundler": "rollup",
+      "scenario": "stale-js",
+      "minify": false,
+      "present": true,
+      "state": "UNKNOWN",
+      "closed": false,
+      "issues": [
+        "opaque-output",
+        "open-inventory"
+      ],
+      "artifactHash": "4bd7809daa8a8056d68ae70fd6a85142add817265cd26a2c738ae5a9934ce355",
+      "comparison": {
+        "identical": false,
+        "localHash": "7c2ccc59c8607d3e6d031ad40781ae7404987143d6a5f82e688901c73708a193",
+        "shippedHash": "a1eea5df8accfae3073414dd9261d56786eeffb5633142e83466840a7ff9c7bd",
+        "state": "UNKNOWN",
+        "closed": false,
+        "issues": [
+          "opaque-output",
+          "asset-source-mismatch",
+          "open-inventory"
+        ]
+      }
+    },
+    {
+      "bundler": "rollup",
+      "scenario": "stale-css",
+      "minify": false,
+      "present": true,
+      "state": "UNKNOWN",
+      "closed": false,
+      "issues": [
+        "opaque-output",
+        "open-inventory"
+      ],
+      "artifactHash": "f6dea47d94b11dfc31deed464d526a13daa6624c42347f6f925d7f585f6920e7",
+      "comparison": {
+        "identical": false,
+        "localHash": "019802c6b2b88b76576cf34f78fbeac80394214efaa5b2c624b37e4d2473643b",
+        "shippedHash": "75c7c5061c4412d5c89616aeefcd648d8388dc7c7302dd1ce547d0ff0ab60dcb",
+        "state": "UNKNOWN",
+        "closed": false,
+        "issues": [
+          "opaque-output",
+          "asset-source-mismatch",
+          "open-inventory"
+        ]
+      }
+    },
+    {
+      "bundler": "rollup",
+      "scenario": "wrong-js",
+      "minify": false,
+      "present": false,
+      "state": "UNKNOWN",
+      "closed": false,
+      "issues": [
+        "opaque-output",
+        "open-inventory"
+      ],
+      "artifactHash": "f030ccb2ead28c30d8475f1def4d5aec94824faa226599ecb6d052cd35605510",
+      "comparison": {
+        "identical": false,
+        "localHash": "a1eea5df8accfae3073414dd9261d56786eeffb5633142e83466840a7ff9c7bd",
+        "shippedHash": "f3c3391eeb212043ed2062fa5a73ecd8a2f52018bdc6f6f67e7ac4a82fc925f9",
+        "state": "UNKNOWN",
+        "closed": false,
+        "issues": [
+          "opaque-output",
+          "asset-source-mismatch",
+          "open-inventory"
+        ]
+      }
+    },
+    {
+      "bundler": "rollup",
+      "scenario": "wrong-css",
+      "minify": false,
+      "present": false,
+      "state": "UNKNOWN",
+      "closed": false,
+      "issues": [
+        "opaque-output",
+        "open-inventory"
+      ],
+      "artifactHash": "90f22537d1ca5cc28b99cd8fddf69351d8a08ed1db5642514163f08403d3fb14",
+      "comparison": {
+        "identical": false,
+        "localHash": "75c7c5061c4412d5c89616aeefcd648d8388dc7c7302dd1ce547d0ff0ab60dcb",
+        "shippedHash": "e33430f8a8eb1f06be07aef25d46c3bec359829d5d7a8221016a5bcbce5d14fc",
+        "state": "UNKNOWN",
+        "closed": false,
+        "issues": [
+          "opaque-output",
+          "asset-source-mismatch",
+          "open-inventory"
+        ]
+      }
+    },
+    {
+      "bundler": "rollup",
+      "scenario": "package-js",
+      "minify": true,
+      "present": true,
+      "state": "UNKNOWN",
+      "closed": false,
+      "issues": [
+        "opaque-output",
+        "open-inventory"
+      ],
+      "artifactHash": "9963992e985f0e86fd83a5cda8b289be93b27801eac38053617183060bca5804",
+      "comparison": {
+        "identical": false,
+        "localHash": "a1eea5df8accfae3073414dd9261d56786eeffb5633142e83466840a7ff9c7bd",
+        "shippedHash": "4632fc444c8d15d0386bc517786e12885e06885aa34abae41c933ad73b33e8a1",
+        "state": "UNKNOWN",
+        "closed": false,
+        "issues": [
+          "opaque-output",
+          "asset-source-mismatch",
+          "open-inventory"
+        ]
+      }
+    },
+    {
+      "bundler": "rollup",
+      "scenario": "package-css",
+      "minify": true,
+      "present": true,
+      "state": "UNKNOWN",
+      "closed": false,
+      "issues": [
+        "opaque-output",
+        "open-inventory"
+      ],
+      "artifactHash": "d6124a1b619513dc6c54e45b79984fa1df27e155813eb20e53aa1c5ac896c67f",
+      "comparison": {
+        "identical": false,
+        "localHash": "75c7c5061c4412d5c89616aeefcd648d8388dc7c7302dd1ce547d0ff0ab60dcb",
+        "shippedHash": "557f25754fd094090f09b45911bed7b45f20866bd742a4d680cea7d6ee1d1a1d",
+        "state": "UNKNOWN",
+        "closed": false,
+        "issues": [
+          "opaque-output",
+          "asset-source-mismatch",
+          "open-inventory"
+        ]
+      }
+    },
+    {
+      "bundler": "rollup",
+      "scenario": "app-js",
+      "minify": true,
+      "present": false,
+      "state": "UNKNOWN",
+      "closed": false,
+      "issues": [
+        "opaque-output",
+        "open-inventory"
+      ],
+      "artifactHash": "42e05338de99e5f424b598e454ee15810e38abf4d613b1ccfc01836abeecf472",
+      "comparison": {
+        "identical": false,
+        "localHash": "f3c3391eeb212043ed2062fa5a73ecd8a2f52018bdc6f6f67e7ac4a82fc925f9",
+        "shippedHash": "b21c6856941e11ee541257c0db231b044af56eeb9e71f6463350c94f824ad28a",
+        "state": "UNKNOWN",
+        "closed": false,
+        "issues": [
+          "opaque-output",
+          "open-inventory"
+        ]
+      }
+    },
+    {
+      "bundler": "rollup",
+      "scenario": "app-css",
+      "minify": true,
+      "present": false,
+      "state": "UNKNOWN",
+      "closed": false,
+      "issues": [
+        "opaque-output",
+        "open-inventory"
+      ],
+      "artifactHash": "46c61a785d8c461f84ff55cd12cca4f572fdcc6d2577e41a1d1e2adb649f0a93",
+      "comparison": {
+        "identical": false,
+        "localHash": "e33430f8a8eb1f06be07aef25d46c3bec359829d5d7a8221016a5bcbce5d14fc",
+        "shippedHash": "50ae9d91e15e7f0ecd84bf21bb64d075c52abd5990f7f2e9ac90ccc515c01ad3",
+        "state": "UNKNOWN",
+        "closed": false,
+        "issues": [
+          "opaque-output",
+          "open-inventory"
+        ]
+      }
+    },
+    {
+      "bundler": "rollup",
+      "scenario": "stale-js",
+      "minify": true,
+      "present": true,
+      "state": "UNKNOWN",
+      "closed": false,
+      "issues": [
+        "opaque-output",
+        "open-inventory"
+      ],
+      "artifactHash": "9963992e985f0e86fd83a5cda8b289be93b27801eac38053617183060bca5804",
+      "comparison": {
+        "identical": false,
+        "localHash": "7c2ccc59c8607d3e6d031ad40781ae7404987143d6a5f82e688901c73708a193",
+        "shippedHash": "4632fc444c8d15d0386bc517786e12885e06885aa34abae41c933ad73b33e8a1",
+        "state": "UNKNOWN",
+        "closed": false,
+        "issues": [
+          "opaque-output",
+          "asset-source-mismatch",
+          "open-inventory"
+        ]
+      }
+    },
+    {
+      "bundler": "rollup",
+      "scenario": "stale-css",
+      "minify": true,
+      "present": true,
+      "state": "UNKNOWN",
+      "closed": false,
+      "issues": [
+        "opaque-output",
+        "open-inventory"
+      ],
+      "artifactHash": "d6124a1b619513dc6c54e45b79984fa1df27e155813eb20e53aa1c5ac896c67f",
+      "comparison": {
+        "identical": false,
+        "localHash": "019802c6b2b88b76576cf34f78fbeac80394214efaa5b2c624b37e4d2473643b",
+        "shippedHash": "557f25754fd094090f09b45911bed7b45f20866bd742a4d680cea7d6ee1d1a1d",
+        "state": "UNKNOWN",
+        "closed": false,
+        "issues": [
+          "opaque-output",
+          "asset-source-mismatch",
+          "open-inventory"
+        ]
+      }
+    },
+    {
+      "bundler": "rollup",
+      "scenario": "wrong-js",
+      "minify": true,
+      "present": false,
+      "state": "UNKNOWN",
+      "closed": false,
+      "issues": [
+        "opaque-output",
+        "open-inventory"
+      ],
+      "artifactHash": "42e05338de99e5f424b598e454ee15810e38abf4d613b1ccfc01836abeecf472",
+      "comparison": {
+        "identical": false,
+        "localHash": "a1eea5df8accfae3073414dd9261d56786eeffb5633142e83466840a7ff9c7bd",
+        "shippedHash": "b21c6856941e11ee541257c0db231b044af56eeb9e71f6463350c94f824ad28a",
+        "state": "UNKNOWN",
+        "closed": false,
+        "issues": [
+          "opaque-output",
+          "asset-source-mismatch",
+          "open-inventory"
+        ]
+      }
+    },
+    {
+      "bundler": "rollup",
+      "scenario": "wrong-css",
+      "minify": true,
+      "present": false,
+      "state": "UNKNOWN",
+      "closed": false,
+      "issues": [
+        "opaque-output",
+        "open-inventory"
+      ],
+      "artifactHash": "46c61a785d8c461f84ff55cd12cca4f572fdcc6d2577e41a1d1e2adb649f0a93",
+      "comparison": {
+        "identical": false,
+        "localHash": "75c7c5061c4412d5c89616aeefcd648d8388dc7c7302dd1ce547d0ff0ab60dcb",
+        "shippedHash": "50ae9d91e15e7f0ecd84bf21bb64d075c52abd5990f7f2e9ac90ccc515c01ad3",
+        "state": "UNKNOWN",
+        "closed": false,
+        "issues": [
+          "opaque-output",
+          "asset-source-mismatch",
+          "open-inventory"
+        ]
+      }
+    },
+    {
+      "bundler": "webpack",
+      "scenario": "package-js",
+      "minify": false,
+      "present": true,
+      "state": "UNKNOWN",
+      "closed": false,
+      "issues": [
+        "opaque-output",
+        "open-inventory"
+      ],
+      "artifactHash": "efb777dbb85aaf4b2bc06b64c6d4673fcdf16824961fca656027dd97ddc73ec8",
+      "comparison": {
+        "identical": true,
+        "localHash": "a1eea5df8accfae3073414dd9261d56786eeffb5633142e83466840a7ff9c7bd",
+        "shippedHash": "a1eea5df8accfae3073414dd9261d56786eeffb5633142e83466840a7ff9c7bd",
+        "state": "ARTIFACT_CONFIRMED",
+        "closed": false,
+        "issues": [
+          "opaque-output",
+          "open-inventory"
+        ]
+      }
+    },
+    {
+      "bundler": "webpack",
+      "scenario": "package-css",
+      "minify": false,
+      "present": true,
+      "state": "UNKNOWN",
+      "closed": false,
+      "issues": [
+        "opaque-output",
+        "open-inventory"
+      ],
+      "artifactHash": "0c2a93a32d98888ef1a468c742ac145d1ea9110afd4f96bea901392f234e8ffe",
+      "comparison": {
+        "identical": true,
+        "localHash": "75c7c5061c4412d5c89616aeefcd648d8388dc7c7302dd1ce547d0ff0ab60dcb",
+        "shippedHash": "75c7c5061c4412d5c89616aeefcd648d8388dc7c7302dd1ce547d0ff0ab60dcb",
+        "state": "ARTIFACT_CONFIRMED",
+        "closed": false,
+        "issues": [
+          "opaque-output",
+          "open-inventory"
+        ]
+      }
+    },
+    {
+      "bundler": "webpack",
+      "scenario": "app-js",
+      "minify": false,
+      "present": false,
+      "state": "UNKNOWN",
+      "closed": false,
+      "issues": [
+        "opaque-output",
+        "open-inventory"
+      ],
+      "artifactHash": "7a08af6ebd445d20a092a58d96dc7391306e31e6e398ce1b00e7cedea3f0fc94",
+      "comparison": {
+        "identical": true,
+        "localHash": "f3c3391eeb212043ed2062fa5a73ecd8a2f52018bdc6f6f67e7ac4a82fc925f9",
+        "shippedHash": "f3c3391eeb212043ed2062fa5a73ecd8a2f52018bdc6f6f67e7ac4a82fc925f9",
+        "state": "UNKNOWN",
+        "closed": false,
+        "issues": [
+          "opaque-output",
+          "open-inventory"
+        ]
+      }
+    },
+    {
+      "bundler": "webpack",
+      "scenario": "app-css",
+      "minify": false,
+      "present": false,
+      "state": "UNKNOWN",
+      "closed": false,
+      "issues": [
+        "opaque-output",
+        "open-inventory"
+      ],
+      "artifactHash": "0888c1f5d536b2c823cc5d9b149c39b17a3fbfe249128b570eeb154458813433",
+      "comparison": {
+        "identical": true,
+        "localHash": "e33430f8a8eb1f06be07aef25d46c3bec359829d5d7a8221016a5bcbce5d14fc",
+        "shippedHash": "e33430f8a8eb1f06be07aef25d46c3bec359829d5d7a8221016a5bcbce5d14fc",
+        "state": "UNKNOWN",
+        "closed": false,
+        "issues": [
+          "opaque-output",
+          "open-inventory"
+        ]
+      }
+    },
+    {
+      "bundler": "webpack",
+      "scenario": "stale-js",
+      "minify": false,
+      "present": true,
+      "state": "UNKNOWN",
+      "closed": false,
+      "issues": [
+        "opaque-output",
+        "open-inventory"
+      ],
+      "artifactHash": "efb777dbb85aaf4b2bc06b64c6d4673fcdf16824961fca656027dd97ddc73ec8",
+      "comparison": {
+        "identical": false,
+        "localHash": "7c2ccc59c8607d3e6d031ad40781ae7404987143d6a5f82e688901c73708a193",
+        "shippedHash": "a1eea5df8accfae3073414dd9261d56786eeffb5633142e83466840a7ff9c7bd",
+        "state": "UNKNOWN",
+        "closed": false,
+        "issues": [
+          "opaque-output",
+          "asset-source-mismatch",
+          "open-inventory"
+        ]
+      }
+    },
+    {
+      "bundler": "webpack",
+      "scenario": "stale-css",
+      "minify": false,
+      "present": true,
+      "state": "UNKNOWN",
+      "closed": false,
+      "issues": [
+        "opaque-output",
+        "open-inventory"
+      ],
+      "artifactHash": "0c2a93a32d98888ef1a468c742ac145d1ea9110afd4f96bea901392f234e8ffe",
+      "comparison": {
+        "identical": false,
+        "localHash": "019802c6b2b88b76576cf34f78fbeac80394214efaa5b2c624b37e4d2473643b",
+        "shippedHash": "75c7c5061c4412d5c89616aeefcd648d8388dc7c7302dd1ce547d0ff0ab60dcb",
+        "state": "UNKNOWN",
+        "closed": false,
+        "issues": [
+          "opaque-output",
+          "asset-source-mismatch",
+          "open-inventory"
+        ]
+      }
+    },
+    {
+      "bundler": "webpack",
+      "scenario": "wrong-js",
+      "minify": false,
+      "present": false,
+      "state": "UNKNOWN",
+      "closed": false,
+      "issues": [
+        "opaque-output",
+        "open-inventory"
+      ],
+      "artifactHash": "7a08af6ebd445d20a092a58d96dc7391306e31e6e398ce1b00e7cedea3f0fc94",
+      "comparison": {
+        "identical": false,
+        "localHash": "a1eea5df8accfae3073414dd9261d56786eeffb5633142e83466840a7ff9c7bd",
+        "shippedHash": "f3c3391eeb212043ed2062fa5a73ecd8a2f52018bdc6f6f67e7ac4a82fc925f9",
+        "state": "UNKNOWN",
+        "closed": false,
+        "issues": [
+          "opaque-output",
+          "asset-source-mismatch",
+          "open-inventory"
+        ]
+      }
+    },
+    {
+      "bundler": "webpack",
+      "scenario": "wrong-css",
+      "minify": false,
+      "present": false,
+      "state": "UNKNOWN",
+      "closed": false,
+      "issues": [
+        "opaque-output",
+        "open-inventory"
+      ],
+      "artifactHash": "0888c1f5d536b2c823cc5d9b149c39b17a3fbfe249128b570eeb154458813433",
+      "comparison": {
+        "identical": false,
+        "localHash": "75c7c5061c4412d5c89616aeefcd648d8388dc7c7302dd1ce547d0ff0ab60dcb",
+        "shippedHash": "e33430f8a8eb1f06be07aef25d46c3bec359829d5d7a8221016a5bcbce5d14fc",
+        "state": "UNKNOWN",
+        "closed": false,
+        "issues": [
+          "opaque-output",
+          "asset-source-mismatch",
+          "open-inventory"
+        ]
+      }
+    },
+    {
+      "bundler": "webpack",
+      "scenario": "package-js",
+      "minify": true,
+      "present": true,
+      "state": "UNKNOWN",
+      "closed": false,
+      "issues": [
+        "opaque-output",
+        "open-inventory"
+      ],
+      "artifactHash": "64e64db12040f72e1d23ddefd8c1c35fbc145bbca4e4af642ed3bb49f4e43f27",
+      "comparison": {
+        "identical": false,
+        "localHash": "a1eea5df8accfae3073414dd9261d56786eeffb5633142e83466840a7ff9c7bd",
+        "shippedHash": "664f7169c74a091a8017f4011168157c2f65b07df10648896d3d2d2e3d8a9d28",
+        "state": "UNKNOWN",
+        "closed": false,
+        "issues": [
+          "opaque-output",
+          "asset-source-mismatch",
+          "open-inventory"
+        ]
+      }
+    },
+    {
+      "bundler": "webpack",
+      "scenario": "package-css",
+      "minify": true,
+      "present": true,
+      "state": "UNKNOWN",
+      "closed": false,
+      "issues": [
+        "opaque-output",
+        "open-inventory"
+      ],
+      "artifactHash": "9a157c37f6cf4e7697d46d2fbc50a7af58434b665fa53bff4dfede1a6f37006e",
+      "comparison": {
+        "identical": false,
+        "localHash": "75c7c5061c4412d5c89616aeefcd648d8388dc7c7302dd1ce547d0ff0ab60dcb",
+        "shippedHash": "d7d02e2673251df6ca01007e4928c4f3d04a5337cdb56e599ff8ea6507795b19",
+        "state": "UNKNOWN",
+        "closed": false,
+        "issues": [
+          "opaque-output",
+          "asset-source-mismatch",
+          "open-inventory"
+        ]
+      }
+    },
+    {
+      "bundler": "webpack",
+      "scenario": "app-js",
+      "minify": true,
+      "present": false,
+      "state": "UNKNOWN",
+      "closed": false,
+      "issues": [
+        "opaque-output",
+        "open-inventory"
+      ],
+      "artifactHash": "274ca55e9ff8338767fdf65202bc206dff34a3728c467dcb363733767c68bd2b",
+      "comparison": {
+        "identical": false,
+        "localHash": "f3c3391eeb212043ed2062fa5a73ecd8a2f52018bdc6f6f67e7ac4a82fc925f9",
+        "shippedHash": "fe42cd29b309f5cb2596209b2b59c18fac7c7e5dcaeea803e79752f921f8421f",
+        "state": "UNKNOWN",
+        "closed": false,
+        "issues": [
+          "opaque-output",
+          "open-inventory"
+        ]
+      }
+    },
+    {
+      "bundler": "webpack",
+      "scenario": "app-css",
+      "minify": true,
+      "present": false,
+      "state": "UNKNOWN",
+      "closed": false,
+      "issues": [
+        "opaque-output",
+        "open-inventory"
+      ],
+      "artifactHash": "a412603920b510509be57dfcc8143fc18eb3a65f7b664ebc3042e51a8461037a",
+      "comparison": {
+        "identical": false,
+        "localHash": "e33430f8a8eb1f06be07aef25d46c3bec359829d5d7a8221016a5bcbce5d14fc",
+        "shippedHash": "cd9fbdf7c04156666df6f0aabde59d5939152e05162d84a2e0ca03365e078acc",
+        "state": "UNKNOWN",
+        "closed": false,
+        "issues": [
+          "opaque-output",
+          "open-inventory"
+        ]
+      }
+    },
+    {
+      "bundler": "webpack",
+      "scenario": "stale-js",
+      "minify": true,
+      "present": true,
+      "state": "UNKNOWN",
+      "closed": false,
+      "issues": [
+        "opaque-output",
+        "open-inventory"
+      ],
+      "artifactHash": "64e64db12040f72e1d23ddefd8c1c35fbc145bbca4e4af642ed3bb49f4e43f27",
+      "comparison": {
+        "identical": false,
+        "localHash": "7c2ccc59c8607d3e6d031ad40781ae7404987143d6a5f82e688901c73708a193",
+        "shippedHash": "664f7169c74a091a8017f4011168157c2f65b07df10648896d3d2d2e3d8a9d28",
+        "state": "UNKNOWN",
+        "closed": false,
+        "issues": [
+          "opaque-output",
+          "asset-source-mismatch",
+          "open-inventory"
+        ]
+      }
+    },
+    {
+      "bundler": "webpack",
+      "scenario": "stale-css",
+      "minify": true,
+      "present": true,
+      "state": "UNKNOWN",
+      "closed": false,
+      "issues": [
+        "opaque-output",
+        "open-inventory"
+      ],
+      "artifactHash": "9a157c37f6cf4e7697d46d2fbc50a7af58434b665fa53bff4dfede1a6f37006e",
+      "comparison": {
+        "identical": false,
+        "localHash": "019802c6b2b88b76576cf34f78fbeac80394214efaa5b2c624b37e4d2473643b",
+        "shippedHash": "d7d02e2673251df6ca01007e4928c4f3d04a5337cdb56e599ff8ea6507795b19",
+        "state": "UNKNOWN",
+        "closed": false,
+        "issues": [
+          "opaque-output",
+          "asset-source-mismatch",
+          "open-inventory"
+        ]
+      }
+    },
+    {
+      "bundler": "webpack",
+      "scenario": "wrong-js",
+      "minify": true,
+      "present": false,
+      "state": "UNKNOWN",
+      "closed": false,
+      "issues": [
+        "opaque-output",
+        "open-inventory"
+      ],
+      "artifactHash": "274ca55e9ff8338767fdf65202bc206dff34a3728c467dcb363733767c68bd2b",
+      "comparison": {
+        "identical": false,
+        "localHash": "a1eea5df8accfae3073414dd9261d56786eeffb5633142e83466840a7ff9c7bd",
+        "shippedHash": "fe42cd29b309f5cb2596209b2b59c18fac7c7e5dcaeea803e79752f921f8421f",
+        "state": "UNKNOWN",
+        "closed": false,
+        "issues": [
+          "opaque-output",
+          "asset-source-mismatch",
+          "open-inventory"
+        ]
+      }
+    },
+    {
+      "bundler": "webpack",
+      "scenario": "wrong-css",
+      "minify": true,
+      "present": false,
+      "state": "UNKNOWN",
+      "closed": false,
+      "issues": [
+        "opaque-output",
+        "open-inventory"
+      ],
+      "artifactHash": "a412603920b510509be57dfcc8143fc18eb3a65f7b664ebc3042e51a8461037a",
+      "comparison": {
+        "identical": false,
+        "localHash": "75c7c5061c4412d5c89616aeefcd648d8388dc7c7302dd1ce547d0ff0ab60dcb",
+        "shippedHash": "cd9fbdf7c04156666df6f0aabde59d5939152e05162d84a2e0ca03365e078acc",
+        "state": "UNKNOWN",
+        "closed": false,
+        "issues": [
+          "opaque-output",
+          "asset-source-mismatch",
+          "open-inventory"
+        ]
+      }
+    }
+  ]
+}

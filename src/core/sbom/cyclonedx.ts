@@ -11,10 +11,14 @@ import type {
 import { TOOL_NAME, TOOL_VERSION } from '../../version.generated.js'
 import { serializeInventory } from '../build/document.js'
 import { type BuildProvenance, componentProvenance, evidenceIndex } from '../build/provenance.js'
-import { toCycloneDx } from './license.js'
+import { LICENSE_OBSERVATIONS, serializeObservations, toCycloneDx } from './license.js'
+import { OPTIONAL_FOR, optionalParents } from './optional.js'
+import { RESOLUTION_NOTES, serializeNotes } from './resolution-notes.js'
 
 export interface BuildBomOptions {
   build?: BuildProvenance
+  /** Preserve compact source inventory warnings on re-import. The CLI enables this. */
+  includeResolutionNotes?: boolean
   specVersion: CycloneDxSpecVersion
   /** ISO 8601. Injectable so tests produce byte-identical documents. */
   timestamp: string
@@ -39,8 +43,13 @@ export interface BuildBomOptions {
  */
 export function buildBom(source: DependencyGraph, options: BuildBomOptions): CdxBom {
   const { graph, entries } = evidenceIndex(source, options.build)
+  const optional = optionalParents(graph)
   const components = graph.components.map((item) => {
-    const component = toComponent(item)
+    const component = toComponent(item, options.specVersion)
+    const parents = optional.get(item.bomRef)
+    if (parents && parents !== true)
+      for (const value of [...parents].sort())
+        component.properties?.push({ name: OPTIONAL_FOR, value })
     const row = entries.get(item.bomRef)
     if (row) {
       const info = componentProvenance(row)
@@ -56,6 +65,10 @@ export function buildBom(source: DependencyGraph, options: BuildBomOptions): Cdx
 
   // Only refs that actually exist as components may appear in the graph.
   const knownRefs = new Set<string>([graph.root.bomRef, ...components.map((c) => c['bom-ref'])])
+  const toolPurl = `pkg:npm/${TOOL_NAME}@${TOOL_VERSION}`
+  // The tool itself can be the product or one of its dependencies.
+  let toolRef = toolPurl
+  for (let n = 1; knownRefs.has(toolRef); n++) toolRef = `${toolPurl}#tool-${n}`
   const dependencies: CdxDependency[] = []
   for (const [ref, dependsOn] of graph.edges) {
     if (!knownRefs.has(ref)) continue
@@ -79,7 +92,8 @@ export function buildBom(source: DependencyGraph, options: BuildBomOptions): Cdx
   }
   if (graph.root.purl !== undefined) rootComponent.purl = graph.root.purl
   if (graph.root.description !== undefined) rootComponent.description = graph.root.description
-  if (graph.root.licenses.length > 0) rootComponent.licenses = toCycloneDx(graph.root.licenses)
+  if (graph.root.licenses.length > 0)
+    rootComponent.licenses = toCycloneDx(graph.root.licenses, options.specVersion)
 
   return {
     $schema: `http://cyclonedx.org/schema/bom-${options.specVersion}.schema.json`,
@@ -93,11 +107,11 @@ export function buildBom(source: DependencyGraph, options: BuildBomOptions): Cdx
       tools: {
         components: [
           {
-            'bom-ref': `pkg:npm/${TOOL_NAME}@${TOOL_VERSION}`,
+            'bom-ref': toolRef,
             type: 'application',
             name: TOOL_NAME,
             version: TOOL_VERSION,
-            purl: `pkg:npm/${TOOL_NAME}@${TOOL_VERSION}`,
+            purl: toolPurl,
           },
         ],
       },
@@ -111,6 +125,9 @@ export function buildBom(source: DependencyGraph, options: BuildBomOptions): Cdx
                 value: serializeInventory(options.build),
               },
             ]
+          : []),
+        ...(options.includeResolutionNotes && graph.notes.length
+          ? [{ name: RESOLUTION_NOTES, value: serializeNotes(graph.notes) }]
           : []),
         { name: 'cradle:scope', value: graph.includeDev ? 'all' : 'production' },
       ],
@@ -139,17 +156,20 @@ function toManufacturer(creator: BuildBomOptions['creator']): CdxOrganizationalE
  */
 function tarballFilename(resolvedUrl: string | undefined): string | undefined {
   if (resolvedUrl === undefined) return undefined
-  let path: string
   try {
-    path = new URL(resolvedUrl).pathname
+    const path = new URL(resolvedUrl).pathname
+    const name = decodeURIComponent(path.slice(path.lastIndexOf('/') + 1))
+    if (!name || name.includes('/') || name.includes('\\') || name.includes('\0')) return undefined
+    return name
   } catch {
     return undefined
   }
-  const name = path.slice(path.lastIndexOf('/') + 1)
-  return name === '' ? undefined : decodeURIComponent(name)
 }
 
-function toComponent(component: ResolvedComponent): CdxComponent {
+function toComponent(
+  component: ResolvedComponent,
+  specVersion: CycloneDxSpecVersion,
+): CdxComponent {
   const out: CdxComponent = {
     'bom-ref': component.bomRef,
     type: 'library',
@@ -162,7 +182,7 @@ function toComponent(component: ResolvedComponent): CdxComponent {
         : 'required',
   }
 
-  if (component.licenses.length > 0) out.licenses = toCycloneDx(component.licenses)
+  if (component.licenses.length > 0) out.licenses = toCycloneDx(component.licenses, specVersion)
   if (component.hashes.length > 0) out.hashes = component.hashes
 
   if (component.resolvedUrl !== undefined) {
@@ -185,6 +205,11 @@ function toComponent(component: ResolvedComponent): CdxComponent {
   }
   if (component.dev) properties.push({ name: 'cradle:dev', value: 'true' })
   if (component.licenseUnknown) properties.push({ name: 'cradle:licenseUnknown', value: 'true' })
+  if (component.licenseObservations?.length)
+    properties.push({
+      name: LICENSE_OBSERVATIONS,
+      value: serializeObservations(component),
+    })
   out.properties = properties
 
   return out

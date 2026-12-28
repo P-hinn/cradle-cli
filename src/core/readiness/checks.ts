@@ -7,7 +7,9 @@ import type {
   ReadinessReport,
   ReadinessStatus,
 } from '../../types/index.js'
-import type { PackageFacts } from './registry.js'
+import { diffAgainstBaseline } from '../baseline/diff.js'
+import { isoTimestamp } from '../validation.js'
+import { type PackageFacts, registryCandidate } from './registry.js'
 
 const DAY = 86_400_000
 const STALE_MONTHS = 24
@@ -80,6 +82,14 @@ function sbomFreshness(input: ReadinessInput): ReadinessCheck {
       status: 'open',
       detail: 'No SBOM has been written yet.',
       nextStep: 'Run `cradle scan` and commit the resulting .cradle/sbom.cdx.json.',
+    }
+  }
+  if (input.graph.source) {
+    return {
+      ...base,
+      status: 'partial',
+      detail: 'The inventory comes from a supplied SBOM. No lockfile was used to check its age.',
+      nextStep: 'Check the source document against the release it describes.',
     }
   }
   if (input.lockfileChangedAt === undefined) {
@@ -177,7 +187,7 @@ function supportPeriod(input: ReadinessInput): ReadinessCheck {
     }
   }
 
-  const endsAt = Date.parse(end)
+  const endsAt = isoTimestamp(end)
   if (Number.isNaN(endsAt)) {
     return {
       ...base,
@@ -200,8 +210,16 @@ function supportPeriod(input: ReadinessInput): ReadinessCheck {
   // The five-year floor is measured from placing on the market, which cradle
   // cannot know unless it is written down.
   const placed = input.config?.placedOnMarket
-  const placedAt = placed === undefined ? Number.NaN : Date.parse(placed)
-  if (!Number.isNaN(placedAt)) {
+  if (placed !== undefined) {
+    const placedAt = isoTimestamp(placed)
+    if (Number.isNaN(placedAt)) {
+      return {
+        ...base,
+        status: 'partial',
+        detail: `"placedOnMarket" is set to ${placed}, which is not a date cradle can read.`,
+        nextStep: 'Use an ISO date, for example 2026-06-30.',
+      }
+    }
     // Calendar arithmetic, not a day count. Five years is 1826 days across a
     // leap year and 1825 otherwise, so dividing by an average year length reads
     // exactly five calendar years as 4.999 and would tell a compliant user they
@@ -238,6 +256,18 @@ function supportPeriod(input: ReadinessInput): ReadinessCheck {
   }
 }
 
+// An alias alone does not omit a package. A local link can do so. Notes
+// imported from another SBOM no longer have installer-specific owner data.
+function inventoryGap({ graph }: ReadinessInput): boolean {
+  return graph.notes.some(
+    (note) =>
+      note.kind === 'unresolved-dependency' ||
+      note.kind === 'non-npm-component' ||
+      note.kind === 'unidentified-component' ||
+      (note.kind === 'local-dependency' && (note.requiredBy !== undefined || note.reported)),
+  )
+}
+
 function licenceCoverage(input: ReadinessInput): ReadinessCheck {
   const base = {
     id: 'licences',
@@ -246,6 +276,23 @@ function licenceCoverage(input: ReadinessInput): ReadinessCheck {
   }
   const unknown = input.graph.components.filter((component) => component.licenseUnknown)
 
+  if (!input.graph.components.length) {
+    return {
+      ...base,
+      status: 'not-assessable',
+      detail: 'No components were available for licence review.',
+      nextStep: 'Check the selected scope and any resolution notes.',
+    }
+  }
+  if (unknown.length === 0 && inventoryGap(input)) {
+    return {
+      ...base,
+      status: 'partial',
+      detail:
+        'The recorded components declare licences, but the inventory has unresolved identities or dependencies.',
+      nextStep: 'Review the resolution notes and check the affected packages separately.',
+    }
+  }
   if (unknown.length === 0) {
     return {
       ...base,
@@ -287,20 +334,41 @@ function maintenance(input: ReadinessInput): ReadinessCheck {
   const stale: string[] = []
   const cutoff = input.now.getTime() - STALE_MONTHS * 30.44 * DAY
 
+  let total = 0,
+    direct = 0,
+    checked = 0,
+    dates = 0
   for (const component of input.graph.components) {
+    if (!registryCandidate(component)) continue
+    total++
+    if (component.direct) direct++
     const facts = input.packageFacts.get(component.purl)
     if (facts === undefined) continue
-    if (facts.deprecated !== undefined) deprecated.push(`${component.name}@${component.version}`)
-    if (facts.lastPublish !== undefined && Date.parse(facts.lastPublish) < cutoff) {
+    if (facts.deprecationChecked !== false) checked++
+    if (facts.deprecated) deprecated.push(`${component.name}@${component.version}`)
+    if (!component.direct || !facts.lastPublish) continue
+    const at = isoTimestamp(facts.lastPublish)
+    if (!Number.isFinite(at)) continue
+    dates++
+    if (at < cutoff)
       stale.push(`${component.name} (last release ${facts.lastPublish.slice(0, 10)})`)
-    }
   }
-
-  // Release dates are only fetched for direct dependencies; say so rather than
-  // implying the whole tree was checked.
   const scope =
-    `Deprecation was checked for all ${input.graph.components.length} components; ` +
-    'release dates for the direct dependencies only.'
+    `Deprecation checked for ${checked} of ${total} external installations, ` +
+    `release dates for the direct dependencies only (${dates} of ${direct}).`
+  if (!total || checked < total || dates < direct) {
+    if (!deprecated.length && !stale.length)
+      return {
+        ...base,
+        status: checked || dates ? 'partial' : 'not-assessable',
+        detail: total
+          ? `Registry data is incomplete. ${scope}`
+          : 'No external package versions to check.',
+        nextStep: total
+          ? 'Check registry access or review missing package metadata separately.'
+          : 'Review the maintenance of local packages separately.',
+      }
+  }
 
   if (deprecated.length === 0 && stale.length === 0) {
     return {
@@ -352,13 +420,38 @@ function unresolvedFindings(input: ReadinessInput): ReadinessCheck {
   }
 
   if (input.findings.length === 0) {
+    if (input.offline)
+      return {
+        ...base,
+        status: 'not-assessable',
+        detail: 'Vulnerability lookup was skipped in this offline scan.',
+        nextStep: 'Re-run without --offline to check for open findings.',
+      }
+
+    const total = input.graph.components.length
+    const checked = input.graph.components.filter((c) => c.version).length
+    if (!checked)
+      return {
+        ...base,
+        status: 'not-assessable',
+        detail: 'No versioned npm components were available for vulnerability lookup.',
+        nextStep: 'Check the selected scope, package versions and any resolution notes.',
+      }
+
+    const vex = input.suppressed.length
+      ? ` ${input.suppressed.length} ruled out by VEX statements.`
+      : ''
+    if (checked < total || inventoryGap(input))
+      return {
+        ...base,
+        status: 'partial',
+        detail: `No open findings for the checked versions (${checked} of ${total} recorded installations).${vex} The inventory has unresolved identities or dependencies.`,
+        nextStep: 'Review missing dependencies and versions before assessing the whole inventory.',
+      }
     return {
       ...base,
       status: 'met',
-      detail:
-        input.suppressed.length === 0
-          ? 'No open findings.'
-          : `No open findings. ${input.suppressed.length} are ruled out by VEX statements.`,
+      detail: `No open findings.${vex}`,
       nextStep:
         'Nothing to do. Advisories are published continuously, so keep the scan running in CI.',
     }
@@ -366,19 +459,17 @@ function unresolvedFindings(input: ReadinessInput): ReadinessCheck {
 
   const unfixable = input.findings.filter((finding) => finding.fixedIn === undefined)
   const fixable = input.findings.length - unfixable.length
-  const baselined = input.baseline === undefined ? 0 : countBaselined(input)
+  const baselined = countBaselined(input)
 
   const detail: string[] = []
   if (unfixable.length > 0) {
     detail.push(
-      `${unfixable.length} open ${unfixable.length === 1 ? 'finding has' : 'findings have'} no fix available and no VEX statement`,
+      `${unfixable.length} open ${unfixable.length === 1 ? 'finding has' : 'findings have'} no recorded fix and no active VEX ruling that closes it`,
     )
   }
   if (fixable > 0) detail.push(`${fixable} could be closed by an upgrade`)
   if (baselined > 0) {
-    detail.push(
-      `${baselined} of these are in the baseline, which keeps CI green but is not a ruling`,
-    )
+    detail.push(`the baseline accepts ${baselined} of these findings, which is not a ruling`)
   }
 
   return {
@@ -406,10 +497,12 @@ function isoDate(date: Date): string {
   return date.toISOString().slice(0, 10)
 }
 
-function countBaselined(input: ReadinessInput): number {
-  const accepted = new Set(
-    (input.baseline?.entries ?? []).map((entry) => `${entry.id}|${entry.package}`),
+function countBaselined({ baseline, findings, graph }: ReadinessInput): number {
+  if (
+    !baseline ||
+    (baseline.project.name && baseline.project.name !== graph.root.name) ||
+    baseline.scope !== (graph.includeDev ? 'all' : 'production')
   )
-  return input.findings.filter((finding) => accepted.has(`${finding.id}|${finding.component.name}`))
-    .length
+    return 0
+  return diffAgainstBaseline(findings, baseline).known.length
 }

@@ -1,39 +1,43 @@
 import { posix } from 'node:path'
+import { CradleError } from '../errors.js'
+import { parseJson } from '../json.js'
+import { readUtf8 } from '../utf8.js'
+import { decodeBase64 } from '../validation.js'
 import { record } from './adapters/common.js'
-import { mappedSources, mapTarget } from './mappings.js'
-import type { ArtifactRecord, BuildInputFile, BuildIssue, ModuleObservation } from './types.js'
+import type { ProjectRoot } from './identity.js'
+import { mapDirective, mappedSources, mapTarget } from './mappings.js'
+import { parseInputJson } from './read-file.js'
+import type {
+  ArtifactRecord,
+  BuildInputFile,
+  BuildIssue,
+  DetachedSourceMap,
+  ModuleObservation,
+} from './types.js'
 
-export const contents = (file: BuildInputFile) =>
-  typeof file.content === 'string' ? file.content : Buffer.from(file.content).toString('utf8')
-
-function sourceUrl(text: string) {
-  const end = text.trimEnd()
-  const last = end.slice(Math.max(end.lastIndexOf('\n'), end.lastIndexOf('\r')) + 1).trim()
-  const line = /^\/\/[#@]\s*sourceMappingURL=([^\s]+)$/.exec(last)
-  if (line) return line[1]
-  const marker = end.lastIndexOf('/*')
-  if (marker >= 0)
-    return /^\/\*[#@]\s*sourceMappingURL=([^\s*]+)\s*\*\/$/.exec(end.slice(marker))?.[1]
-  return undefined
-}
+export const contents = ({ content }: BuildInputFile) =>
+  typeof content === 'string'
+    ? content
+    : Buffer.from(content.buffer, content.byteOffset, content.byteLength).toString('utf8')
 
 function inlineMap(url: string) {
   const header = /^data:application\/json(?:;charset=[\w.-]+)?(;base64)?,/i.exec(url)
   if (!header) throw new Error('Unsupported inline source map encoding.')
   const data = url.slice(header[0].length)
-  if (header[1] && !/^[a-zA-Z0-9+/]*={0,2}$/.test(data)) throw new Error('Invalid base64 map.')
-  return JSON.parse(
-    header[1] ? Buffer.from(data, 'base64').toString('utf8') : decodeURIComponent(data),
-  ) as unknown
+  if (!header[1]) return parseJson(decodeURIComponent(data))
+  const bytes = decodeBase64(data)
+  if (!bytes) throw new Error('Invalid base64 map.')
+  return parseJson(readUtf8(bytes, 'inline source map'))
 }
 
 interface MapInput {
   directory: string
-  projectDir: string
+  projectDir: ProjectRoot
   files: Map<string, BuildInputFile>
   outputs: ArtifactRecord[]
-  detached: readonly BuildInputFile[]
+  detached: readonly DetachedSourceMap[]
   hashSources: boolean
+  reviewReexports: boolean
 }
 
 export function readSourceMaps({
@@ -43,22 +47,36 @@ export function readSourceMaps({
   projectDir,
   detached,
   hashSources,
+  reviewReexports,
 }: MapInput) {
   const issues: BuildIssue[] = []
   const modules: ModuleObservation[] = []
-  const maps = new Map<string, BuildInputFile>()
+  // Key by the path the emitted code sees. Preserve the actual file as the origin.
+  const maps = new Map<string, { file: BuildInputFile; origin: string }>()
   const consumed = new Set<string>()
   const codeFiles = outputs.filter((f) => f.kind === 'code')
   for (const entry of outputs) {
     const file = files.get(entry.path)
-    if (entry.kind === 'map' && file) maps.set(posix.join(directory, entry.path), file)
+    if (entry.kind === 'map' && file) {
+      const origin = posix.join(directory, entry.path)
+      maps.set(origin, { file, origin })
+    }
   }
-  for (const map of detached) maps.set(map.path, map)
+  for (const file of detached) {
+    const target = file.artifactPath ? posix.join(directory, file.artifactPath) : file.path
+    if (maps.has(target))
+      throw new CradleError(
+        `Conflicting source maps for ${target}.`,
+        'Supply one map per output path.',
+      )
+    maps.set(target, { file, origin: file.path })
+  }
 
   function read(file: BuildInputFile) {
     try {
-      return JSON.parse(contents(file)) as unknown
-    } catch {
+      return parseInputJson(file)
+    } catch (error) {
+      if (error instanceof CradleError) throw error
       throw new Error('Invalid source map JSON.')
     }
   }
@@ -70,6 +88,7 @@ export function readSourceMaps({
     base: string,
     linked: boolean,
     code: string,
+    limit = code.length,
   ) {
     const relative = posix.join(directory, artifact)
     if (!record(map)) throw new Error('Invalid map document.')
@@ -88,7 +107,10 @@ export function readSourceMaps({
       })
       return
     }
-    const sources = mappedSources(map, code, base, projectDir, hashSources)
+    const sources = mappedSources(map, code, base, projectDir, hashSources, reviewReexports, {
+      limit,
+      css: /\.css$/i.test(artifact),
+    })
     const bound = linked || typeof map.file === 'string'
     if (!bound)
       issues.push({
@@ -98,12 +120,32 @@ export function readSourceMaps({
       })
     const counts = new Map<string, (typeof sources)[number]>()
     for (const entry of sources) {
-      const key = JSON.stringify([entry.module, entry.sourceSha256])
+      // A stale embedded source makes this record unreliable, including
+      // any in-bounds positions it happens to contain. Independent entries
+      // in the same file remain useful.
+      if (entry.mismatch) {
+        const { line, column } = entry.mismatch
+        issues.push({
+          code: 'source-position-mismatch',
+          origin,
+          detail: `Original position ${line}:${column} is outside the embedded source for ${entry.module} (zero-based).`,
+        })
+      }
+      const key = JSON.stringify([entry.module, entry.sourceSha256, !!entry.mismatch])
       const prior = counts.get(key)
-      if (prior) prior.positions += entry.positions
-      else counts.set(key, entry)
+      if (prior) {
+        prior.positions += entry.positions
+        if (entry.comment) prior.comment = true
+      } else counts.set(key, entry)
     }
-    for (const { module, positions, sourceSha256 } of counts.values()) {
+    for (const {
+      module,
+      positions,
+      sourceSha256,
+      reexportOnly,
+      mismatch,
+      comment,
+    } of counts.values()) {
       const active = bound && positions > 0
       modules.push({
         origin,
@@ -112,15 +154,20 @@ export function readSourceMaps({
         artifact,
         positions,
         ...(sourceSha256 && active ? { sourceSha256 } : {}),
+        ...(reexportOnly && active ? { reexportOnly } : {}),
         signal: active ? 'mapped' : 'listed',
         reliability: active ? (linked ? 'strong' : 'moderate') : 'weak',
         detail: active
           ? linked
             ? 'Mapped output positions in a linked source map.'
             : 'Mapped output positions in a file-matched sidecar.'
-          : positions === 0
-            ? 'Listed without a mapped output position.'
-            : 'The map is not bound to the output.',
+          : mismatch
+            ? 'An original position contradicts the embedded source content.'
+            : positions === 0
+              ? comment
+                ? 'Mapped to comments or a shebang without a usable code position.'
+                : 'Listed without a mapped output position.'
+              : 'The map is not bound to the output.',
       })
     }
   }
@@ -132,21 +179,32 @@ export function readSourceMaps({
   const links = codeFiles.map(({ path }) => {
     const file = files.get(path)
     const relative = posix.join(directory, path)
-    const url = file ? sourceUrl(contents(file)) : undefined
-    const inline = url?.startsWith('data:')
-    const target = url ? mapTarget(url, posix.dirname(relative)) : `${relative}.map`
+    const directive = file ? mapDirective(contents(file), /\.css$/i.test(path)) : undefined
+    const url = directive?.url
+    const inline = url && /^data:/i.test(url)
+    const target = url !== undefined ? mapTarget(url, posix.dirname(relative)) : `${relative}.map`
     if (target && maps.has(target)) claims.set(target, (claims.get(target) ?? 0) + 1)
-    return { path, file, relative, url, inline, target }
+    return { path, file, relative, url, inline, target, limit: directive?.start }
   })
-  for (const { path, file, relative, url, inline, target } of links) {
+  for (const { path, file, relative, url, inline, target, limit } of links) {
     if (!file) continue
-    const origin = inline ? `${relative}#inline` : (target ?? relative)
+    const map = target ? maps.get(target) : undefined
+    const origin = inline ? `${relative}#inline` : (map?.origin ?? relative)
     // A broken link must not fall through to a different file with a convenient name.
-    if (url) seen.add(path)
+    if (url !== undefined) seen.add(path)
     try {
+      if (url === '') throw new Error('Empty sourceMappingURL.')
       if (inline && url) {
-        processMap(path, origin, inlineMap(url), posix.dirname(relative), true, contents(file))
-      } else if (target && maps.has(target)) {
+        processMap(
+          path,
+          origin,
+          inlineMap(url),
+          posix.dirname(relative),
+          true,
+          contents(file),
+          limit,
+        )
+      } else if (target && map) {
         if ((claims.get(target) ?? 0) > 1) {
           if (consumed.has(target)) continue
           consumed.add(target)
@@ -159,8 +217,15 @@ export function readSourceMaps({
         }
         consumed.add(target)
         seen.add(path)
-        const map = maps.get(target)
-        if (map) processMap(path, target, read(map), posix.dirname(target), !!url, contents(file))
+        processMap(
+          path,
+          origin,
+          read(map.file),
+          posix.dirname(target),
+          !!url,
+          contents(file),
+          limit,
+        )
       } else if (url) {
         issues.push({
           code: 'missing-map',
@@ -182,18 +247,30 @@ export function readSourceMaps({
     }
   }
   const matchesByOutput = new Map<string, { file: BuildInputFile; map: unknown }[]>()
+  // Each interpretation must agree. Check ambiguity against all files, even
+  // outputs already claimed by another map. Never guess from a basename.
+  const paths = new Set<string>()
+  const projectPaths = new Map<string, string>()
+  if (detached.length)
+    for (const { path } of codeFiles) {
+      paths.add(path)
+      projectPaths.set(posix.join(directory, path), path)
+    }
   for (const file of detached) {
-    if (consumed.has(file.path)) continue
+    if (file.artifactPath || consumed.has(file.path)) continue
     try {
       const map = read(file)
       if (!record(map) || typeof map.file !== 'string') continue
-      const target = mapTarget(map.file, posix.dirname(file.path))
-      const matches = codeFiles.filter(
-        (f) =>
-          !seen.has(f.path) && (f.path === map.file || posix.join(directory, f.path) === target),
-      )
-      const path = matches.length === 1 ? matches[0]?.path : undefined
-      if (path) {
+      const relative = mapTarget(map.file, posix.dirname(file.path))
+      const direct = mapTarget(map.file, '.')
+      const candidates = new Set<string>()
+      if (paths.has(map.file)) candidates.add(map.file)
+      for (const key of [direct, relative]) {
+        const path = key && projectPaths.get(key)
+        if (path) candidates.add(path)
+      }
+      const path = candidates.size === 1 ? candidates.values().next().value : undefined
+      if (path && !seen.has(path)) {
         const matches = matchesByOutput.get(path) ?? []
         matches.push({ file, map })
         matchesByOutput.set(path, matches)
@@ -223,11 +300,11 @@ export function readSourceMaps({
       })
     }
   }
-  for (const path of maps.keys())
+  for (const [path, { origin }] of maps)
     if (!consumed.has(path))
       issues.push({
         code: 'orphan-map',
-        origin: path,
+        origin,
         detail: 'No unique matching output in the selected directory.',
       })
   return { issues, modules }
