@@ -581,7 +581,7 @@ steps:
   - uses: actions/checkout@v5
   - uses: actions/setup-node@v5
     with: { node-version: '22' }
-  - uses: P-hinn/cradle-cli@v1.1.0
+  - uses: P-hinn/cradle-cli@v1.2.0
     with:
       fail-on: high
       upload-artifact: true
